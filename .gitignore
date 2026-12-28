@@ -1,0 +1,35 @@
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Local databases & runtime state
+var/
+*.db
+*.sqlite
+*.sqlite3
+
+# Downloaded datasets & precomputed model artifacts (distributed via GitHub Releases)
+data/
+artifacts/
+reports/
+mlruns/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

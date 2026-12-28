@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DOMINARIA · Galería Física 3D (Todas las Consolas a Escala Real)</title>
+    <link rel="stylesheet" href="styles/fonts.css" />
+    <link rel="stylesheet" href="styles/dominaria.css" />
+  </head>
+  <body>
+    <div id="dom-nav"></div>
+
+    <main class="dom-page">
+      <section class="dom-hero">
+        <div class="dom-kicker">INGENIERÍA FÍSICA 3D · ESCALA MILIMÉTRICA REAL</div>
+        <h1 class="dom-h1">Todas las Consolas de DOMINARIA en 3D</h1>
+        <p class="dom-lead">
+          Compara el tamaño real en milímetros de <strong>17 consolas emblemáticas</strong> en la misma estantería — desde el estrecho estuche de Switch y la caja cuadrada de DS/3DS hasta el Mini-DVD 80mm de GameCube, el CD negro PAL de PS1 y las cajas horizontales de cartón de N64 y SNES. Haz clic en cualquiera para inspeccionarla en 3D y abrir su interior.
+        </p>
+      </section>
+
+      <section class="dom-shelf" id="showcase-shelf"></section>
+    </main>
+
+    <script src="js/case-formats.js"></script>
+    <script src="js/case-textures.js"></script>
+    <script src="js/store.js"></script>
+    <script type="module" src="js/case-modal.js"></script>
+    <script>
+      (async function () {
+        const S = window.DominariaStore;
+        await S.mountNav("showcase");
+
+        const SAMPLES = [
+          { format: "PS5", game_id: 119133, name: "Elden Ring", release_year: 2022, developers: ["FromSoftware"], genres: ["Role-playing (RPG)", "Adventure"], platforms: ["PS5", "PS4", "SWITCH", "PC", "XBSX", "XONE"], critic_score: 96.9, badges: ["GOTY 2022", "Critic's Choice", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co4jni.jpg" },
+          { format: "PS4", game_id: 7334, name: "Bloodborne", release_year: 2015, developers: ["FromSoftware", "Japan Studio"], genres: ["Role-playing (RPG)", "Adventure"], platforms: ["PS4"], critic_score: 91.1, badges: ["GOTY 2015", "Critic's Choice", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cob99l.jpg" },
+          { format: "PSVR", game_id: 19562, name: "Resident Evil 7: Biohazard", release_year: 2017, developers: ["Capcom Development Division 1"], genres: ["Shooter", "Puzzle", "Adventure"], platforms: ["PS5", "PS4", "PSVR", "SWITCH", "PC", "XBSX", "XONE"], critic_score: 85.2, badges: [], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cobtwh.jpg" },
+          { format: "PS3", game_id: 1009, name: "The Last of Us", release_year: 2013, developers: ["Naughty Dog"], genres: ["Shooter", "Adventure"], platforms: ["PS3"], critic_score: 91.5, badges: ["GOTY 2013", "Critic's Choice", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1r7f.jpg" },
+          { format: "PS2", game_id: 2207, name: "Shadow of the Colossus", release_year: 2005, developers: ["Team Ico"], genres: ["Platform", "Puzzle", "Adventure"], platforms: ["PS2"], critic_score: 88.5, badges: ["GOTY 2005", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1ozz.jpg" },
+          { format: "PS1", game_id: 427, name: "Final Fantasy VII", release_year: 1997, developers: ["Square"], genres: ["Role-playing (RPG)", "Adventure"], platforms: ["PS1", "PS3", "PSP"], critic_score: 85.0, badges: ["GOTY 1997", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co2kx2.jpg" },
+          { format: "SWITCH", game_id: 7346, name: "The Legend of Zelda: Breath of the Wild", release_year: 2017, developers: ["Nintendo EPD"], genres: ["Puzzle", "Adventure"], platforms: ["SWITCH", "WIIU"], critic_score: 97.6, badges: ["GOTY 2017", "Critic's Choice", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co3p2d.jpg" },
+          { format: "WII", game_id: 1077, name: "Super Mario Galaxy", release_year: 2007, developers: ["Nintendo EAD"], genres: ["Platform", "Adventure"], platforms: ["WII", "WIIU"], critic_score: 98.8, badges: ["GOTY 2007", "Critic's Choice", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co21ro.jpg" },
+          { format: "WIIU", game_id: 2350, name: "Mario Kart 8", release_year: 2014, developers: ["Nintendo EAD"], genres: ["Racing", "Arcade"], platforms: ["WIIU"], critic_score: 90.8, badges: ["Critic's Choice", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co213q.jpg" },
+          { format: "GC", game_id: 1105, name: "Metroid Prime", release_year: 2002, developers: ["Retro Studios"], genres: ["Shooter", "Platform", "Adventure"], platforms: ["GC"], critic_score: 95.0, badges: ["GOTY 2002", "Critic's Choice", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co3w4w.jpg" },
+          { format: "DS", game_id: 1802, name: "Chrono Trigger", release_year: 1995, developers: ["Bird Studio", "Square"], genres: ["Role-playing (RPG)"], platforms: ["DS", "SNES", "WII"], critic_score: 91.3, badges: ["Critic's Choice", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co3plw.jpg" },
+          { format: "3DS", game_id: 2909, name: "The Legend of Zelda: A Link Between Worlds", release_year: 2013, developers: ["Nintendo EAD"], genres: ["Puzzle", "Adventure"], platforms: ["3DS"], critic_score: 92.3, badges: ["Critic's Choice", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co3p0j.jpg" },
+          { format: "N64", game_id: 1029, name: "The Legend of Zelda: Ocarina of Time", release_year: 1998, developers: ["Nintendo EAD"], genres: ["Puzzle", "Adventure"], platforms: ["N64", "WII", "WIIU"], critic_score: null, badges: ["GOTY 1998", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co3nnx.jpg" },
+          { format: "SNES", game_id: 1103, name: "Super Metroid", release_year: 1994, developers: ["Nintendo R&D1"], genres: ["Shooter", "Platform", "Adventure"], platforms: ["SNES", "WII", "WIIU", "3DS"], critic_score: 100.0, badges: ["Critic's Choice", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co5osy.jpg" },
+          { format: "NES", game_id: 1068, name: "Super Mario Bros. 3", release_year: 1988, developers: ["Nintendo R&D4"], genres: ["Platform", "Adventure"], platforms: ["NES", "WII", "WIIU", "3DS"], critic_score: null, badges: ["Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co7ozx.jpg" },
+          { format: "GBA", game_id: 1104, name: "Metroid Fusion", release_year: 2002, developers: ["Nintendo R&D1"], genres: ["Shooter", "Platform", "Adventure"], platforms: ["GBA", "WIIU", "3DS"], critic_score: 85.0, badges: [], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co3w49.jpg" },
+          { format: "XBSX", game_id: 103281, name: "Halo Infinite", release_year: 2021, developers: ["343 Industries"], genres: ["Shooter", "Adventure"], platforms: ["XBSX", "XONE", "PC"], critic_score: 87.9, badges: [], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co2dto.jpg" },
+          { format: "PC", game_id: 72, name: "Portal 2", release_year: 2011, developers: ["Valve"], genres: ["Platform", "Puzzle", "Adventure"], platforms: ["PC", "PS3", "SWITCH", "X360"], critic_score: 92.4, badges: ["GOTY 2011", "Critic's Choice", "Player's Choice"], cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1rs4.jpg" },
+        ];
+
+        const shelf = document.getElementById("showcase-shelf");
+        SAMPLES.forEach((g) => {
+          shelf.appendChild(S.createShelfBox(g, { platform: g.format, pxPerMm: 1.05 }));
+        });
+      })();
+    </script>
+  </body>
+</html>

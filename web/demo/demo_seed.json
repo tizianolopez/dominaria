@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "members": [
+    {
+      "id": "kaito",
+      "display_name": "Kaito",
+      "tagline": "Coleccionista PlayStation, Soulsborne y clásicos atmosféricos.",
+      "card_style": "obsidian",
+      "avatar": "katana",
+      "member_no": "0001",
+      "since": "2026-12",
+      "owned_platforms": ["PS5", "PS4", "PS3", "PS2", "PC"],
+      "favourite_genres": ["Role-playing (RPG)", "Adventure", "Hack and slash/Beat 'em up"],
+      "games": [
+        {"game_id": 7334, "status": "100%", "platform": "PS4", "objective_score": 96, "subjective_score": 98, "hours_played": 95, "tagline": "Yharnam es insuperable en atmósfera y ritmo de combate."},
+        {"game_id": 2207, "status": "Completado", "platform": "PS2", "objective_score": 95, "subjective_score": 97, "hours_played": 18, "tagline": "Poesía pura en silencio y colosos."},
+        {"game_id": 1009, "status": "Completado", "platform": "PS3", "objective_score": 94, "subjective_score": 95, "hours_played": 20, "tagline": "Narrativa cruda que definió una generación."},
+        {"game_id": 19560, "status": "Completado", "platform": "PS4", "objective_score": 93, "subjective_score": 92, "hours_played": 38, "tagline": "El plano secuencia y el hacha Leviatán son oro."},
+        {"game_id": 119133, "status": "Completado", "platform": "PS5", "objective_score": 96, "subjective_score": 95, "hours_played": 130, "tagline": "Exploración sin marcas donde cada rincón sorprende."},
+        {"game_id": 76882, "status": "Completado", "platform": "PS4", "objective_score": 94, "subjective_score": 94, "hours_played": 52, "tagline": "El sistema de parry más preciso jamás diseñado."},
+        {"game_id": 2155, "status": "Completado", "platform": "PS3", "objective_score": 94, "subjective_score": 93, "hours_played": 70, "tagline": "Diseño de mapas interconectados de museo."},
+        {"game_id": 379, "status": "Completado", "platform": "PS2", "objective_score": 95, "subjective_score": 96, "hours_played": 24, "tagline": "Escaleras infinitas y un final inolvidable."},
+        {"game_id": 7331, "status": "Completado", "platform": "PS4", "objective_score": 89, "subjective_score": 88, "hours_played": 22, "tagline": "Aventura cinematográfica impecable."},
+        {"game_id": 974, "status": "Pendiente", "platform": "PS4"}
+      ]
+    },
+    {
+      "id": "nora",
+      "display_name": "Nora",
+      "tagline": "Estantería Nintendo de N64 a Switch: plataformas, Zelda y nostalgia.",
+      "card_style": "famicom",
+      "avatar": "star",
+      "member_no": "0002",
+      "since": "2026-12",
+      "owned_platforms": ["SWITCH", "WII", "GC", "N64", "DS", "SNES"],
+      "favourite_genres": ["Platform", "Adventure", "Role-playing (RPG)"],
+      "games": [
+        {"game_id": 1074, "status": "100%", "platform": "N64", "objective_score": 95, "subjective_score": 96, "hours_played": 45, "tagline": "El primer salto real al 3D sigue sintiéndose mágico."},
+        {"game_id": 1077, "status": "100%", "platform": "WII", "objective_score": 97, "subjective_score": 96, "hours_played": 36, "tagline": "Creatividad pura en cada planeta y banda sonora orquestal."},
+        {"game_id": 1029, "status": "Completado", "platform": "N64", "objective_score": 96, "subjective_score": 98, "hours_played": 40, "tagline": "La aventura definitiva de nuestra infancia."},
+        {"game_id": 7346, "status": "Completado", "platform": "SWITCH", "objective_score": 96, "subjective_score": 94, "hours_played": 115, "tagline": "Libertad absoluta en Hyrule."},
+        {"game_id": 1105, "status": "Completado", "platform": "GC", "objective_score": 95, "subjective_score": 93, "hours_played": 22, "tagline": "Atmósfera sci-fi impecable en GameCube."},
+        {"game_id": 1802, "status": "Completado", "platform": "SNES", "objective_score": 97, "subjective_score": 95, "hours_played": 30, "tagline": "El JRPG perfecto sin un solo minuto de relleno."},
+        {"game_id": 26764, "status": "Jugando", "platform": "SWITCH", "objective_score": 91, "subjective_score": 94, "hours_played": 80, "tagline": "Imbatible con amigos en el sofá."},
+        {"game_id": 2148, "status": "Completado", "platform": "N64", "objective_score": 90, "subjective_score": 92, "hours_played": 28, "tagline": "Humor británico y collectathon de oro."},
+        {"game_id": 90101, "status": "Completado", "platform": "SWITCH", "objective_score": 93, "subjective_score": 92, "hours_played": 90, "tagline": "Un museo jugable de la historia del videojuego."},
+        {"game_id": 2485, "status": "Pendiente", "platform": "GC"}
+      ]
+    },
+    {
+      "id": "leo",
+      "display_name": "Leo",
+      "tagline": "Indies de autor, metroidvanias, roguelikes y joyas narrativas.",
+      "card_style": "crt_emerald",
+      "avatar": "cartridge",
+      "member_no": "0003",
+      "since": "2026-12",
+      "owned_platforms": ["PC", "SWITCH", "PS4"],
+      "favourite_genres": ["Indie", "Platform", "Adventure", "Puzzle"],
+      "games": [
+        {"game_id": 14593, "status": "100%", "platform": "SWITCH", "objective_score": 96, "subjective_score": 98, "hours_played": 65, "tagline": "Hallownest es arte dibujado a mano."},
+        {"game_id": 113112, "status": "Completado", "platform": "PC", "objective_score": 94, "subjective_score": 95, "hours_played": 72, "tagline": "Cada derrota avanza la historia: diseño maestro."},
+        {"game_id": 26226, "status": "Completado", "platform": "SWITCH", "objective_score": 95, "subjective_score": 94, "hours_played": 25, "tagline": "Plataformeo milimétrico con un mensaje precioso."},
+        {"game_id": 17000, "status": "Jugando", "platform": "PC", "objective_score": 91, "subjective_score": 95, "hours_played": 140, "tagline": "Mi refugio para desconectar después de clase."},
+        {"game_id": 26472, "status": "Completado", "platform": "PC", "objective_score": 96, "subjective_score": 92, "hours_played": 38, "tagline": "La mejor escritura que he leído en un RPG."},
+        {"game_id": 11737, "status": "Completado", "platform": "PC", "objective_score": 97, "subjective_score": 99, "hours_played": 26, "tagline": "Solo puedes jugarlo una vez; no leas spoilers."},
+        {"game_id": 72, "status": "Completado", "platform": "PC", "objective_score": 95, "subjective_score": 94, "hours_played": 14, "tagline": "Guión brillante y puzles que te hacen sentir genio."},
+        {"game_id": 114283, "status": "Pendiente", "platform": "SWITCH"}
+      ]
+    },
+    {
+      "id": "vega",
+      "display_name": "Vega",
+      "tagline": "Mundos abiertos, RPGs monumentales y ciencia ficción de culto.",
+      "card_style": "cyber_amber",
+      "avatar": "visor",
+      "member_no": "0004",
+      "since": "2026-12",
+      "owned_platforms": ["PC", "PS5", "PS4", "PS3"],
+      "favourite_genres": ["Role-playing (RPG)", "Shooter", "Adventure"],
+      "games": [
+        {"game_id": 1942, "status": "Completado", "platform": "PC", "objective_score": 95, "subjective_score": 96, "hours_played": 120, "tagline": "Secundarias mejor escritas que campañas enteras."},
+        {"game_id": 74, "status": "Completado", "platform": "PS3", "objective_score": 94, "subjective_score": 96, "hours_played": 45, "tagline": "La misión suicida es historia del medio."},
+        {"game_id": 233, "status": "Completado", "platform": "PC", "objective_score": 96, "subjective_score": 92, "hours_played": 18, "tagline": "Física y ritmo impecables dos décadas después."},
+        {"game_id": 114283, "status": "Completado", "platform": "PS4", "objective_score": 94, "subjective_score": 95, "hours_played": 110, "tagline": "Estilo visual y música inimitables."},
+        {"game_id": 72, "status": "Completado", "platform": "PC", "objective_score": 94, "subjective_score": 93, "hours_played": 12, "tagline": "Humor y precisión de relojería."},
+        {"game_id": 19560, "status": "Completado", "platform": "PS4", "objective_score": 92, "subjective_score": 90, "hours_played": 35, "tagline": "Reinvención total de la saga."},
+        {"game_id": 11737, "status": "Pendiente", "platform": "PC"}
+      ]
+    }
+  ]
+}

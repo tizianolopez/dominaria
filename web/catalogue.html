@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DOMINARIA · Catálogo Multiplataforma (16.531 juegos)</title>
+    <link rel="stylesheet" href="styles/fonts.css" />
+    <link rel="stylesheet" href="styles/dominaria.css" />
+  </head>
+  <body>
+    <div id="dom-nav"></div>
+
+    <main class="dom-page">
+      <section class="dom-hero">
+        <div class="dom-kicker">CATÁLOGO HISTÓRICO IGDB · 26 CONSOLAS</div>
+        <h1 class="dom-h1">Explora los 16.531 videojuegos</h1>
+        <p class="dom-lead">
+          Busca por título, consola, género, estudio, década o premio (GOTY, Critic's Choice, Player's Choice). Haz clic en cualquier caja para abrirla en 3D y añadirla a tu diario o backlog.
+        </p>
+      </section>
+
+      <section class="dom-panel">
+        <div class="dom-filters-bar">
+          <label class="dom-field">
+            <span class="dom-field__label">Buscar título</span>
+            <input type="text" id="c-search" class="dom-input" placeholder="Zelda, Elden Ring, Metal Gear..." />
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Consola</span>
+            <select id="c-plat" class="dom-select"><option value="">Todas las consolas</option></select>
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Género</span>
+            <select id="c-genre" class="dom-select"><option value="">Todos los géneros</option></select>
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Estudio / Desarrollador</span>
+            <input type="text" id="c-dev" class="dom-input" placeholder="FromSoftware, Nintendo, Capcom..." />
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Década</span>
+            <select id="c-decade" class="dom-select">
+              <option value="">Todas</option>
+              <option value="2020">2020s</option>
+              <option value="2010">2010s</option>
+              <option value="2000">2000s</option>
+              <option value="1990">1990s</option>
+              <option value="1980">1980s</option>
+            </select>
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Distinción (visual)</span>
+            <select id="c-badge" class="dom-select">
+              <option value="">Cualquiera</option>
+              <option value="GOTY">GOTY</option>
+              <option value="Critic">Critic's Choice</option>
+              <option value="Player">Player's Choice</option>
+            </select>
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Ordenar por</span>
+            <select id="c-order" class="dom-select">
+              <option value="most_rated">Más populares</option>
+              <option value="best_rated">Mejor crítica</option>
+              <option value="newest">Más recientes</option>
+              <option value="oldest">Más clásicos</option>
+              <option value="title">Título (A–Z)</option>
+            </select>
+          </label>
+          <button type="button" class="dom-btn" id="c-reset">Limpiar filtros</button>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <span class="dom-badge" id="c-total-pill">Cargando catálogo...</span>
+          <div class="dom-pager">
+            <button type="button" class="dom-btn" id="p-prev">← Anterior</button>
+            <span id="p-info">Página 1</span>
+            <button type="button" class="dom-btn" id="p-next">Siguiente →</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="dom-shelf" id="c-shelf">
+        <div class="dom-empty" style="width:100%">Cargando catálogo...</div>
+      </section>
+
+      <div class="dom-pager">
+        <button type="button" class="dom-btn" id="p-prev-b">← Anterior</button>
+        <span id="p-info-b">Página 1</span>
+        <button type="button" class="dom-btn" id="p-next-b">Siguiente →</button>
+      </div>
+    </main>
+
+    <script src="js/case-formats.js"></script>
+    <script src="js/case-textures.js"></script>
+    <script src="js/store.js"></script>
+    <script type="module" src="js/case-modal.js"></script>
+    <script>
+      (async function () {
+        const S = window.DominariaStore;
+        const [, platsResp, genresResp] = await Promise.all([
+          S.mountNav("catalogue"),
+          S.getPlatforms(),
+          S.getGenres(),
+        ]);
+
+        const platSel = document.getElementById("c-plat");
+        (platsResp.platforms || []).forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.code;
+          opt.textContent = `${p.name} (${p.n_games})`;
+          platSel.appendChild(opt);
+        });
+        const genreSel = document.getElementById("c-genre");
+        (genresResp.genres || []).forEach((g) => {
+          const opt = document.createElement("option");
+          opt.value = g;
+          opt.textContent = g;
+          genreSel.appendChild(opt);
+        });
+
+        let page = 1;
+        const pageSize = 24;
+        let totalPages = 1;
+        let timer = null;
+
+        async function load() {
+          const shelf = document.getElementById("c-shelf");
+          const plat = platSel.value;
+          const resp = await S.listGames({
+            search: document.getElementById("c-search").value.trim(),
+            platform: plat || undefined,
+            genre: genreSel.value || undefined,
+            developer: document.getElementById("c-dev").value.trim(),
+            decade: document.getElementById("c-decade").value || undefined,
+            badge: document.getElementById("c-badge").value || undefined,
+            order: document.getElementById("c-order").value,
+            page,
+            page_size: pageSize,
+          });
+
+          const total = resp.total || 0;
+          totalPages = Math.max(1, Math.ceil(total / pageSize));
+          document.getElementById("c-total-pill").textContent = `${total.toLocaleString("es-ES")} juegos encontrados`;
+          const info = `Página ${page} de ${totalPages}`;
+          document.getElementById("p-info").textContent = info;
+          document.getElementById("p-info-b").textContent = info;
+          ["p-prev", "p-prev-b"].forEach((id) => (document.getElementById(id).disabled = page <= 1));
+          ["p-next", "p-next-b"].forEach((id) => (document.getElementById(id).disabled = page >= totalPages));
+
+          shelf.innerHTML = "";
+          const items = resp.games || [];
+          if (!items.length) {
+            shelf.innerHTML = `<div class="dom-empty" style="width:100%">Ningún juego coincide con esos filtros.</div>`;
+            return;
+          }
+          items.forEach((g) => {
+            shelf.appendChild(S.createShelfBox(g, { platform: plat || undefined, pxPerMm: 0.96 }));
+          });
+        }
+
+        function resetAndLoad() {
+          page = 1;
+          load();
+        }
+
+        ["c-search", "c-dev"].forEach((id) => {
+          document.getElementById(id).addEventListener("input", () => {
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(resetAndLoad, 240);
+          });
+        });
+        ["c-plat", "c-genre", "c-decade", "c-badge", "c-order"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", resetAndLoad);
+        });
+        document.getElementById("c-reset").addEventListener("click", () => {
+          document.getElementById("c-search").value = "";
+          document.getElementById("c-dev").value = "";
+          platSel.value = "";
+          genreSel.value = "";
+          document.getElementById("c-decade").value = "";
+          document.getElementById("c-badge").value = "";
+          document.getElementById("c-order").value = "most_rated";
+          resetAndLoad();
+        });
+        const goPrev = () => { if (page > 1) { page--; load(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+        const goNext = () => { if (page < totalPages) { page++; load(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+        document.getElementById("p-prev").addEventListener("click", goPrev);
+        document.getElementById("p-prev-b").addEventListener("click", goPrev);
+        document.getElementById("p-next").addEventListener("click", goNext);
+        document.getElementById("p-next-b").addEventListener("click", goNext);
+
+        load();
+      })();
+    </script>
+  </body>
+</html>

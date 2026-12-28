@@ -1,0 +1,26 @@
+# Start DOMINARIA locally with one command:
+#
+#   docker compose up --build
+#
+# Then open http://localhost:8000 (3D store), /docs (API), and /health.
+services:
+  dominaria:
+    build: .
+    image: dominaria:latest
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "8000"
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/var/dominaria.db}
+      SERVING_ARTIFACTS_DIR: ${SERVING_ARTIFACTS_DIR:-artifacts/serving}
+      SERVING_FILES_SOURCE: ${SERVING_FILES_SOURCE:-local}
+    volumes:
+      - ./artifacts:/app/artifacts
+      - dominaria-db:/app/var
+    restart: unless-stopped
+
+volumes:
+  dominaria-db:

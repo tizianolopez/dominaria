@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DOMINARIA · Tarjetas de Socio</title>
+    <link rel="stylesheet" href="styles/fonts.css" />
+    <link rel="stylesheet" href="styles/dominaria.css" />
+  </head>
+  <body>
+    <div id="dom-nav"></div>
+
+    <main class="dom-page">
+      <section class="dom-hero">
+        <div class="dom-kicker">MOSTRADOR DE SOCIOS</div>
+        <h1 class="dom-h1">Tu tarjeta de socio en DOMINARIA</h1>
+        <p class="dom-lead">
+          Elige una de las 4 tarjetas demo con gustos muy distintos para probar el recomendador al instante, o crea tu propia cuenta permanente para guardar tu diario 50/50.
+        </p>
+      </section>
+
+      <section class="dom-panel" id="active-session-panel" hidden>
+        <div class="dom-panel__head">
+          <div>
+            <div class="dom-kicker">SESIÓN ACTIVA</div>
+            <h2 class="dom-h2" id="active-name">—</h2>
+          </div>
+          <div class="dom-chip-row">
+            <a href="collection.html" class="dom-btn dom-btn--gold">Ver mi diario</a>
+            <a href="onboarding.html" class="dom-btn">Configurar consolas</a>
+            <button type="button" class="dom-btn dom-btn--danger" id="logout-btn">Cerrar sesión</button>
+          </div>
+        </div>
+        <form id="edit-card-form" class="dom-filters-bar">
+          <label class="dom-field">
+            <span class="dom-field__label">Nombre en tarjeta</span>
+            <input type="text" id="ec-name" maxlength="64" />
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Estilo de tarjeta</span>
+            <select id="ec-style" class="dom-select">
+              <option value="obsidian">Obsidiana</option>
+              <option value="walnut">Nogal clásico</option>
+              <option value="cobalt">Cobalto PlayStation</option>
+              <option value="crimson">Carmesí Nintendo</option>
+              <option value="emerald">Esmeralda Xbox</option>
+            </select>
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Emblema</span>
+            <select id="ec-avatar" class="dom-select">
+              <option value="controller">🎮 Mando</option>
+              <option value="sword">⚔️ Espada</option>
+              <option value="shield">🛡️ Escudo</option>
+              <option value="cartridge">📼 Cartucho</option>
+              <option value="disc">💿 Disco</option>
+              <option value="crown">👑 Corona</option>
+              <option value="ghost">👾 Arcade</option>
+            </select>
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Lema personal</span>
+            <input type="text" id="ec-tagline" maxlength="160" placeholder="Tu lema gamer..." />
+          </label>
+          <button type="submit" class="dom-btn dom-btn--gold">Actualizar tarjeta</button>
+        </form>
+        <div class="dom-form-msg" id="ec-msg"></div>
+      </section>
+
+      <section class="dom-panel">
+        <div class="dom-panel__head">
+          <div>
+            <div class="dom-kicker">ACCESO EN 1 CLIC</div>
+            <h2 class="dom-h2">Tarjetas demo con perfiles reales</h2>
+          </div>
+        </div>
+        <div class="dom-cards-grid" id="demo-grid"></div>
+      </section>
+
+      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px">
+        <form class="dom-panel" id="login-form">
+          <div>
+            <div class="dom-kicker">YA TIENES TARJETA</div>
+            <h2 class="dom-h2">Iniciar sesión</h2>
+          </div>
+          <label class="dom-field">
+            <span class="dom-field__label">Usuario</span>
+            <input type="text" id="li-user" required autocomplete="username" placeholder="ej. tiziano" />
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Contraseña</span>
+            <input type="password" id="li-pass" required autocomplete="current-password" />
+          </label>
+          <button type="submit" class="dom-btn dom-btn--gold">Entrar a DOMINARIA</button>
+          <div class="dom-form-msg" id="li-msg"></div>
+        </form>
+
+        <form class="dom-panel" id="signup-form">
+          <div>
+            <div class="dom-kicker">NUEVO SOCIO</div>
+            <h2 class="dom-h2">Crear cuenta nueva</h2>
+          </div>
+          <div class="dom-grid-2">
+            <label class="dom-field">
+              <span class="dom-field__label">Usuario (3–32 chars)</span>
+              <input type="text" id="su-user" required minlength="3" maxlength="32" placeholder="ej. tiziano" />
+            </label>
+            <label class="dom-field">
+              <span class="dom-field__label">Nombre visible</span>
+              <input type="text" id="su-name" maxlength="64" placeholder="ej. Tiziano" />
+            </label>
+          </div>
+          <label class="dom-field">
+            <span class="dom-field__label">Contraseña (mín. 6 caracteres)</span>
+            <input type="password" id="su-pass" required minlength="6" autocomplete="new-password" />
+          </label>
+          <div class="dom-grid-2">
+            <label class="dom-field">
+              <span class="dom-field__label">Estilo de tarjeta</span>
+              <select id="su-style" class="dom-select">
+                <option value="obsidian">Obsidiana</option>
+                <option value="walnut">Nogal clásico</option>
+                <option value="cobalt">Cobalto</option>
+                <option value="crimson">Carmesí</option>
+                <option value="emerald">Esmeralda</option>
+              </select>
+            </label>
+            <label class="dom-field">
+              <span class="dom-field__label">Emblema</span>
+              <select id="su-avatar" class="dom-select">
+                <option value="controller">🎮 Mando</option>
+                <option value="sword">⚔️ Espada</option>
+                <option value="cartridge">📼 Cartucho</option>
+                <option value="crown">👑 Corona</option>
+                <option value="ghost">👾 Arcade</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="dom-btn dom-btn--gold">Crear tarjeta y elegir mis consolas →</button>
+          <div class="dom-form-msg" id="su-msg"></div>
+        </form>
+      </section>
+    </main>
+
+    <script src="js/case-formats.js"></script>
+    <script src="js/case-textures.js"></script>
+    <script src="js/store.js"></script>
+    <script>
+      (async function () {
+        const S = window.DominariaStore;
+        const [profile, demosResp] = await Promise.all([
+          S.mountNav("members"),
+          S.getDemoUsers().catch(() => ({ demo_users: [] })),
+        ]);
+
+        if (profile) {
+          const panel = document.getElementById("active-session-panel");
+          panel.hidden = false;
+          document.getElementById("active-name").textContent =
+            `${S.avatarEmoji(profile.avatar)} ${profile.display_name || profile.username} (${profile.member_no || "SOCIO"})`;
+          document.getElementById("ec-name").value = profile.display_name || "";
+          document.getElementById("ec-style").value = profile.card_style || "obsidian";
+          document.getElementById("ec-avatar").value = profile.avatar || "controller";
+          document.getElementById("ec-tagline").value = profile.tagline || "";
+
+          document.getElementById("edit-card-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById("ec-msg");
+            try {
+              await S.updateCard({
+                display_name: document.getElementById("ec-name").value,
+                card_style: document.getElementById("ec-style").value,
+                avatar: document.getElementById("ec-avatar").value,
+                tagline: document.getElementById("ec-tagline").value,
+              });
+              msg.textContent = "✓ Tarjeta actualizada.";
+              msg.className = "dom-form-msg is-ok";
+              await S.mountNav("members");
+            } catch (err) {
+              msg.textContent = err.message;
+              msg.className = "dom-form-msg is-err";
+            }
+          });
+
+          document.getElementById("logout-btn").addEventListener("click", async () => {
+            await S.logout();
+            window.location.reload();
+          });
+        }
+
+        const grid = document.getElementById("demo-grid");
+        (demosResp.demo_users || []).forEach((d) => {
+          const el = document.createElement("div");
+          el.className = `dom-member-card dom-member-card--${S.esc(d.card_style || "obsidian")}`;
+          el.innerHTML = `
+            <div class="dom-member-card__top">
+              <span style="font-size:28px">${S.avatarEmoji(d.avatar)}</span>
+              <span class="dom-badge">${S.esc(d.member_no || "DEMO")}</span>
+            </div>
+            <strong style="font-family:var(--font-title);font-size:23px;font-weight:400">${S.esc(d.display_name)}</strong>
+            <p style="margin:0;font-size:12.5px;opacity:.88">${S.esc(d.tagline)}</p>
+            <div class="dom-chip-row">${(d.owned_platforms || []).map((p) => `<span class="dom-badge">${S.esc(p)}</span>`).join("")}</div>
+            <button type="button" class="dom-btn dom-btn--gold" style="margin-top:auto">Entrar como ${S.esc(d.display_name)} (${d.n_games} juegos)</button>`;
+          el.querySelector("button").addEventListener("click", async (e) => {
+            e.currentTarget.disabled = true;
+            await S.loginDemo(d.demo_id);
+            window.location.href = "shelf.html";
+          });
+          grid.appendChild(el);
+        });
+
+        document.getElementById("login-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const msg = document.getElementById("li-msg");
+          msg.textContent = "Verificando...";
+          try {
+            await S.login(document.getElementById("li-user").value.trim(), document.getElementById("li-pass").value);
+            window.location.href = "shelf.html";
+          } catch (err) {
+            msg.textContent = err.message;
+            msg.className = "dom-form-msg is-err";
+          }
+        });
+
+        document.getElementById("signup-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const msg = document.getElementById("su-msg");
+          msg.textContent = "Creando tarjeta...";
+          try {
+            await S.signup({
+              username: document.getElementById("su-user").value.trim(),
+              password: document.getElementById("su-pass").value,
+              display_name: document.getElementById("su-name").value.trim() || undefined,
+              card_style: document.getElementById("su-style").value,
+              avatar: document.getElementById("su-avatar").value,
+            });
+            window.location.href = "onboarding.html";
+          } catch (err) {
+            msg.textContent = err.message;
+            msg.className = "dom-form-msg is-err";
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

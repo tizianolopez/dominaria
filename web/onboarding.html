@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DOMINARIA · Mis Consolas & Onboarding</title>
+    <link rel="stylesheet" href="styles/fonts.css" />
+    <link rel="stylesheet" href="styles/dominaria.css" />
+  </head>
+  <body>
+    <div id="dom-nav"></div>
+
+    <main class="dom-page">
+      <section class="dom-hero">
+        <div class="dom-kicker">PERFIL EDITABLE EN CUALQUIER MOMENTO</div>
+        <h1 class="dom-h1">Tus consolas, géneros y primeros 10 sellos</h1>
+        <p class="dom-lead">
+          Marca las consolas en las que juegas para que DOMINARIA recomiende juegos que realmente puedas jugar y muestre cada caja con su formato físico real.
+        </p>
+        <div id="ob-guest-warn" hidden style="margin-top:8px">
+          <a href="members.html" class="dom-btn dom-btn--gold">Inicia sesión o elige una tarjeta demo para guardar tus consolas →</a>
+        </div>
+      </section>
+
+      <!-- PASO 1 · TUS CONSOLAS -->
+      <section class="dom-panel">
+        <div class="dom-panel__head">
+          <div>
+            <div class="dom-kicker">PASO 1 · HARDWARE PROPIO</div>
+            <h2 class="dom-h2">¿Qué consolas tienes?</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="dom-form-msg" id="plat-msg"></span>
+            <button type="button" class="dom-btn dom-btn--gold" id="save-plats-btn">Guardar consolas</button>
+          </div>
+        </div>
+        <div id="plat-groups" style="display:grid;gap:16px"></div>
+      </section>
+
+      <!-- PASO 2 · GÉNEROS FAVORITOS -->
+      <section class="dom-panel">
+        <div class="dom-panel__head">
+          <div>
+            <div class="dom-kicker">PASO 2 · GUSTOS</div>
+            <h2 class="dom-h2">Tus géneros favoritos</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="dom-form-msg" id="genre-msg"></span>
+            <button type="button" class="dom-btn dom-btn--gold" id="save-genres-btn">Guardar géneros</button>
+          </div>
+        </div>
+        <div class="dom-chip-row" id="genre-chips"></div>
+      </section>
+
+      <!-- PASO 3 · PUNTÚA 10 JUEGOS -->
+      <section class="dom-panel">
+        <div class="dom-panel__head">
+          <div>
+            <div class="dom-kicker">PASO 3 · CALIBRA EL RECOMENDADOR HÍBRIDO</div>
+            <h2 class="dom-h2">Puntúa juegos que ya conozcas</h2>
+          </div>
+          <div class="dom-chip-row">
+            <button type="button" class="dom-btn" id="refresh-ob-btn">Cargar otros 12 juegos ↻</button>
+            <a href="shelf.html" class="dom-btn dom-btn--gold">Ver mis recomendaciones →</a>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-tech);font-size:11.5px;margin-bottom:6px">
+            <span>PROGRESO DE CALIBRACIÓN</span>
+            <span id="ob-progress-txt">0 / 10 juegos puntuados</span>
+          </div>
+          <div class="dom-progress"><div class="dom-progress__fill" id="ob-progress-fill" style="width:0%"></div></div>
+        </div>
+        <p class="dom-lead" style="font-size:13.5px;margin-top:-6px">
+          Haz clic en cualquier caja para abrirla en 3D y darle tu nota 50% Objetivo + 50% Subjetivo en su manual.
+        </p>
+        <div class="dom-shelf" id="ob-shelf"></div>
+      </section>
+    </main>
+
+    <script src="js/case-formats.js"></script>
+    <script src="js/case-textures.js"></script>
+    <script src="js/store.js"></script>
+    <script type="module" src="js/case-modal.js"></script>
+    <script>
+      (async function () {
+        const S = window.DominariaStore;
+        let profile = await S.mountNav("onboarding");
+        const isAuth = Boolean(profile);
+        if (!isAuth) {
+          document.getElementById("ob-guest-warn").hidden = false;
+          document.getElementById("save-plats-btn").disabled = true;
+          document.getElementById("save-genres-btn").disabled = true;
+        }
+
+        const [platsResp, genresResp] = await Promise.all([
+          S.getPlatforms(),
+          S.getGenres(),
+        ]);
+
+        const selectedPlats = new Set((profile && profile.owned_platforms) || []);
+        const selectedGenres = new Set((profile && profile.favourite_genres) || []);
+        const seenObIds = new Set();
+
+        function updateProgress() {
+          const n = profile ? profile.n_rated : 0;
+          const target = (profile && profile.onboarding_target) || 10;
+          document.getElementById("ob-progress-txt").textContent = `${n} / ${target} juegos puntuados`;
+          document.getElementById("ob-progress-fill").style.width = `${Math.min(100, Math.round((n / target) * 100))}%`;
+        }
+        updateProgress();
+
+        // Group platforms by brand
+        const byBrand = new Map();
+        (platsResp.platforms || []).forEach((p) => {
+          if (!byBrand.has(p.brand)) byBrand.set(p.brand, []);
+          byBrand.get(p.brand).push(p);
+        });
+        const groupsHost = document.getElementById("plat-groups");
+        byBrand.forEach((list, brand) => {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = `<div class="dom-field__label" style="margin-bottom:7px">${S.esc(brand)}</div><div class="dom-chip-row"></div>`;
+          const row = wrap.querySelector(".dom-chip-row");
+          list.forEach((p) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `dom-chip ${selectedPlats.has(p.code) ? "is-active" : ""}`;
+            btn.textContent = `${p.name} (${p.n_games})`;
+            btn.addEventListener("click", () => {
+              if (selectedPlats.has(p.code)) selectedPlats.delete(p.code);
+              else selectedPlats.add(p.code);
+              btn.classList.toggle("is-active", selectedPlats.has(p.code));
+            });
+            row.appendChild(btn);
+          });
+          groupsHost.appendChild(wrap);
+        });
+
+        // Genres
+        const gHost = document.getElementById("genre-chips");
+        (genresResp.genres || []).forEach((g) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `dom-chip ${selectedGenres.has(g) ? "is-active" : ""}`;
+          btn.textContent = g;
+          btn.addEventListener("click", () => {
+            if (selectedGenres.has(g)) selectedGenres.delete(g);
+            else selectedGenres.add(g);
+            btn.classList.toggle("is-active", selectedGenres.has(g));
+          });
+          gHost.appendChild(btn);
+        });
+
+        async function loadBatch() {
+          const shelf = document.getElementById("ob-shelf");
+          shelf.innerHTML = `<div class="dom-empty" style="width:100%">Buscando clásicos para tus consolas...</div>`;
+          try {
+            const resp = await S.getOnboardingGames({
+              n: 12,
+              platform: Array.from(selectedPlats),
+              genre: Array.from(selectedGenres),
+              exclude: Array.from(seenObIds).join(","),
+            });
+            shelf.innerHTML = "";
+            const games = resp.games || [];
+            if (!games.length) {
+              shelf.innerHTML = `<div class="dom-empty" style="width:100%">No quedan más sugerencias con este filtro. Prueba a recargar o explorar el catálogo.</div>`;
+              return;
+            }
+            games.forEach((g) => {
+              seenObIds.add(g.game_id);
+              const preferredPlat = (g.platforms || []).find((p) => selectedPlats.has(p)) || g.case_format;
+              shelf.appendChild(
+                S.createShelfBox(g, {
+                  platform: preferredPlat,
+                  pxPerMm: 0.96,
+                  onSaved: async () => {
+                    profile = await S.mountNav("onboarding");
+                    updateProgress();
+                  },
+                })
+              );
+            });
+          } catch (err) {
+            shelf.innerHTML = `<div class="dom-empty" style="width:100%">${S.esc(err.message)}</div>`;
+          }
+        }
+
+        document.getElementById("save-plats-btn").addEventListener("click", async () => {
+          const msg = document.getElementById("plat-msg");
+          try {
+            await S.setPlatforms(Array.from(selectedPlats));
+            msg.textContent = `✓ ${selectedPlats.size} consolas guardadas`;
+            msg.className = "dom-form-msg is-ok";
+            profile = await S.mountNav("onboarding");
+            seenObIds.clear();
+            loadBatch();
+          } catch (err) {
+            msg.textContent = err.message;
+            msg.className = "dom-form-msg is-err";
+          }
+        });
+
+        document.getElementById("save-genres-btn").addEventListener("click", async () => {
+          const msg = document.getElementById("genre-msg");
+          try {
+            await S.setGenres(Array.from(selectedGenres));
+            msg.textContent = `✓ ${selectedGenres.size} géneros guardados`;
+            msg.className = "dom-form-msg is-ok";
+            seenObIds.clear();
+            loadBatch();
+          } catch (err) {
+            msg.textContent = err.message;
+            msg.className = "dom-form-msg is-err";
+          }
+        });
+
+        document.getElementById("refresh-ob-btn").addEventListener("click", loadBatch);
+        loadBatch();
+      })();
+    </script>
+  </body>
+</html>

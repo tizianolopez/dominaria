@@ -1,0 +1,303 @@
+/* ==========================================================================
+ * DOMINARIA · Minimal 3D Boutique HUD (Warm Espresso & Brushed Brass)
+ * Zero hover tooltips, zero black modal drawers — 100% diegetic world first!
+ * ========================================================================== */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0a09;
+  color: #f3ede2;
+  font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+}
+
+#s3d-mount {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#s3d-mount canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Sleek Minimal Top Navigation Bar ---------- */
+.s3d-topbar {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.s3d-topbar > * {
+  pointer-events: auto;
+}
+
+.s3d-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 7px;
+  border-radius: 999px;
+  background: rgba(18, 15, 12, 0.80);
+  border: 1px solid rgba(215, 178, 105, 0.36);
+  backdrop-filter: blur(10px);
+  text-decoration: none;
+  color: #f6efe2;
+}
+
+.s3d-brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #f0ca72, #b47b24);
+  color: #161006;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 16px;
+}
+
+.s3d-brand-word {
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+
+.s3d-zone-nav {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(18, 15, 12, 0.78);
+  border: 1px solid rgba(215, 178, 105, 0.22);
+  backdrop-filter: blur(10px);
+}
+
+.s3d-zone-btn {
+  border: 0;
+  background: transparent;
+  color: #c9c0b2;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.s3d-zone-btn:hover {
+  color: #fffaf0;
+  background: rgba(255, 245, 224, 0.08);
+}
+
+.s3d-zone-btn.is-active {
+  background: #dfb76a;
+  color: #171107;
+}
+
+.s3d-right-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.s3d-pill-btn {
+  border: 1px solid rgba(215, 178, 105, 0.28);
+  background: rgba(18, 15, 12, 0.82);
+  color: #f2ebe0;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, filter 0.15s ease, background 0.15s ease;
+}
+
+.s3d-pill-btn:hover:not(:disabled) {
+  border-color: #e5b769;
+  color: #f6d78e;
+}
+
+.s3d-pill-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.s3d-pill-btn--gold {
+  background: #dfb76a;
+  color: #161005;
+  border-color: #dfb76a;
+}
+
+.s3d-pill-btn--gold:hover:not(:disabled) {
+  filter: brightness(1.08);
+  color: #161005;
+}
+
+.s3d-pill-btn.is-on {
+  border-color: #e5b769;
+  color: #f5d380;
+  background: rgba(223, 183, 106, 0.18);
+}
+
+/* ---------- Minimal Entrance Welcome Bar ---------- */
+.s3d-street-cta {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 42;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 22px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgba(18, 15, 12, 0.82);
+  border: 1px solid rgba(215, 178, 105, 0.36);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
+  max-width: min(760px, 94vw);
+}
+
+.s3d-street-cta[hidden] {
+  display: none;
+}
+
+.s3d-street-cta__copy {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.s3d-street-cta h1 {
+  margin: 0;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-weight: 400;
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  color: #f8eed9;
+}
+
+.s3d-street-cta p {
+  margin: 0;
+  font-size: 12px;
+  color: #c9bfae;
+}
+
+.s3d-btn-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- Minimal Contextual Bottom Control Bar ---------- */
+.s3d-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 42;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(18, 15, 12, 0.84);
+  border: 1px solid rgba(215, 178, 105, 0.26);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.54);
+  max-width: min(1060px, 95vw);
+}
+
+.s3d-dock[hidden] {
+  display: none;
+}
+
+.s3d-dock__title {
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 15.5px;
+  color: #e8c67e;
+  margin-right: 2px;
+  white-space: nowrap;
+}
+
+.s3d-dock__msg {
+  font-size: 11.5px;
+  color: #e6c687;
+  padding: 0 4px;
+}
+
+.s3d-check {
+  font-size: 11.5px;
+  color: #e3dbcd;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.s3d-mono {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #e8c67e;
+  white-space: nowrap;
+}
+
+.s3d-dock select,
+.s3d-dock input[type="text"] {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(215, 178, 105, 0.26);
+  background: rgba(26, 22, 18, 0.94);
+  color: #f4efe6;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.s3d-dock input[type="text"]:focus,
+.s3d-dock select:focus {
+  outline: 2px solid rgba(223, 183, 106, 0.55);
+  outline-offset: 1px;
+}
+
+@media (max-width: 960px) {
+  .s3d-street-cta,
+  .s3d-dock {
+    border-radius: 16px;
+  }
+}

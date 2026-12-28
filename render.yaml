@@ -1,0 +1,23 @@
+# DOMINARIA · Render Blueprint (Docker Web Service + Supabase Postgres + GitHub Releases artifacts).
+services:
+  - type: web
+    name: dominaria
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: checksPass
+    healthCheckPath: /health
+    envVars:
+      - key: SERVING_FILES_SOURCE
+        value: github
+      - key: GITHUB_ARTIFACTS_REPO
+        sync: false
+      - key: GITHUB_ARTIFACTS_TAG
+        value: model-v1
+      # Permanent free PostgreSQL connection string from Supabase.
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

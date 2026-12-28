@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DOMINARIA · Boutique 3D de Videojuegos</title>
+    <link rel="stylesheet" href="styles/fonts.css" />
+    <link rel="stylesheet" href="styles/dominaria.css" />
+    <link rel="stylesheet" href="styles/museum-diegetic.css" />
+    <link rel="stylesheet" href="styles/store3d.css" />
+  </head>
+  <body>
+    <div id="s3d-mount"></div>
+    <div id="s3d-diegetic"></div>
+
+    <!-- Sleek Minimal Top Navigation Bar -->
+    <header class="s3d-topbar">
+      <a href="index.html" class="s3d-brand-pill" title="Volver al inicio 2D">
+        <span class="s3d-brand-mark">D</span>
+        <span class="s3d-brand-word">DOMINARIA</span>
+      </a>
+
+      <nav class="s3d-zone-nav" id="s3d-zones" aria-label="Zonas de la tienda 3D">
+        <button type="button" class="s3d-zone-btn is-active" data-zone="entrance">Entrada</button>
+        <button type="button" class="s3d-zone-btn" data-zone="window">Escaparate</button>
+        <button type="button" class="s3d-zone-btn" data-zone="counter">Mostrador</button>
+        <button type="button" class="s3d-zone-btn" data-zone="welcome">10 Sellos</button>
+        <button type="button" class="s3d-zone-btn" data-zone="shelf">Recomendados</button>
+        <button type="button" class="s3d-zone-btn" data-zone="catalogue">Catálogo</button>
+        <button type="button" class="s3d-zone-btn" data-zone="salon_tv">Mi Salón (Consolas + TV)</button>
+        <button type="button" class="s3d-zone-btn" data-zone="salon_diary">Mi Diario</button>
+      </nav>
+
+      <div class="s3d-right-bar">
+        <button type="button" class="s3d-pill-btn" id="s3d-audio-btn" title="Música ambiente lo-fi">♪ Silencio</button>
+        <button type="button" class="s3d-pill-btn" id="s3d-member-btn" title="Tarjetas de socio en el Mostrador">Tarjetas</button>
+        <a href="index.html" class="s3d-pill-btn" id="s3d-2d-link">Vista 2D ↗</a>
+      </div>
+    </header>
+
+    <!-- Minimal Entrance Welcome Bar (visible ONLY outside at the facade) -->
+    <section class="s3d-street-cta" id="s3d-street-cta" aria-label="Bienvenida a DOMINARIA">
+      <div class="s3d-street-cta__copy">
+        <h1>DOMINARIA</h1>
+        <p id="s3d-street-sub">16.531 videojuegos · 26 consolas físicas · Diario 50/50</p>
+      </div>
+      <div class="s3d-btn-row">
+        <button type="button" class="s3d-pill-btn s3d-pill-btn--gold" id="s3d-enter-btn">Abrir puertas y entrar →</button>
+        <button type="button" class="s3d-pill-btn" id="s3d-window-btn">Escaparate (Invitado)</button>
+      </div>
+    </section>
+
+    <!-- Minimal Contextual Bottom Bar (ONLY for zones with active controls) -->
+    <div class="s3d-dock" id="s3d-dock" hidden></div>
+
+    <script src="js/case-formats.js"></script>
+    <script src="js/case-textures.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/music.js"></script>
+    <script type="module" src="js/case-modal.js"></script>
+    <script type="module" src="js/museum/museum3d.js"></script>
+  </body>
+</html>

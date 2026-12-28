@@ -1,0 +1,110 @@
+# DOMINARIA · Master configuration for catalog ingestion, hybrid recommender & serving.
+
+project:
+  name: DOMINARIA
+  version: "0.1.0"
+
+igdb:
+  # Paginated fetch limits (IGDB allows up to 500 items/request, 4 req/s).
+  page_size: 500
+  requests_per_second: 3.5
+  max_games: 35000
+  # Include Main Game (0), Remake (8), Remaster (9), Expanded Game (10), Port (11).
+  # Excludes DLCs, bundles, mods, episodes and seasons from primary catalog.
+  allowed_categories: [0, 8, 9, 10, 11]
+  # Minimum community+critic signal to avoid empty shovelware stubs while keeping retro gems.
+  min_rating_count: 5
+  # Also keep games with strong hype/follows or curated classic consoles even if rating_count < 5.
+  min_hypes_or_follows: 10
+  output_path: data/catalogue.parquet
+
+collaborative:
+  # Collaborative datasets merged and matched to igdb_id.
+  amazon_reviews_path: data/raw/Video_Games.jsonl.gz
+  amazon_meta_path: data/raw/meta_Video_Games.jsonl.gz
+  steam_reviews_path: data/raw/steam_reviews.csv
+  interactions_output: data/interactions.parquet
+  # Implicit positive threshold on 1-5 star reviews (Amazon) or recommended=True (Steam).
+  amazon_min_rating: 4.0
+  min_user_interactions: 3
+  min_game_interactions: 5
+  # Fuzzy title match acceptance threshold (0-100) for Amazon -> IGDB alignment.
+  fuzzy_match_threshold: 88
+  # Cap maximum rows read from very large dumps if running on limited RAM (null = all).
+  max_amazon_rows: null
+  max_steam_rows: null
+
+models:
+  ease:
+    l2_reg: 800.0
+    topk_neighbors: 120
+    # Use "auto" (uses SciPy/NumPy Cholesky on CPU, optional CUDA if torch+GPU available).
+    device: auto
+
+  content:
+    # Local text embedding model (fastembed/ONNX or sentence-transformers; TF-IDF fallback).
+    embedding_model: "BAAI/bge-small-en-v1.5"
+    topk_neighbors: 120
+    # Blend inside semantic similarity: dense text embeddings + structured metadata cosine.
+    text_weight: 0.55
+    metadata_weight: 0.45
+
+  graph:
+    # IGDB community similar_games graph weight (symmetric normalized).
+    topk_neighbors: 60
+
+  hybrid:
+    # Final item-item matrix: B = alpha * B_cf + beta * B_sem + gamma * B_graph
+    # Tuned via scripts/ablation_hybrid.py (beats both CF-only and Content+Graph-only).
+    alpha_cf: 0.65
+    beta_sem: 0.22
+    gamma_graph: 0.13
+    # Fallback weights for cold-start / retro items with zero collaborative interactions.
+    cold_beta_sem: 0.65
+    cold_gamma_graph: 0.35
+    topk_neighbors: 150
+    seed: 42
+
+scoring:
+  # DOMINARIA 50/50 rating model (0-100 scale).
+  objective_weight: 0.50
+  subjective_weight: 0.50
+  # Recommendation signal mapping on 0-100 scale:
+  #   >= like_floor (65): positive weight rising linearly from 0.15 -> 1.0 at 100.
+  #   <= dislike_ceiling (55): soft negative weight down to -0.35 at 0.
+  #   between 55 and 65: neutral (0.0), still excluded from new recommendations.
+  like_floor: 65.0
+  dislike_ceiling: 55.0
+  max_dislike_penalty: 0.35
+
+serving:
+  artifacts_dir: artifacts/serving
+  min_popular_ratings: 30
+  default_n: 10
+  max_n: 50
+  onboarding_target: 10
+  moods:
+    epico:
+      genres: ["Role-playing (RPG)", "Adventure"]
+      themes: ["Fantasy", "Open world"]
+    oscuro:
+      genres: ["Role-playing (RPG)", "Adventure", "Shooter"]
+      themes: ["Horror", "Survival", "Thriller"]
+    adrenalina:
+      genres: ["Shooter", "Hack and slash/Beat 'em up", "Racing", "Fighting", "Arcade"]
+      themes: ["Action"]
+    relajado:
+      genres: ["Simulator", "Puzzle", "Indie", "Point-and-click", "Music"]
+      themes: ["Sandbox", "Comedy", "Kids"]
+    historia:
+      genres: ["Adventure", "Role-playing (RPG)", "Visual Novel", "Point-and-click"]
+      themes: ["Drama", "Mystery", "Historical"]
+    estrategia:
+      genres: ["Strategy", "Tactical", "Turn-based strategy (TBS)", "Real Time Strategy (RTS)", "Card & Board Game"]
+      themes: ["Warfare"]
+    plataformas:
+      genres: ["Platform", "Arcade", "Adventure"]
+      themes: ["Fantasy", "Kids"]
+    ciencia_ficcion:
+      genres: ["Shooter", "Role-playing (RPG)", "Adventure", "Strategy"]
+      themes: ["Science fiction"]

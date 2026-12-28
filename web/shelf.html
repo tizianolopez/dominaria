@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DOMINARIA · Estantería de Recomendaciones</title>
+    <link rel="stylesheet" href="styles/fonts.css" />
+    <link rel="stylesheet" href="styles/dominaria.css" />
+  </head>
+  <body>
+    <div id="dom-nav"></div>
+
+    <main class="dom-page">
+      <section class="dom-hero">
+        <div class="dom-kicker" id="rec-kicker">MOTOR HÍBRIDO DE 3 CAPAS (EASE + BGE-SMALL + GRAFO IGDB)</div>
+        <h1 class="dom-h1" id="rec-title">Tu Estantería Recomendada</h1>
+        <p class="dom-lead" id="rec-lead">
+          Personalizada según tu diario 50/50 y filtrada para tus consolas reales. Haz clic en cualquier caja para sostenerla en 3D, abrir su interior y puntuarla.
+        </p>
+      </section>
+
+      <section class="dom-panel">
+        <div class="dom-filters-bar">
+          <label class="dom-field">
+            <span class="dom-field__label">Modo</span>
+            <select id="f-mode" class="dom-select">
+              <option value="discover">Descubrir juegos nuevos</option>
+              <option value="backlog">Ordenar mis pendientes (Backlog)</option>
+            </select>
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Consola</span>
+            <select id="f-plat" class="dom-select">
+              <option value="__mine__">Mis consolas (del perfil)</option>
+              <option value="__all__">Todas las consolas</option>
+            </select>
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Base de puntuación</span>
+            <select id="f-basis" class="dom-select">
+              <option value="final">Nota Final (50% Obj + 50% Sub)</option>
+              <option value="subjective">Solo Valoración Subjetiva</option>
+              <option value="objective">Solo Valor Objetivo</option>
+            </select>
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Mood / Sensación</span>
+            <select id="f-mood" class="dom-select">
+              <option value="">Cualquier mood</option>
+            </select>
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Género exacto</span>
+            <select id="f-genre" class="dom-select">
+              <option value="">Cualquier género</option>
+            </select>
+          </label>
+          <label class="dom-field">
+            <span class="dom-field__label">Cantidad</span>
+            <select id="f-n" class="dom-select">
+              <option value="10">10 juegos</option>
+              <option value="16" selected>16 juegos</option>
+              <option value="24">24 juegos</option>
+            </select>
+          </label>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer">
+            <input type="checkbox" id="f-diverse" checked />
+            <span>Evitar burbuja de saga (máx. 1 juego por franquicia)</span>
+          </label>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="dom-badge" id="rec-meta-pill">Cargando...</span>
+            <button type="button" class="dom-btn dom-btn--gold" id="f-apply">Actualizar estantería</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="dom-shelf" id="rec-shelf">
+        <div class="dom-empty" style="width:100%">Calculando tus recomendaciones personalizadas...</div>
+      </section>
+    </main>
+
+    <script src="js/case-formats.js"></script>
+    <script src="js/case-textures.js"></script>
+    <script src="js/store.js"></script>
+    <script type="module" src="js/case-modal.js"></script>
+    <script>
+      (async function () {
+        const S = window.DominariaStore;
+        const [profile, platsResp, genresResp, moodsResp] = await Promise.all([
+          S.mountNav("shelf"),
+          S.getPlatforms(),
+          S.getGenres(),
+          S.getMoods(),
+        ]);
+
+        const platSel = document.getElementById("f-plat");
+        (platsResp.platforms || []).forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.code;
+          opt.textContent = `${p.name} (${p.n_games})`;
+          platSel.appendChild(opt);
+        });
+        if (!profile || !profile.owned_platforms.length) {
+          platSel.value = "__all__";
+        }
+
+        const genreSel = document.getElementById("f-genre");
+        (genresResp.genres || []).forEach((g) => {
+          const opt = document.createElement("option");
+          opt.value = g;
+          opt.textContent = g;
+          genreSel.appendChild(opt);
+        });
+
+        const moodSel = document.getElementById("f-mood");
+        Object.keys(moodsResp.moods || {}).forEach((m) => {
+          const opt = document.createElement("option");
+          opt.value = m;
+          opt.textContent = m.charAt(0).toUpperCase() + m.slice(1);
+          moodSel.appendChild(opt);
+        });
+
+        // Mutually exclusive genre / mood
+        moodSel.addEventListener("change", () => { if (moodSel.value) genreSel.value = ""; run(); });
+        genreSel.addEventListener("change", () => { if (genreSel.value) moodSel.value = ""; run(); });
+
+        async function run() {
+          const shelf = document.getElementById("rec-shelf");
+          const pill = document.getElementById("rec-meta-pill");
+          shelf.innerHTML = `<div class="dom-empty" style="width:100%">Consultando el modelo híbrido...</div>`;
+
+          const pv = platSel.value;
+          const payload = {
+            n: Number(document.getElementById("f-n").value),
+            mode: document.getElementById("f-mode").value,
+            score_basis: document.getElementById("f-basis").value,
+            diverse_franchises: document.getElementById("f-diverse").checked,
+            use_my_platforms: pv === "__mine__",
+            platforms: pv === "__mine__" || pv === "__all__" ? null : [pv],
+            genre: genreSel.value || null,
+            mood: moodSel.value || null,
+          };
+
+          try {
+            const resp = await S.recommend(payload);
+            const items = resp.recommendations || [];
+            pill.textContent = `${resp.personalized ? "Personalizado" : "Populares"} · ${items.length} cajas · ${resp.model_version}`;
+            document.getElementById("rec-title").textContent =
+              payload.mode === "backlog"
+                ? "Tu Backlog Ordenado por Afinidad"
+                : resp.personalized
+                  ? `Recomendados para ${profile ? (profile.display_name || profile.username) : "ti"}`
+                  : "Estantería Popular Multiplataforma";
+
+            shelf.innerHTML = "";
+            if (!items.length) {
+              shelf.innerHTML = `<div class="dom-empty" style="width:100%">${
+                payload.mode === "backlog"
+                  ? "No tienes juegos marcados como 'Pendiente' con estos filtros. Añade alguno desde el Catálogo."
+                  : "No hay coincidencias con esta combinación de filtros. Prueba con otro género o consola."
+              }</div>`;
+              return;
+            }
+
+            items.forEach((g) => {
+              const forcePlat = pv !== "__mine__" && pv !== "__all__" ? pv : undefined;
+              shelf.appendChild(
+                S.createShelfBox(g, {
+                  platform: forcePlat,
+                  pxPerMm: 1.02,
+                  onSaved: () => run(),
+                })
+              );
+            });
+          } catch (err) {
+            shelf.innerHTML = `<div class="dom-empty" style="width:100%">Error: ${S.esc(err.message)}</div>`;
+          }
+        }
+
+        ["f-mode", "f-plat", "f-basis", "f-n", "f-diverse"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", run);
+        });
+        document.getElementById("f-apply").addEventListener("click", run);
+        run();
+      })();
+    </script>
+  </body>
+</html>

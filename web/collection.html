@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DOMINARIA · Mi Diario & Colección Física</title>
+    <link rel="stylesheet" href="styles/fonts.css" />
+    <link rel="stylesheet" href="styles/dominaria.css" />
+  </head>
+  <body>
+    <div id="dom-nav"></div>
+
+    <main class="dom-page">
+      <section class="dom-hero">
+        <div class="dom-panel__head">
+          <div>
+            <div class="dom-kicker">DIARIO PERSONAL 50 / 50 · COLECCIÓN FÍSICA</div>
+            <h1 class="dom-h1" id="col-title">Mi Diario de Videojuegos</h1>
+            <p class="dom-lead" id="col-lead">
+              Alterna entre tu estantería unificada a escala real en milímetros (<strong>Todo junto</strong>) o estanterías separadas <strong>Por consolas</strong> con la media de puntuación de cada sistema.
+            </p>
+          </div>
+          <div class="dom-chip-row" id="export-btns" hidden>
+            <button type="button" class="dom-btn" id="btn-exp-json">⬇ Backup JSON</button>
+            <button type="button" class="dom-btn" id="btn-exp-csv">⬇ Backup CSV</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="dom-panel" id="col-guest" hidden>
+        <div class="dom-empty">
+          <h2 class="dom-h2" style="margin-bottom:8px">Elige una tarjeta de socio para ver tu diario</h2>
+          <p class="dom-lead" style="margin:0 auto 18px">
+            Puedes probar al instante con cualquiera de las 4 tarjetas demo o crear tu propia cuenta permanente.
+          </p>
+          <a href="members.html" class="dom-btn dom-btn--gold">Ir a Tarjetas de Socio →</a>
+        </div>
+      </section>
+
+      <!-- STATS DASHBOARD -->
+      <section class="dom-panel" id="col-stats-panel" hidden>
+        <div class="dom-stats-row" id="stats-kpis"></div>
+        <div>
+          <div class="dom-kicker" style="margin-bottom:4px">DISTRIBUCIÓN DE TIERS (S+ A F)</div>
+          <div class="dom-tier-bars" id="tier-bars"></div>
+        </div>
+      </section>
+
+      <!-- VIEW TOGGLE & FILTERS -->
+      <section class="dom-panel" id="col-controls" hidden>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="dom-field__label" style="margin-right:4px">VISTA:</span>
+            <button type="button" class="dom-chip is-active" data-view-mode="unified">Todo junto (Escala real)</button>
+            <button type="button" class="dom-chip" data-view-mode="by_console">Por consolas (+ medias)</button>
+          </div>
+
+          <div class="dom-chip-row" id="status-chips">
+            <button type="button" class="dom-chip is-active" data-st="">Todos</button>
+            <button type="button" class="dom-chip" data-st="Completado">Completado</button>
+            <button type="button" class="dom-chip" data-st="100%">100%</button>
+            <button type="button" class="dom-chip" data-st="Jugando">Jugando</button>
+            <button type="button" class="dom-chip" data-st="Pendiente">Pendiente</button>
+            <button type="button" class="dom-chip" data-st="Abandonado">Abandonado</button>
+          </div>
+
+          <select id="col-sort" class="dom-select" style="width:auto;min-width:170px">
+            <option value="score">Mejor nota final</option>
+            <option value="recent">Editados recientemente</option>
+            <option value="hours">Más horas jugadas</option>
+            <option value="title">Título (A–Z)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- SHELVES CONTAINER -->
+      <div id="col-shelves" style="display:grid;gap:24px"></div>
+    </main>
+
+    <script src="js/case-formats.js"></script>
+    <script src="js/case-textures.js"></script>
+    <script src="js/store.js"></script>
+    <script type="module" src="js/case-modal.js"></script>
+    <script>
+      (async function () {
+        const S = window.DominariaStore;
+        const F = window.DominariaFormats;
+        const profile = await S.mountNav("collection");
+
+        if (!profile) {
+          document.getElementById("col-guest").hidden = false;
+          return;
+        }
+
+        document.getElementById("col-title").textContent = `Diario de ${profile.display_name || profile.username}`;
+        document.getElementById("export-btns").hidden = false;
+        document.getElementById("col-stats-panel").hidden = false;
+        document.getElementById("col-controls").hidden = false;
+
+        let allGames = [];
+        let stats = null;
+        let viewMode = "unified"; // "unified" | "by_console"
+        let statusFilter = "";
+        let sortBy = "score";
+
+        function renderStats() {
+          if (!stats) return;
+          const kpis = document.getElementById("stats-kpis");
+          const fmtNum = (v) => (v != null ? Number(v).toFixed(1) : "—");
+          kpis.innerHTML = `
+            <div class="dom-stat"><span class="dom-stat__val">${stats.total_games}</span><span class="dom-stat__lbl">Juegos en diario</span></div>
+            <div class="dom-stat"><span class="dom-stat__val">${stats.rated_games}</span><span class="dom-stat__lbl">Puntuados (50/50)</span></div>
+            <div class="dom-stat"><span class="dom-stat__val">${fmtNum(stats.avg_final)}</span><span class="dom-stat__lbl">Media Final</span></div>
+            <div class="dom-stat"><span class="dom-stat__val">${fmtNum(stats.avg_objective)} / ${fmtNum(stats.avg_subjective)}</span><span class="dom-stat__lbl">Media Obj / Sub</span></div>
+            <div class="dom-stat"><span class="dom-stat__val">${Math.round(stats.total_hours || 0)} h</span><span class="dom-stat__lbl">Horas registradas</span></div>
+            <div class="dom-stat"><span class="dom-stat__val">${(stats.consoles || []).length}</span><span class="dom-stat__lbl">Consolas activas</span></div>`;
+
+          const tiers = ["S+", "S", "A+", "A", "B", "C", "D", "F"];
+          const dist = stats.tier_distribution || {};
+          const maxCnt = Math.max(1, ...tiers.map((t) => dist[t] || 0));
+          const barsHost = document.getElementById("tier-bars");
+          barsHost.innerHTML = tiers
+            .map((t) => {
+              const cnt = dist[t] || 0;
+              const pct = Math.max(6, Math.round((cnt / maxCnt) * 100));
+              return `
+                <div class="dom-tier-col">
+                  <span class="dom-tier-col__cnt">${cnt}</span>
+                  <div class="dom-tier-col__bar" style="height:${cnt ? pct : 5}%;opacity:${cnt ? 1 : 0.2}"></div>
+                  <span class="dom-tier-col__lbl">${t}</span>
+                </div>`;
+            })
+            .join("");
+        }
+
+        function sortList(list) {
+          const copy = list.slice();
+          if (sortBy === "score") {
+            copy.sort((a, b) => (b.final_score ?? -1) - (a.final_score ?? -1) || String(a.name).localeCompare(String(b.name)));
+          } else if (sortBy === "hours") {
+            copy.sort((a, b) => (b.hours_played ?? -1) - (a.hours_played ?? -1));
+          } else if (sortBy === "title") {
+            copy.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+          } else {
+            copy.sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")));
+          }
+          return copy;
+        }
+
+        function renderShelves() {
+          const host = document.getElementById("col-shelves");
+          host.innerHTML = "";
+          const filtered = sortList(
+            statusFilter ? allGames.filter((g) => g.status === statusFilter) : allGames
+          );
+
+          if (!filtered.length) {
+            host.innerHTML = `
+              <div class="dom-panel">
+                <div class="dom-empty">
+                  ${allGames.length ? "Ningún juego con ese estado." : "Tu diario todavía está vacío. Explora el Catálogo o el Onboarding para añadir tus primeros juegos."}
+                  <div style="margin-top:14px"><a href="catalogue.html" class="dom-btn dom-btn--gold">Ir al Catálogo →</a></div>
+                </div>
+              </div>`;
+            return;
+          }
+
+          if (viewMode === "unified") {
+            const shelf = document.createElement("section");
+            shelf.className = "dom-shelf";
+            filtered.forEach((g) => {
+              shelf.appendChild(
+                S.createShelfBox(g, {
+                  platform: g.platform || g.case_format,
+                  pxPerMm: 1.04,
+                  onSaved: () => refreshAll(),
+                })
+              );
+            });
+            host.appendChild(shelf);
+            return;
+          }
+
+          // BY CONSOLE MODE: one physical shelf per console + console average stats header!
+          const statsByPlat = new Map((stats && stats.consoles ? stats.consoles : []).map((c) => [c.platform, c]));
+          const grouped = new Map();
+          filtered.forEach((g) => {
+            const code = g.platform || F.getFormat(g.case_format || (g.platforms && g.platforms[0]) || "PC").code;
+            if (!grouped.has(code)) grouped.set(code, []);
+            grouped.get(code).push(g);
+          });
+
+          const sortedKeys = Array.from(grouped.keys()).sort((a, b) => grouped.get(b).length - grouped.get(a).length);
+          sortedKeys.forEach((code) => {
+            const items = grouped.get(code);
+            const fmt = F.getFormat(code);
+            const cStat = statsByPlat.get(code);
+            const rated = items.filter((x) => x.final_score != null);
+            const avgFin = cStat && cStat.avg_final != null
+              ? cStat.avg_final
+              : rated.length
+                ? rated.reduce((s, x) => s + x.final_score, 0) / rated.length
+                : null;
+            const avgObj = cStat && cStat.avg_objective != null ? cStat.avg_objective : null;
+            const avgSub = cStat && cStat.avg_subjective != null ? cStat.avg_subjective : null;
+
+            const sec = document.createElement("section");
+            sec.className = "dom-console-section";
+            sec.innerHTML = `
+              <div class="dom-console-banner" style="--con-accent:${S.esc((cStat && cStat.accent_hex) || fmt.headerAccent || fmt.shellColor)}">
+                <h2 class="dom-console-banner__title">${S.esc((cStat && cStat.platform_name) || fmt.label)}</h2>
+                <div class="dom-console-banner__stats">
+                  <span><strong>${items.length}</strong> juegos</span>
+                  <span>Media Final: <strong>${avgFin != null ? avgFin.toFixed(1) : "—"}</strong></span>
+                  ${avgObj != null ? `<span>Obj <strong>${avgObj.toFixed(1)}</strong> · Sub <strong>${avgSub.toFixed(1)}</strong></span>` : ""}
+                  ${cStat && cStat.best_game_name ? `<span>★ #1: <strong>${S.esc(cStat.best_game_name)}</strong></span>` : ""}
+                </div>
+              </div>
+              <div class="dom-shelf"></div>`;
+            const shelf = sec.querySelector(".dom-shelf");
+            items.forEach((g) => {
+              shelf.appendChild(
+                S.createShelfBox(g, {
+                  platform: code,
+                  pxPerMm: 1.04,
+                  onSaved: () => refreshAll(),
+                })
+              );
+            });
+            host.appendChild(sec);
+          });
+        }
+
+        async function refreshAll() {
+          const [gamesResp, statsResp] = await Promise.all([
+            S.getMyGames(),
+            S.getMyStats(),
+          ]);
+          allGames = gamesResp.games || [];
+          stats = statsResp;
+          renderStats();
+          renderShelves();
+          await S.mountNav("collection");
+        }
+
+        document.querySelectorAll("[data-view-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-view-mode]").forEach((b) => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            viewMode = btn.dataset.viewMode;
+            renderShelves();
+          });
+        });
+
+        document.querySelectorAll("#status-chips [data-st]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#status-chips [data-st]").forEach((b) => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            statusFilter = btn.dataset.st;
+            renderShelves();
+          });
+        });
+
+        document.getElementById("col-sort").addEventListener("change", (e) => {
+          sortBy = e.target.value;
+          renderShelves();
+        });
+
+        document.getElementById("btn-exp-json").addEventListener("click", () => S.downloadExport("json"));
+        document.getElementById("btn-exp-csv").addEventListener("click", () => S.downloadExport("csv"));
+
+        refreshAll();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DOMINARIA · Tienda 3D, Recomendador Multiplataforma & Diario 50/50</title>
+    <link rel="stylesheet" href="styles/fonts.css" />
+    <link rel="stylesheet" href="styles/dominaria.css" />
+  </head>
+  <body>
+    <div id="dom-nav"></div>
+
+    <main class="dom-page">
+      <section class="dom-hero">
+        <div class="dom-hero__grid">
+          <div>
+            <div class="dom-kicker" id="hero-kicker">DOMINARIA · ARCHIVO FÍSICO & RECOMENDADOR HÍBRIDO</div>
+            <h1 class="dom-h1">Tu tienda personal de videojuegos en 3D y diario 50/50.</h1>
+            <p class="dom-lead">
+              Explora un catálogo real de <strong id="stat-cat-n">16.531</strong> videojuegos desde NES y N64 hasta PS5 y Switch,
+              sostén cada caja física a escala real en milímetros, puntúa con tu sistema <strong>50% Objetivo + 50% Subjetivo</strong>
+              y descubre tu próxima joya con nuestro modelo híbrido de 3 capas.
+            </p>
+            <div class="dom-chip-row" style="margin-top:18px;gap:10px">
+              <a href="store3d.html" class="dom-btn dom-btn--gold">Entrar a la Tienda 3D ✦</a>
+              <a href="shelf.html" class="dom-btn">Mis recomendados</a>
+              <a href="collection.html" class="dom-btn">Mi diario</a>
+              <a href="catalogue.html" class="dom-btn dom-btn--ghost">Catálogo</a>
+              <a href="showcase.html" class="dom-btn dom-btn--ghost">Cajas 3D</a>
+            </div>
+          </div>
+
+          <div class="dom-panel" id="hero-member-box" style="margin:0">
+            <div class="dom-kicker">TARJETA DE SOCIO</div>
+            <p class="dom-lead" style="font-size:13.5px">Cargando estado de tu sesión...</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="dom-panel">
+        <div class="dom-panel__head">
+          <div>
+            <div class="dom-kicker">ESTANTERÍA EN ESCALA REAL (MILÍMETROS)</div>
+            <h2 class="dom-h2" id="home-shelf-title">Selección destacada del mostrador</h2>
+          </div>
+          <a href="shelf.html" class="dom-btn">Ver todas las recomendaciones →</a>
+        </div>
+        <p class="dom-lead" style="font-size:13.5px;margin-top:-10px">
+          Haz clic en cualquier caja para cogerla en 3D, girarla 360°, abrir su interior y guardarla en tu diario.
+        </p>
+        <div class="dom-shelf" id="home-shelf">
+          <div class="dom-empty" style="width:100%">Cargando estantería...</div>
+        </div>
+      </section>
+
+      <section class="dom-panel">
+        <div class="dom-panel__head">
+          <div>
+            <div class="dom-kicker">PRUEBA AL INSTANTE SIN REGISTRO</div>
+            <h2 class="dom-h2">Tarjetas demo en el mostrador</h2>
+          </div>
+          <a href="members.html" class="dom-btn">Crear tu propia tarjeta →</a>
+        </div>
+        <div class="dom-cards-grid" id="home-demos"></div>
+      </section>
+    </main>
+
+    <footer class="dom-footer">
+      <span>DOMINARIA · Tienda 3D & Diario Personal de Videojuegos</span>
+      <span id="footer-model">Motor híbrido EASE + BGE-Small + Grafo IGDB</span>
+    </footer>
+
+    <script src="js/case-formats.js"></script>
+    <script src="js/case-textures.js"></script>
+    <script src="js/store.js"></script>
+    <script type="module" src="js/case-modal.js"></script>
+    <script>
+      (async function () {
+        const S = window.DominariaStore;
+        const [profile, health, demosResp] = await Promise.all([
+          S.mountNav("home"),
+          S.getHealth().catch(() => null),
+          S.getDemoUsers().catch(() => ({ demo_users: [] })),
+        ]);
+
+        if (health) {
+          if (health.n_games) document.getElementById("stat-cat-n").textContent = health.n_games.toLocaleString("es-ES");
+          document.getElementById("footer-model").textContent =
+            `Modelo ${health.model_version || "v1.0"} · ${(health.n_games || 0).toLocaleString("es-ES")} juegos · 26 consolas`;
+        }
+
+        // Render member status panel
+        const box = document.getElementById("hero-member-box");
+        if (profile) {
+          const pct = Math.min(100, Math.round((profile.n_rated / Math.max(1, profile.onboarding_target)) * 100));
+          box.innerHTML = `
+            <div class="dom-kicker">BIENVENIDO DE VUELTA · ${S.esc(profile.member_no || "SOCIO")}</div>
+            <h2 class="dom-h2">${S.avatarEmoji(profile.avatar)} ${S.esc(profile.display_name || profile.username)}</h2>
+            <p class="dom-lead" style="font-size:13px">${S.esc(profile.tagline || "Socio activo en DOMINARIA.")}</p>
+            <div class="dom-stats-row">
+              <div class="dom-stat"><span class="dom-stat__val">${profile.n_games}</span><span class="dom-stat__lbl">En tu diario</span></div>
+              <div class="dom-stat"><span class="dom-stat__val">${profile.owned_platforms.length}</span><span class="dom-stat__lbl">Consolas</span></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-tech);font-size:11px;margin-bottom:5px">
+                <span>PERFIL DE GUSTOS</span><span>${profile.n_rated} / ${profile.onboarding_target} puntuados</span>
+              </div>
+              <div class="dom-progress"><div class="dom-progress__fill" style="width:${pct}%"></div></div>
+            </div>
+            <div class="dom-chip-row">
+              <a href="collection.html" class="dom-btn dom-btn--gold">Mi Diario</a>
+              <a href="onboarding.html" class="dom-btn">Editar consolas</a>
+              <a href="members.html" class="dom-btn dom-btn--ghost">Cambiar socio</a>
+            </div>`;
+        } else {
+          box.innerHTML = `
+            <div class="dom-kicker">MODO INVITADO</div>
+            <h2 class="dom-h2">Saca tu tarjeta de socio</h2>
+            <p class="dom-lead" style="font-size:13.5px">
+              Puedes navegar todo el catálogo en 3D sin cuenta, o elegir una tarjeta demo en 1 clic para probar el recomendador híbrido personalizado y el diario 50/50.
+            </p>
+            <div class="dom-chip-row">
+              <a href="members.html" class="dom-btn dom-btn--gold">Entrar o crear tarjeta →</a>
+              <a href="catalogue.html" class="dom-btn">Ver catálogo libre</a>
+            </div>`;
+        }
+
+        // Render curated shelf (personalized if logged in, otherwise multi-console popular showcase)
+        const shelfEl = document.getElementById("home-shelf");
+        try {
+          const recResp = await S.recommend({ n: 8, use_my_platforms: Boolean(profile), diverse_franchises: true });
+          document.getElementById("home-shelf-title").textContent = recResp.personalized
+            ? `Recomendados para ${profile.display_name || profile.username}`
+            : "Imprescindibles del mostrador multiplataforma";
+          shelfEl.innerHTML = "";
+          (recResp.recommendations || []).forEach((g) => {
+            shelfEl.appendChild(S.createShelfBox(g, { pxPerMm: 1.0 }));
+          });
+        } catch (err) {
+          shelfEl.innerHTML = `<div class="dom-empty" style="width:100%">No se pudo cargar la estantería: ${S.esc(err.message)}</div>`;
+        }
+
+        // Render quick demo cards
+        const demosEl = document.getElementById("home-demos");
+        (demosResp.demo_users || []).forEach((d) => {
+          const card = document.createElement("div");
+          card.className = `dom-member-card dom-member-card--${S.esc(d.card_style || "obsidian")}`;
+          card.innerHTML = `
+            <div class="dom-member-card__top">
+              <span style="font-size:26px">${S.avatarEmoji(d.avatar)}</span>
+              <span class="dom-badge">${S.esc(d.member_no || "DEMO")}</span>
+            </div>
+            <strong style="font-family:var(--font-title);font-size:22px;font-weight:400">${S.esc(d.display_name)}</strong>
+            <p style="margin:0;font-size:12.5px;opacity:.85">${S.esc(d.tagline)}</p>
+            <div class="dom-chip-row">${(d.owned_platforms || []).slice(0, 6).map((p) => `<span class="dom-badge">${S.esc(p)}</span>`).join("")}</div>
+            <button type="button" class="dom-btn dom-btn--gold" style="margin-top:auto" data-demo="${S.esc(d.demo_id)}">Usar tarjeta (${d.n_games} juegos)</button>`;
+          card.querySelector("[data-demo]").addEventListener("click", async (e) => {
+            e.currentTarget.disabled = true;
+            await S.loginDemo(d.demo_id);
+            window.location.href = "shelf.html";
+          });
+          demosEl.appendChild(card);
+        });
+      })();
+    </script>
+  </body>
+</html>
