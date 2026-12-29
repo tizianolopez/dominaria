@@ -43,103 +43,105 @@ export function makeCanvasTex(w, h, draw, repX = 1, repY = 1, srgb = true) {
 }
 
 /**
- * Brushed-brass & dark-walnut boutique plaque material.
+ * Clean architectural brushed-brass & dark-walnut gallery plaque material.
+ * Uses refined modern Space Grotesk / Inter lettering with understated restraint.
  */
 export function makeBrassPlaqueMat(title, subtitle = "") {
   const tex = makeCanvasTex(512, 112, (ctx, w, h) => {
     const bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, "#1c1712");
-    bg.addColorStop(1, "#120e0b");
+    bg.addColorStop(0, "#1c1814");
+    bg.addColorStop(1, "#14110e");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = "#cfa860";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(5, 5, w - 10, h - 10);
-    ctx.strokeStyle = "rgba(207,168,96,0.34)";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(12, 12, w - 24, h - 24);
+    // Subtle single hairline brass inset accent (no ornate double-bordered boxes)
+    ctx.strokeStyle = "rgba(207,168,96,0.52)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(8, 8, w - 16, h - 16);
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#efe0bc";
+    ctx.fillStyle = "#f2e8d4";
     ctx.font = subtitle
-      ? '400 32px "DM Serif Display", Georgia, serif'
-      : '400 36px "DM Serif Display", Georgia, serif';
-    ctx.fillText(title, w / 2, subtitle ? h * 0.40 : h * 0.52, w - 42);
+      ? '700 28px "Space Grotesk", "Inter", "Plus Jakarta Sans", sans-serif'
+      : '700 32px "Space Grotesk", "Inter", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(title, w / 2, subtitle ? h * 0.40 : h * 0.52, w - 48);
+
     if (subtitle) {
-      ctx.fillStyle = "#c8a25b";
-      ctx.font = '700 15px "JetBrains Mono", monospace';
-      ctx.fillText(subtitle.toUpperCase(), w / 2, h * 0.74, w - 42);
+      ctx.fillStyle = "#c8b38c";
+      ctx.font = '500 16px "Inter", "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(subtitle, w / 2, h * 0.72, w - 48);
     }
   });
   const mat = new THREE.MeshStandardMaterial({
     map: tex,
-    roughness: 0.46,
-    metalness: 0.35,
+    roughness: 0.48,
+    metalness: 0.30,
     envMapIntensity: 0.2,
     emissive: new THREE.Color(0xffdfa8),
     emissiveMap: tex,
-    emissiveIntensity: 0.16,
+    emissiveIntensity: 0.14,
   });
   mat.userData.ownedTextures = [tex];
   return mat;
 }
 
 /**
- * Dark slate facade frieze with raised warm brushed-brass DOMINARIA lettering.
+ * Clean architectural dark-slate facade frieze with brushed-brass DOMINARIA wordmark.
  */
 export function makeFacadeSignMat() {
+  const drawTracked = (ctx, text, cx, cy, tracking) => {
+    const chars = Array.from(text);
+    const widths = chars.map((ch) => ctx.measureText(ch).width);
+    const total = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+    let x = cx - total / 2;
+    ctx.textAlign = "left";
+    chars.forEach((ch, idx) => {
+      ctx.fillText(ch, x, cy);
+      x += widths[idx] + tracking;
+    });
+  };
+
   const diff = makeCanvasTex(2048, 256, (ctx, w, h) => {
     const bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, "#191817");
-    bg.addColorStop(0.5, "#23211e");
-    bg.addColorStop(1, "#161513");
+    bg.addColorStop(0, "#181715");
+    bg.addColorStop(0.5, "#211f1c");
+    bg.addColorStop(1, "#151412");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle brass double border
-    ctx.strokeStyle = "#c9a259";
-    ctx.lineWidth = 5;
-    ctx.strokeRect(14, 14, w - 28, h - 28);
-    ctx.strokeStyle = "rgba(201,162,89,0.38)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(26, 26, w - 52, h - 52);
+    // Crisp minimalist top & bottom brushed-brass architectural trim lines
+    ctx.fillStyle = "rgba(205,166,94,0.68)";
+    ctx.fillRect(48, 16, w - 96, 3);
+    ctx.fillRect(48, h - 19, w - 96, 3);
 
-    // Drop shadow behind embossed brass wordmark
-    ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = '400 124px "DM Serif Display", Georgia, serif';
-    ctx.fillStyle = "rgba(0,0,0,0.62)";
-    ctx.fillText("D O M I N A R I A", w / 2 + 4, h * 0.52 + 5);
+    ctx.font = '700 118px "Space Grotesk", "Exo 2", "Inter", sans-serif';
+    ctx.fillStyle = "rgba(0,0,0,0.58)";
+    drawTracked(ctx, "DOMINARIA", w / 2 + 4, h * 0.52 + 5, 34);
 
-    const gold = ctx.createLinearGradient(0, h * 0.18, 0, h * 0.84);
-    gold.addColorStop(0, "#f5dca0");
-    gold.addColorStop(0.45, "#dab060");
-    gold.addColorStop(0.78, "#b08238");
-    gold.addColorStop(1, "#e8c67e");
+    const gold = ctx.createLinearGradient(0, h * 0.2, 0, h * 0.82);
+    gold.addColorStop(0, "#f4dfa8");
+    gold.addColorStop(0.5, "#d8ae60");
+    gold.addColorStop(1, "#b5883d");
     ctx.fillStyle = gold;
-    ctx.fillText("D O M I N A R I A", w / 2, h * 0.52);
+    drawTracked(ctx, "DOMINARIA", w / 2, h * 0.52, 34);
   });
 
   const emissive = makeCanvasTex(2048, 256, (ctx, w, h) => {
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#4d3a1a";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(14, 14, w - 28, h - 28);
-    ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = '400 124px "DM Serif Display", Georgia, serif';
-    ctx.fillStyle = "#d9a955";
-    ctx.fillText("D O M I N A R I A", w / 2, h * 0.52);
+    ctx.font = '700 118px "Space Grotesk", "Exo 2", "Inter", sans-serif';
+    ctx.fillStyle = "#cfa050";
+    drawTracked(ctx, "DOMINARIA", w / 2, h * 0.52, 34);
   });
 
   const mat = new THREE.MeshStandardMaterial({
     map: diff,
     emissiveMap: emissive,
     emissive: new THREE.Color(0xffcf80),
-    emissiveIntensity: 0.42,
+    emissiveIntensity: 0.40,
     roughness: 0.44,
     metalness: 0.32,
     envMapIntensity: 0.2,

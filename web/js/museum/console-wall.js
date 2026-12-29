@@ -1,30 +1,33 @@
 /*
- * DOMINARIA · 26-Console Walnut Media Wall & Interactive Wall-Mounted OLED TV
+ * DOMINARIA · Architectural 26-Console Walnut Media Wall & Modern OLED TV
  *
  * Mounted into `consoleWallAnchor` at (8.4, 0, -10.22) facing +Z inside the Private Collector Salon.
- * Fits cleanly inside W <= 5.0m (4.96m), H <= 2.95m (2.845m), D <= 0.44m (0.44m), floor at Y = 0.
+ * Fits cleanly inside W <= 5.0m (4.92m), H <= 2.90m (2.86m), D <= 0.44m (0.435m), floor at Y = 0.
  *
- * Layout (EXACTLY 26 canonical API platform codes symmetrically framing the 1.76m x 1.00m OLED TV at X=0, Y=1.62m):
- *   - Left Column  (8 PlayStation, 4 rows x 2):   PS5, PS4 | PSVR, PS3 | PS2, PS1 | PSP, PSVITA
- *   - Top Center   (4 Nintendo Handhelds, 1x4):   3DS, DS, GBA, GB
- *   - Bottom Center(7 Nintendo Home, 1x7 shelf):  SWITCH, WIIU, WII, GC, N64, SNES, NES
- *   - Right Column (7 Xbox · PC · Sega, 4 rows):  PC, XBSX | XONE, X360 | XBOX, DC | MD (centered)
+ * Architectural Composition (ALL 26 canonical API platform codes on open cantilevered walnut shelves
+ * and a continuous low gallery credenza — ZERO boxy locker cubbies!):
+ *   - Left Floating Shelves + Credenza Wing (8 PlayStation):  PS5, PS4 | PSVR, PS3 | PS2, PS1 | PSP, PSVITA
+ *   - Top Floating Gallery Ledge above TV (4 Nintendo H/H):   3DS, DS, GBA, GB
+ *   - Continuous Low Credenza under TV (7 Nintendo Home):     SWITCH, WIIU, WII, GC, N64, SNES, NES
+ *   - Right Floating Shelves + Credenza Wing (7 Xbox/PC/Sega):PC, XBSX | XONE, X360 | XBOX, DC | MD (centered)
  *
- * Performance discipline:
+ * Visual & Performance Discipline:
  *   - ZERO castShadow / ZERO receiveShadow anywhere in this module.
- *   - Cabinet millwork merged per material via BufferGeometryUtils.mergeGeometries.
- *   - All 26 brass micro-labels share ONE CanvasTexture atlas + 3 lightweight materials.
- *   - All 26 sculpted hardware consoles are ultralight (~24–68 triangles each), zero GLTFs.
+ *   - Architectural cabinetry merged per material via BufferGeometryUtils.mergeGeometries.
+ *   - Studio-craft curved/beveled ExtrudeGeometry & Lathe/Cylinder hardware models for ALL 26 consoles,
+ *     paired with ONE shared 2048x2048 CanvasTexture hardware detail atlas stamped with real official
+ *     Wikimedia SVG logos from `web/img/logos/` (zero 404s, silky 60 FPS!).
+ *   - Modern Analogue OS / Apple TV inspired 1280x720 OLED TV UI (Space Grotesk / Inter, zero serif).
  */
 import * as THREE_DEFAULT from "../../vendor/three/three.module.min.js";
 import { mergeGeometries } from "../../vendor/three/BufferGeometryUtils.js";
 
 /* ============================================================================
- * 1. CANONICAL 26-CONSOLE REGISTRY (MATCHES api/platforms EXACTLY)
+ * 1. CANONICAL 26-CONSOLE REGISTRY (EXACT MATCH TO api/platforms)
  * ============================================================================ */
 
 export const ALL_26_CONSOLES = [
-  // Left Column · PlayStation (8, 4 rows x 2)
+  // Left Zone · PlayStation (8)
   {
     code: "PS5",
     name: "PlayStation 5",
@@ -38,6 +41,7 @@ export const ALL_26_CONSOLES = [
     ledHex: "#3b9eff",
     accentHex: "#006FCD",
     logoPath: "img/logos/ps5_white.svg",
+    logoDarkPath: "img/logos/ps5.svg",
   },
   {
     code: "PS4",
@@ -66,6 +70,7 @@ export const ALL_26_CONSOLES = [
     ledHex: "#26c6ff",
     accentHex: "#1E88E5",
     logoPath: "img/logos/psvr_white.svg",
+    logoDarkPath: "img/logos/psvr.svg",
   },
   {
     code: "PS3",
@@ -114,7 +119,7 @@ export const ALL_26_CONSOLES = [
     name: "PlayStation Portable",
     maker: "Sony",
     year: "2004",
-    era: "7ª Gen · Portátil",
+    era: "Portátil",
     section: "playstation",
     row: 3,
     col: 0,
@@ -128,7 +133,7 @@ export const ALL_26_CONSOLES = [
     name: "PlayStation Vita",
     maker: "Sony",
     year: "2011",
-    era: "8ª Gen · Portátil",
+    era: "Portátil",
     section: "playstation",
     row: 3,
     col: 1,
@@ -138,13 +143,13 @@ export const ALL_26_CONSOLES = [
     logoPath: null,
   },
 
-  // Top Center above TV · Nintendo Handhelds (4, 1 row x 4)
+  // Top Center Ledge above TV · Nintendo Handhelds (4)
   {
     code: "3DS",
     name: "Nintendo 3DS",
     maker: "Nintendo",
     year: "2011",
-    era: "8ª Gen · Portátil",
+    era: "Portátil",
     section: "nintendo_handheld",
     row: 0,
     col: 0,
@@ -159,7 +164,7 @@ export const ALL_26_CONSOLES = [
     name: "Nintendo DS",
     maker: "Nintendo",
     year: "2004",
-    era: "7ª Gen · Portátil",
+    era: "Portátil",
     section: "nintendo_handheld",
     row: 0,
     col: 1,
@@ -174,7 +179,7 @@ export const ALL_26_CONSOLES = [
     name: "Game Boy Advance",
     maker: "Nintendo",
     year: "2001",
-    era: "6ª Gen · Portátil",
+    era: "Portátil",
     section: "nintendo_handheld",
     row: 0,
     col: 2,
@@ -188,7 +193,7 @@ export const ALL_26_CONSOLES = [
     name: "Game Boy",
     maker: "Nintendo",
     year: "1989",
-    era: "4ª Gen · Portátil",
+    era: "Portátil",
     section: "nintendo_handheld",
     row: 0,
     col: 3,
@@ -198,13 +203,13 @@ export const ALL_26_CONSOLES = [
     logoPath: null,
   },
 
-  // Bottom Center below TV · Nintendo Home (7, 1 credenza shelf x 7)
+  // Continuous Low Credenza under TV · Nintendo Home (7)
   {
     code: "SWITCH",
     name: "Nintendo Switch",
     maker: "Nintendo",
     year: "2017",
-    era: "8ª Gen · Híbrida",
+    era: "Híbrida",
     section: "nintendo_home",
     row: 0,
     col: 0,
@@ -274,7 +279,7 @@ export const ALL_26_CONSOLES = [
     name: "Super Nintendo",
     maker: "Nintendo",
     year: "1990",
-    era: "4ª Gen · 16-BIT",
+    era: "16-bit",
     section: "nintendo_home",
     row: 0,
     col: 5,
@@ -288,7 +293,7 @@ export const ALL_26_CONSOLES = [
     name: "Nintendo Entertainment System",
     maker: "Nintendo",
     year: "1983",
-    era: "3ª Gen · 8-BIT",
+    era: "8-bit",
     section: "nintendo_home",
     row: 0,
     col: 6,
@@ -299,7 +304,7 @@ export const ALL_26_CONSOLES = [
     logoPillBg: true,
   },
 
-  // Right Column · Xbox · PC · Sega (7, 4 rows x 2 with last centered)
+  // Right Zone · Xbox · PC · Sega (7, last centered on credenza)
   {
     code: "PC",
     name: "PC",
@@ -389,7 +394,7 @@ export const ALL_26_CONSOLES = [
     name: "Mega Drive / Genesis",
     maker: "Sega",
     year: "1988",
-    era: "4ª Gen · 16-BIT",
+    era: "16-bit",
     section: "xbox_pc_sega",
     row: 3,
     col: 0,
@@ -402,53 +407,55 @@ export const ALL_26_CONSOLES = [
 ];
 
 const CONSOLE_BY_CODE = Object.fromEntries(ALL_26_CONSOLES.map((c) => [c.code, c]));
+const INDEX_BY_CODE = Object.fromEntries(ALL_26_CONSOLES.map((c, i) => [c.code, i]));
 
 /* ============================================================================
- * 2. ARCHITECTURAL MILLWORK GRID DIMENSIONS (FITS 4.96m x 2.845m x 0.44m)
+ * 2. ARCHITECTURAL FLOATING-SHELF & CREDENZA LAYOUT (4.92m x 2.86m x 0.435m)
  * ============================================================================ */
 
-const WALL_W = 4.96; // <= 5.00m
-const WALL_H = 2.845; // <= 2.95m
-const WALL_D = 0.44; // <= 0.44m
+const WALL_W = 4.92; // <= 5.00m
+const WALL_H = 2.86; // <= 2.90m
+const BACK_Z = 0.024;
 
-const BOARD_T = 0.026;
-const DIV_T = 0.020;
-const DIV_THIN = 0.018;
+// Sleek cantilevered walnut slab thickness & stepped architectural depths
+const SHELF_T = 0.028;
+const CREDENZA_TOP_Y = 0.560;
+const CREDENZA_D = 0.410; // front at z = 0.434 <= 0.44m
+const SIDE_SHELF_D = 0.324; // front at z = 0.348
+const TOP_LEDGE_D = 0.264; // front at z = 0.288
 
-// Horizontal bay X coordinates (symmetric around X = 0)
-const OUTER_X = WALL_W / 2; // 2.480
-const INNER_L_OUT = -OUTER_X + BOARD_T; // -2.454
-const CENTER_L_IN = -1.260;
-const INNER_L_IN = CENTER_L_IN - BOARD_T; // -1.286
-const CENTER_R_IN = 1.260;
-const INNER_R_IN = CENTER_R_IN + BOARD_T; // +1.286
-const INNER_R_OUT = OUTER_X - BOARD_T; // +2.454
-
-const SIDE_INNER_W = INNER_L_IN - INNER_L_OUT; // 1.168m
-const SIDE_CUBBY_W = (SIDE_INNER_W - DIV_T) / 2; // 0.574m
-const CENTER_INNER_W = CENTER_R_IN - CENTER_L_IN; // 2.520m
-
-// Vertical datum Y coordinates (floor = 0.000, TV centered at Y = 1.620)
-const BASE_H = 0.414;
-const ROW_Y = [
-  { bottom: 2.235, top: 2.800 }, // Row 0 (top):    h = 0.565m
-  { bottom: 1.633, top: 2.209 }, // Row 1 (up-mid): h = 0.576m
-  { bottom: 1.031, top: 1.607 }, // Row 2 (lo-mid): h = 0.576m
-  { bottom: 0.440, top: 1.005 }, // Row 3 (bottom): h = 0.565m
+// Open cantilevered vertical datum levels (ZERO locker partitions!)
+const SHELF_LEVEL_Y = [
+  2.300, // Row 0 (Top floating shelves + center handheld ledge)
+  1.720, // Row 1 (Upper-mid floating shelves)
+  1.140, // Row 2 (Lower-mid floating shelves, aligns cleanly with TV bottom)
+  CREDENZA_TOP_Y, // Row 3 (Continuous low architectural credenza top)
 ];
 
-const TV_CENTER_Y = 1.620;
-const TV_SCREEN_W = 1.76;
-const TV_SCREEN_H = 1.00;
-const TV_BEZEL_W = 1.81;
-const TV_BEZEL_H = 1.05;
+// Horizontal architectural zones
+const LEFT_X0 = -2.42;
+const LEFT_X1 = -1.16; // width = 1.26m
+const RIGHT_X0 = 1.16;
+const RIGHT_X1 = 2.42; // width = 1.26m
+const TOP_LEDGE_X0 = -1.06;
+const TOP_LEDGE_X1 = 1.06; // width = 2.12m
+const NINTENDO_X0 = -1.14;
+const NINTENDO_X1 = 1.14; // width = 2.28m
 
-const CAB_BACK_Z = 0.024;
-const CAB_FRONT_Z = 0.412;
-const CAB_DEPTH = CAB_FRONT_Z - CAB_BACK_Z; // 0.388m
+// Centerpiece Wall-Mounted Flatscreen OLED TV (1.80m x 1.02m @ X=0, Y=1.62m)
+const TV_CENTER_Y = 1.620;
+const TV_SCREEN_W = 1.80;
+const TV_SCREEN_H = 1.02;
+const TV_BEZEL_W = 1.826;
+const TV_BEZEL_H = 1.046;
+const TV_MOUNT_Z = BACK_Z + 0.044;
+
+const FONT_DISPLAY = '"Space Grotesk", "Inter", "Plus Jakarta Sans", sans-serif';
+const FONT_BODY = '"Inter", "Plus Jakarta Sans", sans-serif';
+const FONT_MONO = '"JetBrains Mono", "Inter", monospace';
 
 /* ============================================================================
- * 3. GEOMETRY MERGE & SAFE MATERIAL HELPERS
+ * 3. STUDIO GEOMETRY PRIMITIVES (BEVELED EXTRUSIONS, CURVES & MERGING)
  * ============================================================================ */
 
 function normalizeForMerge(geo) {
@@ -458,35 +465,183 @@ function normalizeForMerge(geo) {
       g.deleteAttribute(key);
     }
   }
+  if (!g.attributes.normal) g.computeVertexNormals();
   return g;
+}
+
+function makeRoundedRectShape(T, w, h, r) {
+  const hw = w / 2;
+  const hh = h / 2;
+  const cr = Math.min(r, hw * 0.92, hh * 0.92);
+  const s = new T.Shape();
+  s.moveTo(-hw + cr, -hh);
+  s.lineTo(hw - cr, -hh);
+  s.quadraticCurveTo(hw, -hh, hw, -hh + cr);
+  s.lineTo(hw, hh - cr);
+  s.quadraticCurveTo(hw, hh, hw - cr, hh);
+  s.lineTo(-hw + cr, hh);
+  s.quadraticCurveTo(-hw, hh, -hw, hh - cr);
+  s.lineTo(-hw, -hh + cr);
+  s.quadraticCurveTo(-hw, -hh, -hw + cr, -hh);
+  return s;
+}
+
+/**
+ * Creates a rounded-corner chamfered/beveled industrial hardware shell centered at (0,0,0).
+ * Depth runs along Z (or rotated to any axis).
+ */
+function createBeveledBlockGeo(T, w, h, d, r = 0.012, bevel = 0.004, curveSegs = 4) {
+  const bv = Math.min(bevel, w * 0.16, h * 0.16, d * 0.30);
+  const iw = Math.max(0.004, w - bv * 2);
+  const ih = Math.max(0.004, h - bv * 2);
+  const id = Math.max(0.002, d - bv * 2);
+  const shape = makeRoundedRectShape(T, iw, ih, Math.min(r, iw * 0.45, ih * 0.45));
+  const geo = new T.ExtrudeGeometry(shape, {
+    depth: id,
+    bevelEnabled: bv > 0.0004,
+    bevelThickness: bv,
+    bevelSize: bv,
+    bevelSegments: 2,
+    curveSegments: curveSegs,
+  });
+  geo.translate(0, 0, -id / 2);
+  return geo;
+}
+
+/**
+ * Creates a sheared parallelogram slab (for authentic PS4 angled industrial chassis).
+ */
+function createParallelogramGeo(T, w, h, d, shearZ = 0.24) {
+  const shape = new T.Shape();
+  const hh = h / 2;
+  const hd = d / 2;
+  const sh = h * shearZ;
+  shape.moveTo(-hd - sh, -hh);
+  shape.lineTo(hd - sh, -hh);
+  shape.lineTo(hd + sh, hh);
+  shape.lineTo(-hd + sh, hh);
+  shape.closePath();
+  const geo = new T.ExtrudeGeometry(shape, {
+    depth: w - 0.004,
+    bevelEnabled: true,
+    bevelThickness: 0.002,
+    bevelSize: 0.002,
+    bevelSegments: 1,
+    curveSegments: 2,
+  });
+  geo.translate(0, 0, -(w - 0.004) / 2);
+  geo.rotateY(Math.PI / 2);
+  return geo;
+}
+
+/**
+ * Creates PS5's iconic curved flared dual-wing side fin.
+ */
+function createPS5WingGeo(T, side = 1) {
+  const s = new T.Shape();
+  // Cross-section in XY extruded along Z (depth)
+  const dir = side;
+  s.moveTo(dir * 0.032, 0.0);
+  s.quadraticCurveTo(dir * 0.044, 0.14, dir * 0.062, 0.328);
+  s.lineTo(dir * 0.050, 0.334);
+  s.quadraticCurveTo(dir * 0.033, 0.145, dir * 0.022, 0.0);
+  s.closePath();
+  const geo = new T.ExtrudeGeometry(s, {
+    depth: 0.172,
+    bevelEnabled: true,
+    bevelThickness: 0.004,
+    bevelSize: 0.003,
+    bevelSegments: 2,
+    curveSegments: 8,
+  });
+  geo.translate(0, 0, -0.086);
+  return geo;
+}
+
+/**
+ * Creates PS3's iconic sweeping curved piano-black dome body.
+ */
+function createPS3DomeGeo(T, w, h, d) {
+  const s = new T.Shape();
+  const hd = d / 2;
+  s.moveTo(-hd, 0);
+  s.lineTo(hd, 0);
+  s.lineTo(hd, h * 0.42);
+  s.quadraticCurveTo(0, h * 1.18, -hd, h * 0.52);
+  s.closePath();
+  const geo = new T.ExtrudeGeometry(s, {
+    depth: w - 0.008,
+    bevelEnabled: true,
+    bevelThickness: 0.004,
+    bevelSize: 0.004,
+    bevelSegments: 2,
+    curveSegments: 8,
+  });
+  geo.translate(0, 0, -(w - 0.008) / 2);
+  geo.rotateY(Math.PI / 2);
+  return geo;
+}
+
+/**
+ * Creates Xbox 360's iconic concave-waisted vertical tower.
+ */
+function createX360BodyGeo(T, w, h, d) {
+  const s = new T.Shape();
+  const hw = w / 2;
+  const hh = h / 2;
+  s.moveTo(-hw, -hh);
+  s.quadraticCurveTo(-hw * 0.72, 0, -hw, hh);
+  s.lineTo(hw, hh);
+  s.quadraticCurveTo(hw * 0.72, 0, hw, -hh);
+  s.closePath();
+  const geo = new T.ExtrudeGeometry(s, {
+    depth: d - 0.008,
+    bevelEnabled: true,
+    bevelThickness: 0.004,
+    bevelSize: 0.004,
+    bevelSegments: 2,
+    curveSegments: 6,
+  });
+  geo.translate(0, 0, -(d - 0.008) / 2);
+  return geo;
 }
 
 function makeGeoCollector(T) {
   const buckets = new Map();
+  function pushGeo(mat, raw, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+    if (rx || ry || rz) {
+      const m = new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz));
+      raw.applyMatrix4(m);
+    }
+    if (x || y || z) raw.translate(x, y, z);
+    const norm = normalizeForMerge(raw);
+    raw.dispose();
+    if (!buckets.has(mat)) buckets.set(mat, []);
+    buckets.get(mat).push(norm);
+  }
   return {
+    addRaw: pushGeo,
     addBox(mat, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) {
-      const raw = new T.BoxGeometry(w, h, d);
-      if (rx || ry || rz) {
-        const m = new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz));
-        raw.applyMatrix4(m);
-      }
-      raw.translate(x, y, z);
-      const norm = normalizeForMerge(raw);
-      raw.dispose();
-      if (!buckets.has(mat)) buckets.set(mat, []);
-      buckets.get(mat).push(norm);
+      pushGeo(mat, new T.BoxGeometry(w, h, d), x, y, z, rx, ry, rz);
+    },
+    addRoundBox(mat, w, h, d, r, bevel, x, y, z, rx = 0, ry = 0, rz = 0, curveSegs = 4) {
+      pushGeo(mat, createBeveledBlockGeo(T, w, h, d, r, bevel, curveSegs), x, y, z, rx, ry, rz);
     },
     addCyl(mat, rTop, rBot, h, segs, x, y, z, rx = 0, ry = 0, rz = 0) {
-      const raw = new T.CylinderGeometry(rTop, rBot, h, segs);
-      if (rx || ry || rz) {
-        const m = new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz));
-        raw.applyMatrix4(m);
-      }
-      raw.translate(x, y, z);
-      const norm = normalizeForMerge(raw);
-      raw.dispose();
-      if (!buckets.has(mat)) buckets.set(mat, []);
-      buckets.get(mat).push(norm);
+      pushGeo(mat, new T.CylinderGeometry(rTop, rBot, h, segs), x, y, z, rx, ry, rz);
+    },
+    addTorus(mat, r, tube, radSegs, tubSegs, arc, x, y, z, rx = 0, ry = 0, rz = 0) {
+      pushGeo(mat, new T.TorusGeometry(r, tube, radSegs, tubSegs, arc), x, y, z, rx, ry, rz);
+    },
+    addAtlasPlane(mat, w, h, uvRect, x, y, z, rx = 0, ry = 0, rz = 0) {
+      const geo = new T.PlaneGeometry(w, h);
+      const uv = geo.attributes.uv;
+      uv.setXY(0, uvRect.u0, uvRect.v1);
+      uv.setXY(1, uvRect.u1, uvRect.v1);
+      uv.setXY(2, uvRect.u0, uvRect.v0);
+      uv.setXY(3, uvRect.u1, uvRect.v0);
+      uv.needsUpdate = true;
+      pushGeo(mat, geo, x, y, z, rx, ry, rz);
     },
     flushInto(parent, createdGeos) {
       let totalTris = 0;
@@ -507,6 +662,10 @@ function makeGeoCollector(T) {
     },
   };
 }
+
+/* ============================================================================
+ * 4. SHARED MATERIALS PALETTE (SAFE FALLBACKS + STUDIO HARDWARE FINISHES)
+ * ============================================================================ */
 
 function resolveMaterials(T, mats, ownedResources) {
   const trackMat = (m) => {
@@ -533,7 +692,7 @@ function resolveMaterials(T, mats, ownedResources) {
     (mats && mats.walnutDark) ||
     trackMat(
       new T.MeshStandardMaterial({
-        color: 0x2e1e13,
+        color: 0x2a1b12,
         roughness: 0.84,
         metalness: 0.02,
         envMapIntensity: 0.14,
@@ -546,10 +705,10 @@ function resolveMaterials(T, mats, ownedResources) {
     (mats && mats.brass) ||
     trackMat(
       new T.MeshStandardMaterial({
-        color: 0xd1ab66,
-        roughness: 0.34,
+        color: 0xc9a35f,
+        roughness: 0.36,
         metalness: 0.72,
-        envMapIntensity: 0.25,
+        envMapIntensity: 0.24,
       })
     );
 
@@ -557,8 +716,8 @@ function resolveMaterials(T, mats, ownedResources) {
     (mats && mats.brassAged) ||
     trackMat(
       new T.MeshStandardMaterial({
-        color: 0x8f723e,
-        roughness: 0.42,
+        color: 0x866b3c,
+        roughness: 0.44,
         metalness: 0.65,
         envMapIntensity: 0.22,
       })
@@ -568,9 +727,9 @@ function resolveMaterials(T, mats, ownedResources) {
     (mats && (mats.darkMetal || mats.matteBlackMetal)) ||
     trackMat(
       new T.MeshStandardMaterial({
-        color: 0x16181c,
-        roughness: 0.44,
-        metalness: 0.58,
+        color: 0x15171b,
+        roughness: 0.42,
+        metalness: 0.56,
         envMapIntensity: 0.22,
       })
     );
@@ -581,7 +740,7 @@ function resolveMaterials(T, mats, ownedResources) {
       new T.MeshStandardMaterial({
         color: 0xffe4b5,
         emissive: 0xffc675,
-        emissiveIntensity: 0.85,
+        emissiveIntensity: 0.75,
         roughness: 0.45,
       })
     );
@@ -608,45 +767,898 @@ function resolveMaterials(T, mats, ownedResources) {
     );
   }
 
-  // Shared hardware plastic & metallic finishes for all 26 sculpted consoles
+  // Soft radial warm gallery spotlight decal for hover / selection / edit-mode cues (ZERO wireframe boxes!)
+  let spotGlowTex = null;
+  if (typeof document !== "undefined") {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+    g.addColorStop(0, "rgba(255, 214, 145, 0.95)");
+    g.addColorStop(0.45, "rgba(240, 185, 102, 0.45)");
+    g.addColorStop(0.82, "rgba(218, 155, 72, 0.10)");
+    g.addColorStop(1, "rgba(218, 155, 72, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    spotGlowTex = trackTex(new T.CanvasTexture(c));
+    if (T.SRGBColorSpace) spotGlowTex.colorSpace = T.SRGBColorSpace;
+  }
+
+  // Studio-calibrated hardware plastic, anodized aluminum & optical finishes
   const hw = {
-    whiteMatte: trackMat(new T.MeshStandardMaterial({ color: 0xe9ecf0, roughness: 0.52, metalness: 0.04, envMapIntensity: 0.18 })),
-    whiteGloss: trackMat(new T.MeshStandardMaterial({ color: 0xf4f6f9, roughness: 0.26, metalness: 0.06, envMapIntensity: 0.22 })),
-    blackMatte: trackMat(new T.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.66, metalness: 0.08, envMapIntensity: 0.16 })),
-    blackGloss: trackMat(new T.MeshStandardMaterial({ color: 0x111317, roughness: 0.24, metalness: 0.14, envMapIntensity: 0.24 })),
-    charcoal: trackMat(new T.MeshStandardMaterial({ color: 0x2d3138, roughness: 0.62, metalness: 0.08, envMapIntensity: 0.16 })),
-    greyLight: trackMat(new T.MeshStandardMaterial({ color: 0xb9bec5, roughness: 0.58, metalness: 0.04, envMapIntensity: 0.16 })),
-    greyMid: trackMat(new T.MeshStandardMaterial({ color: 0x7c828c, roughness: 0.55, metalness: 0.08, envMapIntensity: 0.16 })),
-    snesGrey: trackMat(new T.MeshStandardMaterial({ color: 0xc8c5be, roughness: 0.60, metalness: 0.04, envMapIntensity: 0.15 })),
-    snesPurple: trackMat(new T.MeshStandardMaterial({ color: 0x7458a8, roughness: 0.48, metalness: 0.05, envMapIntensity: 0.18 })),
-    gcIndigo: trackMat(new T.MeshStandardMaterial({ color: 0x4b4298, roughness: 0.42, metalness: 0.08, envMapIntensity: 0.20 })),
-    aquaBlue: trackMat(new T.MeshStandardMaterial({ color: 0x136a7a, roughness: 0.28, metalness: 0.22, envMapIntensity: 0.24 })),
-    silver: trackMat(new T.MeshStandardMaterial({ color: 0xbcc4ce, roughness: 0.34, metalness: 0.55, envMapIntensity: 0.24 })),
-    neonBlue: trackMat(new T.MeshStandardMaterial({ color: 0x0ab9e6, roughness: 0.44, metalness: 0.04, envMapIntensity: 0.18 })),
-    neonRed: trackMat(new T.MeshStandardMaterial({ color: 0xff3c28, roughness: 0.44, metalness: 0.04, envMapIntensity: 0.18 })),
-    lcdOlive: trackMat(new T.MeshStandardMaterial({ color: 0x6f7f42, roughness: 0.36, metalness: 0.04, envMapIntensity: 0.16 })),
-    lcdDark: trackMat(new T.MeshStandardMaterial({ color: 0x0b0e14, roughness: 0.22, metalness: 0.18, envMapIntensity: 0.24 })),
-    burgundy: trackMat(new T.MeshStandardMaterial({ color: 0x8e1d4a, roughness: 0.45, metalness: 0.05, envMapIntensity: 0.16 })),
-    crimson: trackMat(new T.MeshStandardMaterial({ color: 0xc9252d, roughness: 0.42, metalness: 0.08, envMapIntensity: 0.18 })),
-    orange: trackMat(new T.MeshStandardMaterial({ color: 0xeb641c, roughness: 0.38, metalness: 0.06, envMapIntensity: 0.18 })),
-    emeraldJewel: trackMat(new T.MeshStandardMaterial({ color: 0x1c9b38, emissive: 0x126624, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.15 })),
-    acrylic: trackMat(new T.MeshStandardMaterial({ color: 0x2a313b, transparent: true, opacity: 0.42, roughness: 0.25, metalness: 0.08, depthWrite: false })),
-    smokedGlass: trackMat(new T.MeshStandardMaterial({ color: 0x161b22, transparent: true, opacity: 0.52, roughness: 0.22, metalness: 0.15, depthWrite: false })),
-    amberAccent: trackMat(new T.MeshStandardMaterial({ color: 0xd99b43, emissive: 0xc87d28, emissiveIntensity: 0.42, roughness: 0.36, metalness: 0.35 })),
+    whiteMatte: trackMat(new T.MeshStandardMaterial({ color: 0xeaeef2, roughness: 0.48, metalness: 0.04, envMapIntensity: 0.20 })),
+    whiteGloss: trackMat(new T.MeshStandardMaterial({ color: 0xf4f6f9, roughness: 0.22, metalness: 0.06, envMapIntensity: 0.24 })),
+    blackMatte: trackMat(new T.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.64, metalness: 0.08, envMapIntensity: 0.16 })),
+    blackGloss: trackMat(new T.MeshStandardMaterial({ color: 0x101216, roughness: 0.20, metalness: 0.16, envMapIntensity: 0.25 })),
+    charcoal: trackMat(new T.MeshStandardMaterial({ color: 0x2d3139, roughness: 0.56, metalness: 0.10, envMapIntensity: 0.18 })),
+    greyLight: trackMat(new T.MeshStandardMaterial({ color: 0xc0c4cb, roughness: 0.54, metalness: 0.05, envMapIntensity: 0.18 })),
+    greyMid: trackMat(new T.MeshStandardMaterial({ color: 0x7b818c, roughness: 0.50, metalness: 0.10, envMapIntensity: 0.18 })),
+    snesGrey: trackMat(new T.MeshStandardMaterial({ color: 0xcbc7be, roughness: 0.56, metalness: 0.04, envMapIntensity: 0.16 })),
+    snesPurple: trackMat(new T.MeshStandardMaterial({ color: 0x7356ac, roughness: 0.44, metalness: 0.06, envMapIntensity: 0.18 })),
+    gcIndigo: trackMat(new T.MeshStandardMaterial({ color: 0x4c429e, roughness: 0.36, metalness: 0.10, envMapIntensity: 0.22 })),
+    aquaBlue: trackMat(new T.MeshStandardMaterial({ color: 0x127387, roughness: 0.24, metalness: 0.24, envMapIntensity: 0.25 })),
+    silver: trackMat(new T.MeshStandardMaterial({ color: 0xc4ccd6, roughness: 0.30, metalness: 0.62, envMapIntensity: 0.25 })),
+    chrome: trackMat(new T.MeshStandardMaterial({ color: 0xdce2ea, roughness: 0.18, metalness: 0.78, envMapIntensity: 0.25 })),
+    neonBlue: trackMat(new T.MeshStandardMaterial({ color: 0x0ab9e6, roughness: 0.40, metalness: 0.04, envMapIntensity: 0.18 })),
+    neonRed: trackMat(new T.MeshStandardMaterial({ color: 0xff3b28, roughness: 0.40, metalness: 0.04, envMapIntensity: 0.18 })),
+    goldCart: trackMat(new T.MeshStandardMaterial({ color: 0xd5ab48, roughness: 0.32, metalness: 0.62, envMapIntensity: 0.24 })),
+    burgundy: trackMat(new T.MeshStandardMaterial({ color: 0x911d4c, roughness: 0.42, metalness: 0.05, envMapIntensity: 0.16 })),
+    crimson: trackMat(new T.MeshStandardMaterial({ color: 0xcd262e, roughness: 0.38, metalness: 0.08, envMapIntensity: 0.18 })),
+    orange: trackMat(new T.MeshStandardMaterial({ color: 0xee661a, roughness: 0.36, metalness: 0.06, envMapIntensity: 0.18 })),
+    emeraldJewel: trackMat(new T.MeshStandardMaterial({ color: 0x1ba33b, emissive: 0x106622, emissiveIntensity: 0.38, roughness: 0.22, metalness: 0.16 })),
+    acrylic: trackMat(new T.MeshStandardMaterial({ color: 0x262d36, transparent: true, opacity: 0.36, roughness: 0.22, metalness: 0.10, depthWrite: false })),
+    smokedGlass: trackMat(new T.MeshStandardMaterial({ color: 0x141920, transparent: true, opacity: 0.56, roughness: 0.18, metalness: 0.18, depthWrite: false })),
+    amberAccent: trackMat(new T.MeshStandardMaterial({ color: 0xd99b43, emissive: 0xc87d28, emissiveIntensity: 0.45, roughness: 0.34, metalness: 0.35 })),
   };
 
-  return { walnut, walnutDark, walnutFluted, brass, brassAged, darkMetal, warmGlow, contactShadow, hw };
+  return { walnut, walnutDark, walnutFluted, brass, brassAged, darkMetal, warmGlow, contactShadow, spotGlowTex, hw };
 }
 
 /* ============================================================================
- * 4. SHARED ENGRAVED BRASS MICRO-LABEL ATLAS (1 TEXTURE FOR ALL 26 CUBBIES)
+ * 5. SHARED SVG LOGO LOADER (ZERO 404s, USED BY BOTH HARDWARE ATLAS & OLED TV)
  * ============================================================================ */
 
-function createBrassLabelAtlas(T, ownedResources) {
+function createSharedAssetLoader(onLoaded) {
+  const cache = new Map();
+  let disposed = false;
+
+  function request(url) {
+    if (!url || typeof Image === "undefined") return null;
+    const hit = cache.get(url);
+    if (hit) return hit.img || null;
+    const rec = { status: "loading", img: null };
+    cache.set(url, rec);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if (disposed) return;
+      rec.status = "ok";
+      rec.img = img;
+      if (onLoaded) onLoaded(url);
+    };
+    img.onerror = () => {
+      rec.status = "err";
+    };
+    img.src = url;
+    return null;
+  }
+
+  return {
+    request,
+    dispose() {
+      disposed = true;
+      cache.clear();
+    },
+  };
+}
+
+function drawImageContain(ctx, img, x, y, maxW, maxH) {
+  const iw = img.naturalWidth || img.width || 100;
+  const ih = img.naturalHeight || img.height || 100;
+  const sc = Math.min(maxW / iw, maxH / ih);
+  const dw = iw * sc;
+  const dh = ih * sc;
+  ctx.drawImage(img, x + (maxW - dw) / 2, y + (maxH - dh) / 2, dw, dh);
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
+/* ============================================================================
+ * 6. SHARED HARDWARE DETAIL FACEPLATE ATLAS (2048x2048 · 1 TEXTURE FOR ALL 26!)
+ * ============================================================================ */
+
+function createHardwareDetailAtlas(T, assetLoader, ownedResources) {
+  const cols = 5;
+  const rows = 6;
+  const W = 2048;
+  const H = 2048;
+  const cellW = Math.floor(W / cols); // 409
+  const cellH = Math.floor(H / rows); // 341
+
+  let canvas = null;
+  let tex = null;
+
+  function uvForCode(code) {
+    const idx = INDEX_BY_CODE[code] ?? 0;
+    const c = idx % cols;
+    const r = Math.floor(idx / cols);
+    const pad = 4;
+    const u0 = (c * cellW + pad) / W;
+    const u1 = ((c + 1) * cellW - pad) / W;
+    const v1 = 1 - (r * cellH + pad) / H;
+    const v0 = 1 - ((r + 1) * cellH - pad) / H;
+    return { u0, u1, v0, v1 };
+  }
+
+  function paintCell(ctx, spec, x, y, w, h) {
+    const code = spec.code;
+    const svgLogo = spec.logoPath ? assetLoader.request(spec.logoPath) : null;
+    const darkLogo = spec.logoDarkPath ? assetLoader.request(spec.logoDarkPath) : null;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    switch (code) {
+      case "PS5": {
+        // Glossy black center front strip: optical slot, dual USB ports, top grille ribs & subtle PS5 mark
+        ctx.fillStyle = "#111419";
+        ctx.fillRect(x, y, w, h);
+        // Subtle vertical cooling louvers at top
+        ctx.fillStyle = "#1e232c";
+        for (let i = 0; i < 8; i++) ctx.fillRect(x + 28, y + 18 + i * 10, w - 56, 4);
+        // USB-A & USB-C port bay + power/eject micro-bars
+        ctx.fillStyle = "#06080b";
+        ctx.fillRect(x + w * 0.42, y + h * 0.62, w * 0.16, 18);
+        ctx.fillRect(x + w * 0.44, y + h * 0.72, w * 0.12, 10);
+        ctx.fillStyle = "#2b8fff";
+        ctx.fillRect(x + 12, y + 26, 8, h - 52);
+        ctx.fillRect(x + w - 20, y + 26, 8, h - 52);
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + 60, y + h * 0.34, w - 120, 54);
+        break;
+      }
+
+      case "PS4": {
+        // Dual-finish matte/gloss top shell with recessed diagonal seam + glowing PS4 emblem
+        ctx.fillStyle = "#181a1f";
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = "#0e1014";
+        ctx.fillRect(x, y, w * 0.36, h);
+        // Light bar groove
+        const lb = ctx.createLinearGradient(x + w * 0.35, y, x + w * 0.39, y);
+        lb.addColorStop(0, "#1d6fff");
+        lb.addColorStop(0.5, "#74c2ff");
+        lb.addColorStop(1, "#1d6fff");
+        ctx.fillStyle = lb;
+        ctx.fillRect(x + w * 0.355, y + 14, 14, h - 28);
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + w * 0.45, y + h * 0.36, w * 0.44, 62);
+        break;
+      }
+
+      case "PSVR": {
+        // Futuristic matte black front visor plate framed in glossy white with geometric cyan LEDs
+        ctx.fillStyle = "#0f1217";
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = "#f2f5f9";
+        ctx.lineWidth = 18;
+        drawRoundedRect(ctx, x + 12, y + 12, w - 24, h - 24, 34);
+        ctx.stroke();
+        // Glowing cyan tracking light geometry
+        ctx.fillStyle = "#48d8ff";
+        const dots = [
+          [0.20, 0.28, 52, 16],
+          [0.50, 0.24, 52, 16],
+          [0.80, 0.28, 52, 16],
+          [0.25, 0.74, 44, 15],
+          [0.75, 0.74, 44, 15],
+        ];
+        dots.forEach(([fx, fy, dw, dh]) => {
+          drawRoundedRect(ctx, x + w * fx - dw / 2, y + h * fy - dh / 2, dw, dh, 8);
+          ctx.fill();
+        });
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + w * 0.26, y + h * 0.43, w * 0.48, 54);
+        break;
+      }
+
+      case "PS3": {
+        // Glossy curved piano-black shell with brushed chrome strip & iconic PS3 emblem
+        const gr = ctx.createLinearGradient(x, y, x, y + h);
+        gr.addColorStop(0, "#1c2028");
+        gr.addColorStop(0.5, "#0d0f13");
+        gr.addColorStop(1, "#181b21");
+        ctx.fillStyle = gr;
+        ctx.fillRect(x, y, w, h);
+        // Chrome optical lip strip
+        const ch = ctx.createLinearGradient(x, y + h - 54, x, y + h - 24);
+        ch.addColorStop(0, "#eef2f7");
+        ch.addColorStop(0.5, "#9aa3b0");
+        ch.addColorStop(1, "#cfd6e0");
+        ctx.fillStyle = ch;
+        ctx.fillRect(x + 14, y + h - 54, w - 28, 22);
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + 48, y + h * 0.28, w - 96, 86);
+        break;
+      }
+
+      case "PS2": {
+        // Deep matte-black vertical fascia with horizontal louver slats, disc tray, 2 memcard + 2 pad bays
+        ctx.fillStyle = "#16181d";
+        ctx.fillRect(x, y, w, h);
+        // Radiator louver ribs
+        ctx.fillStyle = "#0b0d10";
+        for (let i = 0; i < 18; i++) {
+          ctx.fillRect(x + 22, y + 18 + i * 16, w * 0.44, 7);
+        }
+        // Optical tray + iconic cyan-blue PS2 stripe
+        ctx.fillStyle = "#20242c";
+        ctx.fillRect(x + w * 0.54, y + 20, w * 0.36, h * 0.52);
+        ctx.fillStyle = "#2884ff";
+        ctx.fillRect(x + w * 0.50, y + 24, 9, h * 0.62);
+        // Twin Memory Card & DualShock 2 port recesses
+        ctx.fillStyle = "#090a0d";
+        ctx.fillRect(x + w * 0.56, y + h * 0.77, w * 0.30, 18);
+        ctx.fillRect(x + w * 0.56, y + h * 0.85, w * 0.30, 18);
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + w * 0.56, y + h * 0.34, w * 0.32, 54);
+        break;
+      }
+
+      case "PS1": {
+        // Classic light-grey top deck: concentric circular CD lid, colorful official PS1 logo, round buttons
+        ctx.fillStyle = "#c2c6cd";
+        ctx.fillRect(x, y, w, h);
+        // Side vent grilles
+        ctx.fillStyle = "#8a909b";
+        for (let i = 0; i < 6; i++) {
+          ctx.fillRect(x + 18, y + 28 + i * 16, 48, 6);
+          ctx.fillRect(x + w - 66, y + 28 + i * 16, 48, 6);
+        }
+        // Circular CD lid ring
+        const cx = x + w / 2;
+        const cy = y + h * 0.48;
+        ctx.beginPath();
+        ctx.arc(cx, cy, h * 0.38, 0, Math.PI * 2);
+        ctx.fillStyle = "#b5bac2";
+        ctx.fill();
+        ctx.strokeStyle = "#7c828d";
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        // Official colorful PlayStation logo right on center lid!
+        if (svgLogo) drawImageContain(ctx, svgLogo, cx - 54, cy - 48, 108, 96);
+        // POWER, RESET & OPEN round buttons
+        const btn = (bx, by, r, lbl) => {
+          ctx.beginPath();
+          ctx.arc(bx, by, r, 0, Math.PI * 2);
+          ctx.fillStyle = "#aeb3bc";
+          ctx.fill();
+          ctx.strokeStyle = "#787e88";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = "#4d525c";
+          ctx.font = `700 13px ${FONT_BODY}`;
+          ctx.textAlign = "center";
+          ctx.fillText(lbl, bx, by + r + 15);
+        };
+        btn(x + 56, y + h * 0.74, 24, "POWER");
+        btn(x + 56, y + h * 0.46, 15, "RESET");
+        btn(x + w - 56, y + h * 0.74, 24, "OPEN");
+        break;
+      }
+
+      case "PSP": {
+        // Piano-black PSP front face: wide glowing XMB blue-wave screen, D-pad, face buttons, metallic ring
+        ctx.fillStyle = "#101216";
+        ctx.fillRect(x, y, w, h);
+        // Outer silver accent rim
+        ctx.strokeStyle = "#adb6c2";
+        ctx.lineWidth = 8;
+        drawRoundedRect(ctx, x + 10, y + 18, w - 20, h - 36, 68);
+        ctx.stroke();
+        // Wide 16:9 XMB wave screen
+        const sx = x + 86;
+        const sy = y + 54;
+        const sw = w - 172;
+        const sh = h - 116;
+        const sc = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+        sc.addColorStop(0, "#102744");
+        sc.addColorStop(0.5, "#1a4d82");
+        sc.addColorStop(1, "#0c1b33");
+        ctx.fillStyle = sc;
+        ctx.fillRect(sx, sy, sw, sh);
+        ctx.strokeStyle = "rgba(140,210,255,0.45)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy + sh * 0.65);
+        ctx.bezierCurveTo(sx + sw * 0.35, sy + sh * 0.35, sx + sw * 0.65, sy + sh * 0.85, sx + sw, sy + sh * 0.48);
+        ctx.stroke();
+        // Left D-pad & nub
+        ctx.fillStyle = "#262b34";
+        ctx.fillRect(x + 38, y + 100, 18, 56);
+        ctx.fillRect(x + 19, y + 119, 56, 18);
+        ctx.beginPath();
+        ctx.arc(x + 48, y + 204, 17, 0, Math.PI * 2);
+        ctx.fill();
+        // Right PlayStation face buttons
+        const cols4 = ["#5ad18f", "#f06595", "#6bc5ff", "#ff8787"];
+        const pts4 = [
+          [w - 48, 102],
+          [w - 28, 124],
+          [w - 48, 146],
+          [w - 68, 124],
+        ];
+        pts4.forEach(([px, py], i) => {
+          ctx.beginPath();
+          ctx.arc(x + px, y + py, 11, 0, Math.PI * 2);
+          ctx.fillStyle = "#1d2129";
+          ctx.fill();
+          ctx.strokeStyle = cols4[i];
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        });
+        ctx.fillStyle = "#c9d2de";
+        ctx.font = `700 18px ${FONT_DISPLAY}`;
+        ctx.textAlign = "center";
+        ctx.fillText("PSP", x + w / 2, y + h - 26);
+        break;
+      }
+
+      case "PSVITA": {
+        // Obsidian glass OLED Vita faceplate with twin micro sticks & glowing blue PS LiveArea orbs
+        ctx.fillStyle = "#0e1015";
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = "#b8c0cc";
+        ctx.lineWidth = 7;
+        drawRoundedRect(ctx, x + 10, y + 16, w - 20, h - 32, 74);
+        ctx.stroke();
+        // Bright OLED LiveArea screen
+        const sx = x + 84;
+        const sy = y + 48;
+        const sw = w - 168;
+        const sh = h - 98;
+        const sc = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+        sc.addColorStop(0, "#0b3b75");
+        sc.addColorStop(1, "#1374c4");
+        ctx.fillStyle = sc;
+        ctx.fillRect(sx, sy, sw, sh);
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.arc(sx + 48 + (i % 3) * 72, sy + 64 + Math.floor(i / 3) * 76, 20, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,0.22)";
+          ctx.fill();
+        }
+        // Twin micro sticks + D-pad + face buttons
+        ctx.fillStyle = "#222730";
+        ctx.beginPath();
+        ctx.arc(x + 48, y + 206, 17, 0, Math.PI * 2);
+        ctx.arc(x + w - 48, y + 206, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(x + 40, y + 92, 16, 52);
+        ctx.fillRect(x + 22, y + 110, 52, 16);
+        ctx.fillStyle = "#2c96ff";
+        ctx.beginPath();
+        ctx.arc(x + 56, y + 258, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#c9d2de";
+        ctx.font = `700 16px ${FONT_DISPLAY}`;
+        ctx.textAlign = "center";
+        ctx.fillText("PS VITA", x + w / 2, y + h - 22);
+        break;
+      }
+
+      case "3DS": {
+        // Wide glossy black 3D upper display panel with stereo speakers & official 3DS logo
+        ctx.fillStyle = "#101318";
+        ctx.fillRect(x, y, w, h);
+        const sx = x + 46;
+        const sy = y + 36;
+        const sw = w - 92;
+        const sh = h - 76;
+        const gr = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+        gr.addColorStop(0, "#1b445e");
+        gr.addColorStop(1, "#122638");
+        ctx.fillStyle = gr;
+        ctx.fillRect(sx, sy, sw, sh);
+        // Speaker pinhole dots left & right
+        ctx.fillStyle = "#3f4652";
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 2; c++) {
+            ctx.fillRect(x + 18 + c * 9, y + 120 + r * 14, 4, 4);
+            ctx.fillRect(x + w - 30 + c * 9, y + 120 + r * 14, 4, 4);
+          }
+        }
+        if (svgLogo) {
+          drawRoundedRect(ctx, sx + 56, sy + sh * 0.34, sw - 112, 64, 10);
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.fill();
+          drawImageContain(ctx, svgLogo, sx + 68, sy + sh * 0.36, sw - 136, 54);
+        }
+        break;
+      }
+
+      case "DS": {
+        // Platinum silver bezel framing classic DS display + symmetric speaker pinhole arrays
+        ctx.fillStyle = "#c4ccd4";
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = "#20242b";
+        ctx.fillRect(x + 68, y + 34, w - 136, h - 68);
+        const gr = ctx.createLinearGradient(x + 82, y + 48, x + w - 82, y + h - 48);
+        gr.addColorStop(0, "#23394f");
+        gr.addColorStop(1, "#162433");
+        ctx.fillStyle = gr;
+        ctx.fillRect(x + 82, y + 48, w - 164, h - 96);
+        if (svgLogo) {
+          drawRoundedRect(ctx, x + 106, y + h * 0.36, w - 212, 74, 10);
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.fill();
+          drawImageContain(ctx, svgLogo, x + 118, y + h * 0.38, w - 236, 62);
+        }
+        break;
+      }
+
+      case "GBA": {
+        // Indigo horizontal faceplate with dark charcoal screen lens, retro teal LCD & official GBA logo
+        ctx.fillStyle = "#4d439f";
+        ctx.fillRect(x, y, w, h);
+        drawRoundedRect(ctx, x + 84, y + 38, w - 168, h - 76, 16);
+        ctx.fillStyle = "#1c1e24";
+        ctx.fill();
+        const sc = ctx.createLinearGradient(x + 104, y + 58, x + w - 104, y + h - 98);
+        sc.addColorStop(0, "#4f7c6b");
+        sc.addColorStop(1, "#2f5348");
+        ctx.fillStyle = sc;
+        ctx.fillRect(x + 104, y + 58, w - 208, h - 144);
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + 114, y + h - 78, w - 228, 30);
+        // Pale grey D-pad & A/B buttons
+        ctx.fillStyle = "#c8cdd6";
+        ctx.fillRect(x + 36, y + 104, 18, 60);
+        ctx.fillRect(x + 15, y + 125, 60, 18);
+        ctx.beginPath();
+        ctx.arc(x + w - 34, y + 124, 15, 0, Math.PI * 2);
+        ctx.arc(x + w - 64, y + 150, 15, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+
+      case "GB": {
+        // Legendary DMG-01 front face: dual pinstripes, olive-green dot-matrix LCD, cross D-pad, burgundy A/B!
+        ctx.fillStyle = "#cbc8bf";
+        ctx.fillRect(x, y, w, h);
+        // Dark grey screen lens
+        drawRoundedRect(ctx, x + 44, y + 24, w - 88, 158, 12);
+        ctx.fillStyle = "#5b5f66";
+        ctx.fill();
+        // Dual classic magenta/navy stripes
+        ctx.fillStyle = "#7a2159";
+        ctx.fillRect(x + 56, y + 34, w - 112, 4);
+        ctx.fillStyle = "#29356e";
+        ctx.fillRect(x + 56, y + 41, w - 112, 4);
+        // Olive green dot-matrix LCD with subtle retro pixel horizon
+        ctx.fillStyle = "#8a9b46";
+        ctx.fillRect(x + 92, y + 54, w - 184, 114);
+        ctx.fillStyle = "#536326";
+        ctx.fillRect(x + 114, y + 126, 48, 32);
+        ctx.fillRect(x + 184, y + 104, 62, 54);
+        ctx.fillRect(x + 260, y + 134, 34, 24);
+        // Red battery dot
+        ctx.fillStyle = "#e03131";
+        ctx.beginPath();
+        ctx.arc(x + 68, y + 106, 6, 0, Math.PI * 2);
+        ctx.fill();
+        // Classic Nintendo Game Boy text
+        ctx.fillStyle = "#28357d";
+        ctx.font = `700 18px ${FONT_DISPLAY}`;
+        ctx.textAlign = "left";
+        ctx.fillText("Nintendo GAME BOY", x + 52, y + 206);
+        // Black cross D-pad
+        ctx.fillStyle = "#1c1e22";
+        ctx.fillRect(x + 88, y + 224, 22, 68);
+        ctx.fillRect(x + 65, y + 247, 68, 22);
+        // Burgundy tilted A & B buttons
+        ctx.fillStyle = "#911d4c";
+        ctx.beginPath();
+        ctx.arc(x + w - 74, y + 242, 18, 0, Math.PI * 2);
+        ctx.arc(x + w - 122, y + 266, 18, 0, Math.PI * 2);
+        ctx.fill();
+        // Diagonal speaker grille slots
+        ctx.strokeStyle = "#8a877f";
+        ctx.lineWidth = 4;
+        for (let i = 0; i < 5; i++) {
+          ctx.beginPath();
+          ctx.moveTo(x + w - 92 + i * 14, y + h - 40);
+          ctx.lineTo(x + w - 72 + i * 14, y + h - 16);
+          ctx.stroke();
+        }
+        break;
+      }
+
+      case "SWITCH": {
+        // Matte-black dock fascia with clean official Switch logo & glowing OLED tablet screen top
+        ctx.fillStyle = "#17191e";
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = "#20242c";
+        ctx.fillRect(x, y, w, 12);
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + w * 0.24, y + h * 0.22, w * 0.52, h * 0.56);
+        break;
+      }
+
+      case "WIIU": {
+        // Glossy black Wii U GamePad front faceplate with glowing widescreen & twin sticks
+        ctx.fillStyle = "#121419";
+        ctx.fillRect(x, y, w, h);
+        const sx = x + 94;
+        const sy = y + 48;
+        const sw = w - 188;
+        const sh = h - 98;
+        const gr = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+        gr.addColorStop(0, "#0b5e82");
+        gr.addColorStop(1, "#009ac7");
+        ctx.fillStyle = gr;
+        ctx.fillRect(sx, sy, sw, sh);
+        ctx.fillStyle = "#f2f7fb";
+        ctx.font = `700 38px ${FONT_DISPLAY}`;
+        ctx.textAlign = "center";
+        ctx.fillText("Wii U", x + w / 2, y + h / 2 + 12);
+        // Twin white-ring analog sticks + D-pad + buttons
+        ctx.fillStyle = "#2b303a";
+        ctx.strokeStyle = "#5f6878";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(x + 48, y + 94, 22, 0, Math.PI * 2);
+        ctx.arc(x + w - 48, y + 94, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#2a2f39";
+        ctx.fillRect(x + 40, y + 158, 16, 52);
+        ctx.fillRect(x + 22, y + 176, 52, 16);
+        break;
+      }
+
+      case "WII": {
+        // Crisp glossy white front fascia with POWER/RESET/EJECT buttons, glowing blue slot & official Wii mark
+        ctx.fillStyle = "#f4f6f9";
+        ctx.fillRect(x, y, w, h);
+        // Glowing blue vertical optical slot
+        const sl = ctx.createLinearGradient(x + w * 0.62, y, x + w * 0.72, y);
+        sl.addColorStop(0, "#1592e6");
+        sl.addColorStop(0.5, "#9ee6ff");
+        sl.addColorStop(1, "#1592e6");
+        ctx.fillStyle = sl;
+        ctx.fillRect(x + w * 0.64, y + 26, 22, h * 0.56);
+        ctx.fillStyle = "#161a20";
+        ctx.fillRect(x + w * 0.67, y + 32, 8, h * 0.52);
+        // Chrome circular buttons
+        ctx.fillStyle = "#cfd5de";
+        [58, 92, 198].forEach((by) => {
+          ctx.beginPath();
+          ctx.arc(x + w * 0.34, y + by, 10, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + 56, y + h - 82, w - 112, 48);
+        break;
+      }
+
+      case "GC": {
+        // Pale-grey iconic front controller fascia (4 numbered ports + Slot A/B) + indigo top jewel header
+        ctx.fillStyle = "#d5d8df";
+        ctx.fillRect(x, y, w, h);
+        // Top indigo trim bar with GameCube logo
+        ctx.fillStyle = "#4c429e";
+        ctx.fillRect(x, y, w, h * 0.34);
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + 56, y + 16, w - 112, h * 0.24);
+        // Memory card Slot A & Slot B doors
+        ctx.fillStyle = "#b5bac4";
+        ctx.fillRect(x + 42, y + h * 0.42, 126, 32);
+        ctx.fillRect(x + w - 168, y + h * 0.42, 126, 32);
+        // 4 iconic numbered circular controller sockets
+        for (let i = 0; i < 4; i++) {
+          const px = x + 64 + i * 94;
+          const py = y + h * 0.76;
+          ctx.beginPath();
+          ctx.arc(px, py, 26, 0, Math.PI * 2);
+          ctx.fillStyle = "#222630";
+          ctx.fill();
+          ctx.strokeStyle = "#9da3af";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.fillStyle = "#4d525e";
+          ctx.font = `700 16px ${FONT_BODY}`;
+          ctx.textAlign = "center";
+          ctx.fillText(String(i + 1), px, py - 34);
+        }
+        break;
+      }
+
+      case "N64": {
+        // Charcoal contoured fascia with iconic colorful N64 3D badge + 4 controller ports
+        ctx.fillStyle = "#2a2e36";
+        ctx.fillRect(x, y, w, h);
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + w * 0.36, y + 28, w * 0.28, 108);
+        // 4 controller ports along bottom
+        for (let i = 0; i < 4; i++) {
+          const px = x + 46 + i * 86;
+          drawRoundedRect(ctx, px, y + h - 102, 58, 42, 10);
+          ctx.fillStyle = "#12151a";
+          ctx.fill();
+          ctx.strokeStyle = "#454b57";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+        break;
+      }
+
+      case "SNES": {
+        // Warm nostalgic grey deck with lavender POWER/RESET switches, EJECT bar & official SNES badge
+        ctx.fillStyle = "#cbc7be";
+        ctx.fillRect(x, y, w, h);
+        // Recessed purple center ridge
+        ctx.fillStyle = "#7659b0";
+        ctx.fillRect(x + 86, y + 28, w - 172, 74);
+        ctx.fillStyle = "#5c4291";
+        ctx.fillRect(x + 114, y + 48, w - 228, 28);
+        // Sliding lavender POWER & RESET switches
+        drawRoundedRect(ctx, x + 36, y + 148, 72, 86, 8);
+        ctx.fillStyle = "#7c5fb8";
+        ctx.fill();
+        drawRoundedRect(ctx, x + w - 108, y + 148, 72, 86, 8);
+        ctx.fill();
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + 124, y + 162, w - 248, 56);
+        // Twin front 7-pin ports
+        ctx.fillStyle = "#262930";
+        ctx.fillRect(x + 76, y + h - 54, 92, 30);
+        ctx.fillRect(x + w - 168, y + h - 54, 92, 30);
+        break;
+      }
+
+      case "NES": {
+        // Two-tone iconic grey front with black vertical cooling grille stripe, red NES logo & 2 ports
+        ctx.fillStyle = "#c4c7ce";
+        ctx.fillRect(x, y, w, h * 0.56);
+        ctx.fillStyle = "#797f8a";
+        ctx.fillRect(x, y + h * 0.56, w, h * 0.44);
+        // Signature black stripe down right side
+        ctx.fillStyle = "#181a1f";
+        ctx.fillRect(x + w * 0.72, y, w * 0.16, h);
+        // Horizontal seam lip
+        ctx.fillStyle = "#4e535c";
+        ctx.fillRect(x + 18, y + h * 0.53, w * 0.68, 8);
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + 34, y + 48, w * 0.56, 72);
+        // POWER / RESET + 2 controller ports
+        ctx.fillStyle = "#aeb4be";
+        ctx.fillRect(x + 36, y + h * 0.70, 56, 36);
+        ctx.fillRect(x + 104, y + h * 0.70, 56, 36);
+        ctx.fillStyle = "#17191e";
+        ctx.fillRect(x + 216, y + h * 0.66, 54, 52);
+        ctx.fillRect(x + 286, y + h * 0.66, 54, 52);
+        break;
+      }
+
+      case "PC": {
+        // Smoked tempered-glass mini-ITX side view: precision GPU shroud, dual dark fan rings & amber accent
+        ctx.fillStyle = "#12151b";
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = "#2c323e";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(x + 10, y + 10, w - 20, h - 20);
+        // Dual dark precision cooling fan rings
+        [y + 106, y + 230].forEach((cy) => {
+          ctx.beginPath();
+          ctx.arc(x + 122, cy, 48, 0, Math.PI * 2);
+          ctx.strokeStyle = "#2d3440";
+          ctx.lineWidth = 8;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(x + 122, cy, 16, 0, Math.PI * 2);
+          ctx.fillStyle = "#232833";
+          ctx.fill();
+        });
+        // Minimalist GPU bar + warm 2600K amber power accent line
+        ctx.fillStyle = "#1c2028";
+        ctx.fillRect(x + 204, y + 148, 168, 44);
+        ctx.fillStyle = "#e6a94b";
+        ctx.fillRect(x + 216, y + 166, 136, 7);
+        break;
+      }
+
+      case "XBSX": {
+        // Matte obsidian front with glowing Xbox sphere logo, optical slot & top green-core vent pattern
+        ctx.fillStyle = "#17191d";
+        ctx.fillRect(x, y, w, h);
+        // Disc slot bottom-left
+        ctx.fillStyle = "#08090c";
+        ctx.fillRect(x + 36, y + h * 0.56, 14, h * 0.34);
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + 36, y + 36, 76, 76);
+        break;
+      }
+
+      case "XONE": {
+        // Sharp two-tone matte/gloss black horizontal fascia with fine louver ribs & glowing Xbox mark
+        ctx.fillStyle = "#181a1f";
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = "#0e1014";
+        ctx.fillRect(x, y, w * 0.48, h);
+        // Louver ribs on right half
+        ctx.fillStyle = "#0c0e11";
+        for (let i = 0; i < 12; i++) ctx.fillRect(x + w * 0.52, y + 22 + i * 24, w * 0.42, 8);
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + w * 0.74, y + h * 0.36, 72, 72);
+        break;
+      }
+
+      case "X360": {
+        // Pearl white front with curved chrome optical tray & glowing green 4-quadrant Ring of Light!
+        ctx.fillStyle = "#f2f4f7";
+        ctx.fillRect(x, y, w, h);
+        // Brushed chrome disc tray lip
+        const ch = ctx.createLinearGradient(x + 60, y + 48, x + 140, y + 48);
+        ch.addColorStop(0, "#cfd6e0");
+        ch.addColorStop(0.5, "#ffffff");
+        ch.addColorStop(1, "#aeb7c4");
+        ctx.fillStyle = ch;
+        drawRoundedRect(ctx, x + 76, y + 38, 64, 194, 14);
+        ctx.fill();
+        // Iconic Xbox 360 Green Ring of Light!
+        const rx = x + w * 0.66;
+        const ry = y + h * 0.50;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 42, 0, Math.PI * 2);
+        ctx.fillStyle = "#e1e5ec";
+        ctx.fill();
+        ctx.strokeStyle = "#5ae638";
+        ctx.lineWidth = 10;
+        ctx.stroke();
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + w * 0.52, y + h - 78, 120, 44);
+        break;
+      }
+
+      case "XBOX": {
+        // Chunky matte-black original Xbox X-ridge top with emerald jewel center & official Xbox mark
+        ctx.fillStyle = "#16181c";
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = "#2b3038";
+        ctx.lineWidth = 34;
+        ctx.beginPath();
+        ctx.moveTo(x + 30, y + 30);
+        ctx.lineTo(x + w - 30, y + h - 30);
+        ctx.moveTo(x + w - 30, y + 30);
+        ctx.lineTo(x + 30, y + h - 30);
+        ctx.stroke();
+        // Emerald green central jewel
+        const jg = ctx.createRadialGradient(x + w / 2, y + h / 2, 8, x + w / 2, y + h / 2, 74);
+        jg.addColorStop(0, "#3be056");
+        jg.addColorStop(0.6, "#168029");
+        jg.addColorStop(1, "#0b3d14");
+        ctx.beginPath();
+        ctx.arc(x + w / 2, y + h / 2, 74, 0, Math.PI * 2);
+        ctx.fillStyle = jg;
+        ctx.fill();
+        if (svgLogo) drawImageContain(ctx, svgLogo, x + w / 2 - 48, y + h / 2 - 36, 96, 72);
+        break;
+      }
+
+      case "DC": {
+        // Pearl-white Dreamcast top lid with iconic vibrant orange spiral swirl & Dreamcast wordmark!
+        ctx.fillStyle = "#f2f4f7";
+        ctx.fillRect(x, y, w, h);
+        ctx.beginPath();
+        ctx.arc(x + w / 2, y + h * 0.46, h * 0.36, 0, Math.PI * 2);
+        ctx.strokeStyle = "#cdd2db";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        // Iconic orange Dreamcast swirl
+        ctx.strokeStyle = "#f0651a";
+        ctx.lineWidth = 9;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let a = 0; a < Math.PI * 3.8; a += 0.16) {
+          const r = 4 + a * 5.2;
+          const px = x + w / 2 + Math.cos(a) * r;
+          const py = y + h * 0.43 + Math.sin(a) * r;
+          if (a === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.fillStyle = "#4d5563";
+        ctx.font = `700 26px ${FONT_DISPLAY}`;
+        ctx.textAlign = "center";
+        ctx.fillText("Dreamcast", x + w / 2, y + h - 36);
+        break;
+      }
+
+      case "MD": {
+        // Iconic matte-black Sega Mega Drive Model 1 top: circular ring, silver arc & crimson 16-BIT stripe!
+        ctx.fillStyle = "#16181c";
+        ctx.fillRect(x, y, w, h);
+        // Gloss circular ring + silver High Definition Graphics halo
+        ctx.beginPath();
+        ctx.arc(x + w * 0.44, y + h * 0.48, h * 0.36, 0, Math.PI * 2);
+        ctx.fillStyle = "#101216";
+        ctx.fill();
+        ctx.strokeStyle = "#aeb6c4";
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        // Signature crimson 16-BIT accent stripe + gold 16-BIT badge
+        ctx.fillStyle = "#cf242b";
+        ctx.fillRect(x + w * 0.62, y + h * 0.68, w * 0.30, 14);
+        ctx.fillStyle = "#e6c36e";
+        ctx.font = `800 32px ${FONT_DISPLAY}`;
+        ctx.textAlign = "right";
+        ctx.fillText("16-BIT", x + w - 26, y + h * 0.62);
+        ctx.fillStyle = "#d8dee8";
+        ctx.font = `700 18px ${FONT_DISPLAY}`;
+        ctx.fillText("MEGA DRIVE", x + w - 26, y + h * 0.86);
+        break;
+      }
+
+      default: {
+        ctx.fillStyle = "#22262e";
+        ctx.fillRect(x, y, w, h);
+        if (darkLogo) drawImageContain(ctx, darkLogo, x + 40, y + 40, w - 80, h - 80);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function paintAll() {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#16181c";
+    ctx.fillRect(0, 0, W, H);
+    ALL_26_CONSOLES.forEach((spec, idx) => {
+      const c = idx % cols;
+      const r = Math.floor(idx / cols);
+      paintCell(ctx, spec, c * cellW, r * cellH, cellW, cellH);
+    });
+    if (tex) tex.needsUpdate = true;
+  }
+
+  if (typeof document !== "undefined") {
+    canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    tex = new T.CanvasTexture(canvas);
+    if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = 8;
+    ownedResources.texs.push(tex);
+    paintAll();
+  }
+
+  const mat = new T.MeshStandardMaterial({
+    map: tex,
+    color: 0xffffff,
+    roughness: 0.34,
+    metalness: 0.08,
+    envMapIntensity: 0.22,
+    emissive: 0xffffff,
+    emissiveMap: tex,
+    emissiveIntensity: 0.08,
+  });
+  ownedResources.mats.push(mat);
+
+  return { mat, uvForCode, repaint: paintAll };
+}
+
+/* ============================================================================
+ * 7. UNDERSTATED MODERN DARK-BRASS POSITION INLAY ATLAS (1 TEXTURE FOR ALL 26!)
+ * ============================================================================ */
+
+function createInlayLabelAtlas(T, ownedResources) {
   const cols = 4;
   const rows = 7;
   const cellW = 256;
-  const cellH = 96;
+  const cellH = 80;
   const W = cols * cellW;
   const H = rows * cellH;
 
@@ -656,7 +1668,7 @@ function createBrassLabelAtlas(T, ownedResources) {
   function paintAtlas() {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#1b140d";
+    ctx.fillStyle = "#1d140e";
     ctx.fillRect(0, 0, W, H);
 
     ALL_26_CONSOLES.forEach((spec, idx) => {
@@ -665,34 +1677,24 @@ function createBrassLabelAtlas(T, ownedResources) {
       const x = c * cellW;
       const y = r * cellH;
 
-      // Brushed warm-brass metal gradient backing
+      // Clean matte dark-bronze inlaid architectural bar (NO cheesy borders or rivets!)
       const bg = ctx.createLinearGradient(x, y, x + cellW, y + cellH);
-      bg.addColorStop(0, "#3b2c1a");
-      bg.addColorStop(0.5, "#261b10");
-      bg.addColorStop(1, "#322414");
+      bg.addColorStop(0, "#241911");
+      bg.addColorStop(1, "#1a120c");
       ctx.fillStyle = bg;
       ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
 
-      // Engraved double hairline gold frame
-      ctx.strokeStyle = "#dfb86b";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(x + 6, y + 6, cellW - 12, cellH - 12);
+      // Subtle hairline top sheen
+      ctx.fillStyle = "rgba(218, 178, 108, 0.28)";
+      ctx.fillRect(x + 12, y + 6, cellW - 24, 2);
 
-      // Corner brass rivets
-      ctx.fillStyle = "#c99f52";
-      const rv = 14;
-      ctx.fillRect(x + rv, y + rv, 4, 4);
-      ctx.fillRect(x + cellW - rv - 4, y + rv, 4, 4);
-      ctx.fillRect(x + rv, y + cellH - rv - 4, 4, 4);
-      ctx.fillRect(x + cellW - rv - 4, y + cellH - rv - 4, 4, 4);
-
-      // Crisp engraved console code
+      // Crisp modern geometric label
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "#f7e3b3";
-      const fs = spec.code.length >= 6 ? 34 : spec.code.length >= 4 ? 38 : 42;
-      ctx.font = `700 ${fs}px "JetBrains Mono", "Plus Jakarta Sans", monospace`;
-      ctx.fillText(spec.code, x + cellW / 2, y + cellH / 2 + 2, cellW - 36);
+      ctx.fillStyle = "#e8d6b2";
+      const fs = spec.code.length >= 6 ? 30 : spec.code.length >= 4 ? 33 : 36;
+      ctx.font = `600 ${fs}px ${FONT_DISPLAY}`;
+      ctx.fillText(spec.code, x + cellW / 2, y + cellH / 2 + 2, cellW - 28);
     });
 
     if (tex) tex.needsUpdate = true;
@@ -711,30 +1713,30 @@ function createBrassLabelAtlas(T, ownedResources) {
 
   const matEmpty = new T.MeshStandardMaterial({
     map: tex,
-    color: 0x7b6a52,
-    roughness: 0.54,
-    metalness: 0.45,
-    envMapIntensity: 0.16,
+    color: 0x76644f,
+    roughness: 0.62,
+    metalness: 0.38,
+    envMapIntensity: 0.14,
   });
   const matOwned = new T.MeshStandardMaterial({
     map: tex,
-    color: 0xfff0d4,
-    emissive: 0xd9ae62,
+    color: 0xf4e3c5,
+    emissive: 0xc9a05c,
     emissiveMap: tex,
-    emissiveIntensity: 0.22,
-    roughness: 0.34,
-    metalness: 0.52,
-    envMapIntensity: 0.22,
+    emissiveIntensity: 0.20,
+    roughness: 0.38,
+    metalness: 0.48,
+    envMapIntensity: 0.20,
   });
   const matSelected = new T.MeshStandardMaterial({
     map: tex,
     color: 0xffffff,
-    emissive: 0xffd27d,
+    emissive: 0xffd584,
     emissiveMap: tex,
-    emissiveIntensity: 0.62,
-    roughness: 0.28,
-    metalness: 0.55,
-    envMapIntensity: 0.25,
+    emissiveIntensity: 0.58,
+    roughness: 0.30,
+    metalness: 0.50,
+    envMapIntensity: 0.24,
   });
   ownedResources.mats.push(matEmpty, matOwned, matSelected);
 
@@ -744,7 +1746,6 @@ function createBrassLabelAtlas(T, ownedResources) {
     const r = Math.floor(idx / cols);
     const u0 = (c * cellW + 3) / W;
     const u1 = ((c + 1) * cellW - 3) / W;
-    // Canvas top is row 0 -> UV v = 1 at top
     const v1 = 1 - (r * cellH + 3) / H;
     const v0 = 1 - ((r + 1) * cellH - 3) / H;
     const uv = geo.attributes.uv;
@@ -761,331 +1762,402 @@ function createBrassLabelAtlas(T, ownedResources) {
 }
 
 /* ============================================================================
- * 5. ALL 26 ULTRALIGHT SCULPTED 3D CONSOLE MODELS (~24–68 TRIANGLES EACH!)
+ * 8. STUDIO-CRAFT 3D HARDWARE SCULPTS FOR ALL 26 CONSOLES
  * ============================================================================ */
 
-function buildConsoleSculpt(T, code, hw, ownedResources) {
+function buildConsoleSculpt(T, code, hw, detailAtlas, ownedResources) {
   const spec = CONSOLE_BY_CODE[code];
   const group = new T.Group();
-  const collector = makeGeoCollector(T);
-  const ledCollector = makeGeoCollector(T);
+  const baseCol = makeGeoCollector(T);
+  const bodyCol = makeGeoCollector(T);
+  const ledCol = makeGeoCollector(T);
+  const uv = detailAtlas.uvForCode(code);
+  const D = detailAtlas.mat;
 
   const ledMat = new T.MeshStandardMaterial({
     color: spec.ledColor,
     emissive: spec.ledColor,
     emissiveIntensity: 0.45,
-    roughness: 0.25,
+    roughness: 0.22,
     metalness: 0.05,
   });
   ownedResources.mats.push(ledMat);
 
-  const B = (mat, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) =>
-    collector.addBox(mat, w, h, d, x, y, z, rx, ry, rz);
+  // Body & LEDs sit in `bodyGroup` so easel-tilted consoles keep 100% CAD-coplanar plates, lids & buttons!
+  const bodyGroup = new T.Group();
+  let bodyTiltX = 0;
+  let bodyOffsetY = 0;
+  let bodyOffsetZ = 0;
+
+  // Base-collector helpers (always stay flat on walnut shelf, e.g. acrylic museum easels)
+  const E = (mat, w, h, d, r, bv, x, y, z, rx = 0, ry = 0, rz = 0) =>
+    baseCol.addRoundBox(mat, w, h, d, r, bv, x, y, z, rx, ry, rz);
+
+  // Body-collector helpers (defined cleanly in upright local coordinates)
+  const B = (mat, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) => bodyCol.addBox(mat, w, h, d, x, y, z, rx, ry, rz);
+  const R = (mat, w, h, d, r, bv, x, y, z, rx = 0, ry = 0, rz = 0, segs = 4) =>
+    bodyCol.addRoundBox(mat, w, h, d, r, bv, x, y, z, rx, ry, rz, segs);
   const C = (mat, rt, rb, h, segs, x, y, z, rx = 0, ry = 0, rz = 0) =>
-    collector.addCyl(mat, rt, rb, h, segs, x, y, z, rx, ry, rz);
-  const L = (w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) =>
-    ledCollector.addBox(ledMat, w, h, d, x, y, z, rx, ry, rz);
+    bodyCol.addCyl(mat, rt, rb, h, segs, x, y, z, rx, ry, rz);
+  const Tor = (mat, r, tube, rs, ts, arc, x, y, z, rx = 0, ry = 0, rz = 0) =>
+    bodyCol.addTorus(mat, r, tube, rs, ts, arc, x, y, z, rx, ry, rz);
+  const P = (w, h, x, y, z, rx = 0, ry = 0, rz = 0) => bodyCol.addAtlasPlane(D, w, h, uv, x, y, z, rx, ry, rz);
+  const L = (w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) => ledCol.addBox(ledMat, w, h, d, x, y, z, rx, ry, rz);
 
   switch (code) {
     case "PS5": {
-      // Tall white curved collar wings + glossy black core + circular base + twin blue LED strips (60 tris)
-      B(hw.blackMatte, 0.13, 0.012, 0.13, 0, 0.006, 0);
-      B(hw.blackGloss, 0.072, 0.305, 0.165, 0, 0.165, 0);
-      B(hw.whiteMatte, 0.018, 0.335, 0.185, -0.052, 0.178, 0.004, 0, 0, 0.09);
-      B(hw.whiteMatte, 0.018, 0.335, 0.185, 0.052, 0.178, 0.004, 0, 0, -0.09);
-      L(0.008, 0.23, 0.012, -0.036, 0.19, 0.084, 0, 0, 0.05);
-      L(0.008, 0.23, 0.012, 0.036, 0.19, 0.084, 0, 0, -0.05);
-      group.rotation.y = 0.20;
+      // Sculpted dual-wing flared collar PS5 + rounded glossy black core + circular pedestal + blue strips
+      C(hw.blackMatte, 0.068, 0.072, 0.012, 16, 0, 0.006, 0);
+      R(hw.blackGloss, 0.068, 0.305, 0.162, 0.020, 0.005, 0, 0.165, 0);
+      bodyCol.addRaw(hw.whiteMatte, createPS5WingGeo(T, -1), 0, 0.012, 0.004);
+      bodyCol.addRaw(hw.whiteMatte, createPS5WingGeo(T, 1), 0, 0.012, 0.004);
+      R(hw.whiteMatte, 0.016, 0.175, 0.140, 0.006, 0.003, 0.056, 0.115, 0.006, 0, 0, -0.07);
+      P(0.062, 0.255, 0, 0.172, 0.083);
+      L(0.006, 0.235, 0.008, -0.033, 0.185, 0.083, 0, 0, 0.05);
+      L(0.006, 0.235, 0.008, 0.033, 0.185, 0.083, 0, 0, -0.05);
+      group.rotation.y = 0.22;
       break;
     }
 
     case "PS4": {
-      // Iconic angled matte-black twin-tier parallelogram + diagonal blue light bar (48 tris)
-      B(hw.blackMatte, 0.27, 0.026, 0.20, 0, 0.015, 0.014, 0.14, 0, 0);
-      B(hw.blackGloss, 0.11, 0.028, 0.20, -0.08, 0.046, -0.006, 0.14, 0, 0);
-      B(hw.blackMatte, 0.155, 0.028, 0.20, 0.058, 0.046, -0.006, 0.14, 0, 0);
-      L(0.010, 0.008, 0.19, -0.022, 0.062, -0.004, 0.14, 0, 0);
+      // Authentic slanted matte/gloss twin parallelogram slabs + recessed glowing blue bar + top detail
+      bodyCol.addRaw(hw.blackMatte, createParallelogramGeo(T, 0.278, 0.026, 0.205, 0.28), 0, 0.016, 0.008);
+      bodyCol.addRaw(hw.blackGloss, createParallelogramGeo(T, 0.105, 0.026, 0.205, 0.28), -0.086, 0.044, -0.005);
+      bodyCol.addRaw(hw.blackMatte, createParallelogramGeo(T, 0.166, 0.026, 0.205, 0.28), 0.056, 0.044, -0.005);
+      P(0.266, 0.192, 0, 0.059, -0.005, -Math.PI / 2, 0, 0);
+      L(0.008, 0.007, 0.194, -0.028, 0.059, -0.004);
+      bodyTiltX = 0.18;
       group.rotation.y = -0.14;
       break;
     }
 
     case "PSVR": {
-      // Iconic white/black VR visor resting on dark display stand + glowing cyan front tracking LEDs (84 tris)
-      B(hw.blackMatte, 0.11, 0.012, 0.11, 0, 0.006, 0);
-      B(hw.charcoal, 0.030, 0.11, 0.030, 0, 0.064, -0.02);
-      // Curved white halo headband + white top brow
-      B(hw.whiteGloss, 0.195, 0.040, 0.20, 0, 0.172, -0.022, -0.12, 0, 0);
-      // Rounded black front visor shell + crisp white cheek bezel
-      B(hw.blackGloss, 0.19, 0.095, 0.09, 0, 0.122, 0.055);
-      B(hw.whiteGloss, 0.202, 0.022, 0.075, 0, 0.166, 0.056);
-      // Iconic glowing PSVR cyan tracking bars across visor front
-      L(0.036, 0.012, 0.010, -0.062, 0.142, 0.102);
-      L(0.036, 0.012, 0.010, 0.062, 0.142, 0.102);
-      L(0.028, 0.010, 0.010, 0.0, 0.098, 0.102);
-      group.rotation.y = 0.12;
+      // Sculpted rounded VR visor + true curved halo headband arc on dark museum pedestal + cyan LEDs
+      C(hw.blackMatte, 0.056, 0.062, 0.012, 16, 0, 0.006, -0.005);
+      C(hw.charcoal, 0.012, 0.015, 0.120, 12, 0, 0.066, -0.012);
+      Tor(hw.whiteGloss, 0.095, 0.018, 8, 18, Math.PI * 2, 0, 0.162, -0.018, Math.PI / 2 + 0.18, 0, 0);
+      R(hw.whiteGloss, 0.202, 0.104, 0.072, 0.028, 0.008, 0, 0.124, 0.046);
+      R(hw.blackGloss, 0.184, 0.088, 0.068, 0.022, 0.006, 0, 0.124, 0.058);
+      P(0.166, 0.080, 0, 0.124, 0.094);
+      L(0.026, 0.009, 0.006, -0.056, 0.144, 0.095);
+      L(0.026, 0.009, 0.006, 0.056, 0.144, 0.095);
+      L(0.024, 0.009, 0.006, 0.0, 0.147, 0.095);
+      group.rotation.y = 0.14;
       break;
     }
 
     case "PS3": {
-      // Classic glossy piano-black curved dome chassis + brushed silver lip trim + power LED (60 tris)
-      B(hw.blackMatte, 0.28, 0.032, 0.21, 0, 0.016, 0);
-      B(hw.blackGloss, 0.278, 0.026, 0.192, 0, 0.045, -0.005);
-      B(hw.blackGloss, 0.272, 0.018, 0.138, 0, 0.066, -0.014);
-      B(hw.silver, 0.276, 0.012, 0.014, 0, 0.048, 0.094);
-      L(0.022, 0.008, 0.008, 0.094, 0.038, 0.106);
+      // Sweeping curved piano-black PS3 dome body + brushed chrome lip + crisp top emblem
+      bodyCol.addRaw(hw.blackGloss, createPS3DomeGeo(T, 0.285, 0.078, 0.210), 0, 0.004, 0);
+      R(hw.blackMatte, 0.278, 0.014, 0.198, 0.010, 0.002, 0, 0.007, 0);
+      B(hw.chrome, 0.276, 0.011, 0.012, 0, 0.036, 0.102);
+      P(0.252, 0.150, 0, 0.074, -0.004, -Math.PI / 2 + 0.10, 0, 0);
+      L(0.018, 0.007, 0.006, 0.098, 0.026, 0.106);
+      bodyTiltX = 0.14;
       group.rotation.y = -0.10;
       break;
     }
 
     case "PS2": {
-      // Iconic vertical black monolith + asymmetrical stepped base + ribbed front + blue/green LEDs (60 tris)
-      B(hw.charcoal, 0.12, 0.014, 0.18, 0, 0.007, 0);
-      B(hw.blackMatte, 0.072, 0.285, 0.17, -0.008, 0.156, 0);
-      B(hw.charcoal, 0.034, 0.225, 0.155, 0.032, 0.126, -0.004);
-      // Iconic blue-strip logo accent + twin vertical LEDs
-      B(hw.neonBlue, 0.006, 0.15, 0.006, 0.024, 0.16, 0.086);
-      L(0.012, 0.012, 0.010, -0.022, 0.245, 0.086);
-      L(0.012, 0.012, 0.010, -0.022, 0.220, 0.086);
-      group.rotation.y = 0.22;
+      // Iconic vertical monolith on sculpted stand + stepped twin chassis + high-detail louver fascia
+      R(hw.charcoal, 0.118, 0.014, 0.178, 0.010, 0.003, 0, 0.007, 0);
+      R(hw.blackMatte, 0.068, 0.286, 0.168, 0.006, 0.003, -0.010, 0.156, 0);
+      R(hw.charcoal, 0.034, 0.228, 0.154, 0.005, 0.002, 0.030, 0.128, -0.004);
+      P(0.088, 0.256, 0.002, 0.156, 0.085);
+      L(0.010, 0.010, 0.006, -0.026, 0.258, 0.086);
+      L(0.010, 0.010, 0.006, -0.026, 0.236, 0.086);
+      group.rotation.y = 0.24;
       break;
     }
 
     case "PS1": {
-      // Classic light-grey square body tilted slightly on museum cradle + circular CD lid + green LED (62 tris)
-      B(hw.acrylic, 0.16, 0.045, 0.07, 0, 0.022, -0.045);
-      B(hw.greyLight, 0.255, 0.044, 0.195, 0, 0.058, 0.01, 0.30, 0, 0);
-      C(hw.greyMid, 0.068, 0.070, 0.010, 8, 0, 0.082, 0.006, 0.30, 0, 0);
-      B(hw.greyMid, 0.24, 0.018, 0.014, 0, 0.030, 0.102, 0.30, 0, 0);
-      L(0.014, 0.008, 0.008, -0.095, 0.064, 0.088, 0.30, 0, 0);
+      // Classic light-grey sculpted chassis tilted cleanly on museum easel + coplanar CD lid & colorful PS1 logo!
+      E(hw.acrylic, 0.152, 0.048, 0.058, 0.006, 0.002, 0, 0.024, -0.048);
+      R(hw.greyLight, 0.262, 0.044, 0.194, 0.010, 0.004, 0, 0.022, 0);
+      C(hw.greyLight, 0.070, 0.072, 0.005, 18, 0, 0.046, -0.004);
+      P(0.248, 0.180, 0, 0.050, 0, -Math.PI / 2, 0, 0);
+      R(hw.greyMid, 0.234, 0.018, 0.010, 0.003, 0.002, 0, 0.018, 0.097);
+      L(0.012, 0.006, 0.006, -0.094, 0.046, 0.072);
+      bodyTiltX = 0.42;
+      bodyOffsetY = 0.046;
+      bodyOffsetZ = 0.008;
       break;
     }
 
     case "PSP": {
-      // Sleek piano-black wide handheld resting upright on clear acrylic stand + silver rim + green LED (60 tris)
-      B(hw.acrylic, 0.11, 0.012, 0.09, 0, 0.006, 0);
-      B(hw.acrylic, 0.09, 0.075, 0.014, 0, 0.044, -0.025, -0.22, 0, 0);
-      B(hw.blackGloss, 0.235, 0.096, 0.024, 0, 0.076, 0.01, -0.22, 0, 0);
-      B(hw.silver, 0.242, 0.014, 0.020, 0, 0.122, 0.001, -0.22, 0, 0);
-      B(hw.lcdDark, 0.132, 0.074, 0.008, 0, 0.078, 0.022, -0.22, 0, 0);
-      L(0.008, 0.014, 0.008, 0.104, 0.078, 0.022, -0.22, 0, 0);
+      // Sleek pill-shaped glossy-black handheld resting on smoked acrylic stand + coplanar XMB front detail!
+      E(hw.acrylic, 0.115, 0.010, 0.088, 0.008, 0.002, 0, 0.005, 0);
+      E(hw.acrylic, 0.086, 0.074, 0.012, 0.006, 0.002, 0, 0.042, -0.024, -0.24, 0, 0);
+      R(hw.silver, 0.246, 0.102, 0.016, 0.044, 0.004, 0, 0.052, -0.003, 0, 0, 0, 6);
+      R(hw.blackGloss, 0.240, 0.096, 0.024, 0.040, 0.005, 0, 0.052, 0, 0, 0, 0, 6);
+      P(0.222, 0.086, 0, 0.052, 0.0135);
+      L(0.007, 0.014, 0.006, 0.106, 0.052, 0.014);
+      bodyTiltX = -0.24;
+      bodyOffsetY = 0.026;
+      bodyOffsetZ = 0.012;
       break;
     }
 
     case "PSVITA": {
-      // Sleek oval obsidian handheld on acrylic stand + wide OLED screen + glowing blue PS button LED (60 tris)
-      B(hw.acrylic, 0.11, 0.012, 0.09, 0, 0.006, 0);
-      B(hw.acrylic, 0.09, 0.075, 0.014, 0, 0.044, -0.025, -0.22, 0, 0);
-      B(hw.blackGloss, 0.248, 0.104, 0.022, 0, 0.078, 0.01, -0.22, 0, 0);
-      B(hw.silver, 0.254, 0.108, 0.010, 0, 0.078, 0.004, -0.22, 0, 0);
-      B(hw.lcdDark, 0.148, 0.082, 0.008, 0, 0.080, 0.022, -0.22, 0, 0);
-      L(0.014, 0.010, 0.008, -0.096, 0.048, 0.026, -0.22, 0, 0);
+      // Sleek oval obsidian OLED handheld on acrylic stand + coplanar metallic rim & Vita LiveArea faceplate
+      E(hw.acrylic, 0.115, 0.010, 0.088, 0.008, 0.002, 0, 0.005, 0);
+      E(hw.acrylic, 0.086, 0.074, 0.012, 0.006, 0.002, 0, 0.042, -0.024, -0.24, 0, 0);
+      R(hw.silver, 0.256, 0.108, 0.014, 0.048, 0.003, 0, 0.054, -0.003, 0, 0, 0, 6);
+      R(hw.blackGloss, 0.250, 0.102, 0.022, 0.044, 0.005, 0, 0.054, 0, 0, 0, 0, 6);
+      P(0.232, 0.092, 0, 0.054, 0.0125);
+      L(0.012, 0.009, 0.006, -0.092, 0.024, 0.013);
+      bodyTiltX = -0.24;
+      bodyOffsetY = 0.026;
+      bodyOffsetZ = 0.012;
       break;
     }
 
     case "3DS": {
-      // Clamshell open at cozy ~118° angle, glossy Aqua Blue outer + black wide 3D screen + blue LED (60 tris)
-      B(hw.aquaBlue, 0.186, 0.020, 0.108, 0, 0.010, 0.032);
-      B(hw.lcdDark, 0.088, 0.006, 0.068, 0, 0.021, 0.030);
-      B(hw.aquaBlue, 0.186, 0.108, 0.014, 0, 0.070, -0.038, -0.34, 0, 0);
-      B(hw.blackGloss, 0.168, 0.092, 0.008, 0, 0.070, -0.031, -0.34, 0, 0);
-      B(hw.lcdDark, 0.128, 0.074, 0.008, 0, 0.070, -0.028, -0.34, 0, 0);
-      L(0.012, 0.008, 0.008, 0.078, 0.016, 0.086);
+      // Sculpted Aqua-Blue clamshell open at cozy ~118° angle with rounded hinge barrel + glowing 3D upper screen
+      E(hw.aquaBlue, 0.194, 0.020, 0.112, 0.014, 0.004, 0, 0.010, 0.032);
+      E(hw.charcoal, 0.094, 0.005, 0.072, 0.004, 0.001, 0, 0.021, 0.030);
+      baseCol.addCyl(hw.aquaBlue, 0.011, 0.011, 0.168, 12, 0, 0.022, -0.022, 0, 0, Math.PI / 2);
+      baseCol.addCyl(hw.greyLight, 0.012, 0.012, 0.006, 12, -0.072, 0.022, 0.024);
+      // Hinged upper 3D display lid (100% coplanar screen!)
+      R(hw.aquaBlue, 0.194, 0.110, 0.014, 0.014, 0.003, 0, 0.056, 0);
+      P(0.174, 0.094, 0, 0.056, 0.0085);
+      L(0.010, 0.007, 0.006, 0.080, 0.012, 0.009);
+      bodyTiltX = -0.34;
+      bodyOffsetY = 0.022;
+      bodyOffsetZ = -0.022;
       break;
     }
 
     case "DS": {
-      // Metallic platinum-silver dual-screen clamshell open at ~118° + green power LED (60 tris)
-      B(hw.silver, 0.188, 0.022, 0.112, 0, 0.011, 0.032);
-      B(hw.lcdDark, 0.096, 0.006, 0.072, 0, 0.023, 0.032);
-      B(hw.silver, 0.188, 0.106, 0.016, 0, 0.072, -0.038, -0.34, 0, 0);
-      B(hw.charcoal, 0.110, 0.082, 0.008, 0, 0.072, -0.030, -0.34, 0, 0);
-      B(hw.lcdDark, 0.096, 0.070, 0.008, 0, 0.072, -0.027, -0.34, 0, 0);
-      L(0.012, 0.008, 0.008, 0.074, 0.022, 0.008);
+      // Metallic platinum-silver dual-screen clamshell open at ~118° + hinge barrel + coplanar screen faceplate
+      E(hw.silver, 0.196, 0.022, 0.114, 0.014, 0.004, 0, 0.011, 0.032);
+      E(hw.charcoal, 0.096, 0.005, 0.074, 0.004, 0.001, 0, 0.023, 0.032);
+      baseCol.addCyl(hw.silver, 0.012, 0.012, 0.172, 12, 0, 0.024, -0.022, 0, 0, Math.PI / 2);
+      R(hw.silver, 0.196, 0.108, 0.015, 0.014, 0.003, 0, 0.055, 0);
+      P(0.178, 0.094, 0, 0.055, 0.009);
+      L(0.010, 0.007, 0.006, 0.078, 0.012, 0.009);
+      bodyTiltX = -0.34;
+      bodyOffsetY = 0.024;
+      bodyOffsetZ = -0.022;
       break;
     }
 
     case "GBA": {
-      // Indigo purple horizontal curved handheld on display stand + dark lens + pale grey buttons (60 tris)
-      B(hw.acrylic, 0.11, 0.012, 0.085, 0, 0.006, 0);
-      B(hw.gcIndigo, 0.215, 0.106, 0.028, 0, 0.074, 0.006, -0.24, 0, 0);
-      B(hw.charcoal, 0.110, 0.078, 0.008, 0, 0.078, 0.020, -0.24, 0, 0);
-      B(hw.greyLight, 0.024, 0.024, 0.010, -0.078, 0.080, 0.020, -0.24, 0, 0);
-      B(hw.greyLight, 0.024, 0.018, 0.010, 0.078, 0.080, 0.020, -0.24, 0, 0);
-      L(0.010, 0.010, 0.008, 0.072, 0.108, 0.016, -0.24, 0, 0);
+      // Curved Indigo Purple horizontal GBA resting on museum stand + coplanar shoulder bumpers & detailed lens!
+      E(hw.acrylic, 0.108, 0.010, 0.082, 0.008, 0.002, 0, 0.005, 0);
+      E(hw.acrylic, 0.080, 0.070, 0.012, 0.006, 0.002, 0, 0.040, -0.022, -0.24, 0, 0);
+      R(hw.greyLight, 0.046, 0.018, 0.020, 0.008, 0.002, -0.074, 0.098, 0);
+      R(hw.greyLight, 0.046, 0.018, 0.020, 0.008, 0.002, 0.074, 0.098, 0);
+      R(hw.gcIndigo, 0.218, 0.108, 0.028, 0.036, 0.006, 0, 0.054, 0, 0, 0, 0, 6);
+      P(0.196, 0.092, 0, 0.054, 0.0155);
+      L(0.009, 0.009, 0.006, 0.072, 0.086, 0.016);
+      bodyTiltX = -0.24;
+      bodyOffsetY = 0.022;
+      bodyOffsetZ = 0.012;
       break;
     }
 
     case "GB": {
-      // Classic DMG-01 warm-grey vertical brick + olive-green LCD + burgundy A/B buttons + red LED (60 tris)
-      B(hw.acrylic, 0.10, 0.012, 0.09, 0, 0.006, 0);
-      B(hw.snesGrey, 0.128, 0.205, 0.038, 0, 0.112, 0.004, -0.18, 0, 0);
-      B(hw.greyMid, 0.104, 0.082, 0.008, 0, 0.156, 0.018, -0.18, 0, 0);
-      B(hw.lcdOlive, 0.072, 0.064, 0.008, 0.004, 0.156, 0.022, -0.18, 0, 0);
-      B(hw.blackMatte, 0.026, 0.026, 0.010, -0.036, 0.072, 0.028, -0.18, 0, 0);
-      B(hw.burgundy, 0.018, 0.018, 0.012, 0.022, 0.068, 0.028, -0.18, 0, 0);
-      B(hw.burgundy, 0.018, 0.018, 0.012, 0.044, 0.082, 0.026, -0.18, 0, 0);
-      L(0.008, 0.008, 0.008, -0.038, 0.162, 0.022, -0.18, 0, 0);
+      // Legendary DMG-01 warm-grey vertical brick + coplanar olive dot-matrix LCD, D-pad & raised burgundy A/B!
+      E(hw.acrylic, 0.102, 0.010, 0.088, 0.008, 0.002, 0, 0.005, 0);
+      E(hw.acrylic, 0.074, 0.088, 0.012, 0.006, 0.002, 0, 0.048, -0.026, -0.20, 0, 0);
+      R(hw.snesGrey, 0.132, 0.210, 0.038, 0.014, 0.005, 0, 0.105, 0);
+      P(0.122, 0.198, 0, 0.105, 0.0205);
+      C(hw.burgundy, 0.0095, 0.0095, 0.006, 12, 0.036, 0.068, 0.022, Math.PI / 2, 0, 0);
+      C(hw.burgundy, 0.0095, 0.0095, 0.006, 12, 0.016, 0.056, 0.022, Math.PI / 2, 0, 0);
+      B(hw.blackMatte, 0.0085, 0.026, 0.006, -0.032, 0.064, 0.022);
+      B(hw.blackMatte, 0.026, 0.0085, 0.006, -0.032, 0.064, 0.022);
+      L(0.007, 0.007, 0.005, -0.039, 0.148, 0.0215);
+      bodyTiltX = -0.20;
+      bodyOffsetY = 0.012;
+      bodyOffsetZ = 0.014;
       break;
     }
 
     case "SWITCH": {
-      // Iconic matte-black dock + tablet screen + Neon Blue (L) & Neon Red (R) Joy-Cons + green LED (60 tris)
-      B(hw.blackMatte, 0.168, 0.105, 0.062, 0, 0.0525, 0);
-      B(hw.lcdDark, 0.152, 0.118, 0.018, 0, 0.084, -0.004);
-      B(hw.neonBlue, 0.036, 0.118, 0.022, -0.094, 0.084, -0.004);
-      B(hw.neonRed, 0.036, 0.118, 0.022, 0.094, 0.084, -0.004);
-      L(0.010, 0.008, 0.008, -0.068, 0.024, 0.033);
+      // Sculpted rounded Switch dock with engraved official logo + tablet + curved Neon Blue/Red Joy-Cons with sticks!
+      R(hw.blackMatte, 0.172, 0.106, 0.058, 0.008, 0.004, 0, 0.053, 0);
+      P(0.156, 0.094, 0, 0.054, 0.0305);
+      R(hw.blackGloss, 0.154, 0.124, 0.016, 0.006, 0.002, 0, 0.088, -0.004);
+      R(hw.neonBlue, 0.038, 0.124, 0.020, 0.016, 0.004, -0.095, 0.088, -0.004, 0, 0, 0, 5);
+      R(hw.neonRed, 0.038, 0.124, 0.020, 0.016, 0.004, 0.095, 0.088, -0.004, 0, 0, 0, 5);
+      C(hw.blackMatte, 0.009, 0.009, 0.010, 10, -0.095, 0.114, 0.008, Math.PI / 2, 0, 0);
+      C(hw.blackMatte, 0.009, 0.009, 0.010, 10, 0.095, 0.082, 0.008, Math.PI / 2, 0, 0);
+      L(0.009, 0.007, 0.006, -0.068, 0.022, 0.0305);
       break;
     }
 
     case "WIIU": {
-      // Glossy black rounded console base + propped Wii U GamePad with wide screen + blue LED (60 tris)
-      B(hw.blackGloss, 0.195, 0.038, 0.18, 0, 0.019, -0.02);
-      B(hw.blackGloss, 0.228, 0.116, 0.022, 0, 0.086, 0.052, -0.26, 0, 0);
-      B(hw.lcdDark, 0.132, 0.078, 0.008, 0, 0.088, 0.062, -0.26, 0, 0);
-      B(hw.greyLight, 0.016, 0.016, 0.012, -0.088, 0.106, 0.062, -0.26, 0, 0);
-      B(hw.greyLight, 0.016, 0.016, 0.012, 0.088, 0.106, 0.062, -0.26, 0, 0);
-      L(0.012, 0.008, 0.008, -0.072, 0.024, 0.072);
+      // Sleek rounded glossy-black console base + propped rounded Wii U GamePad with coplanar display & twin sticks!
+      E(hw.blackGloss, 0.194, 0.038, 0.180, 0.016, 0.005, 0, 0.019, -0.024);
+      R(hw.blackGloss, 0.232, 0.120, 0.024, 0.024, 0.006, 0, 0.060, 0, 0, 0, 0, 5);
+      P(0.214, 0.104, 0, 0.060, 0.0135);
+      C(hw.charcoal, 0.010, 0.010, 0.008, 10, -0.088, 0.078, 0.014, Math.PI / 2, 0, 0);
+      C(hw.charcoal, 0.010, 0.010, 0.008, 10, 0.088, 0.078, 0.014, Math.PI / 2, 0, 0);
+      L(0.011, 0.007, 0.006, -0.072, 0.016, 0.014);
+      bodyTiltX = -0.26;
+      bodyOffsetY = 0.024;
+      bodyOffsetZ = 0.056;
       break;
     }
 
     case "WII": {
-      // Slim glossy white vertical tower leaning subtly on silver stand + luminous blue disc slot glow (48 tris)
-      B(hw.silver, 0.11, 0.016, 0.16, 0, 0.008, 0);
-      B(hw.whiteGloss, 0.048, 0.235, 0.165, 0.004, 0.128, 0, 0, 0, -0.10);
-      B(hw.greyLight, 0.008, 0.18, 0.012, -0.010, 0.13, 0.082, 0, 0, -0.10);
-      L(0.007, 0.125, 0.010, 0.014, 0.145, 0.084, 0, 0, -0.10);
+      // Glossy-white vertical Wii leaning gracefully on sculpted silver pedestal + coplanar glowing blue disc-slot!
+      E(hw.silver, 0.114, 0.014, 0.168, 0.014, 0.003, 0, 0.007, 0);
+      R(hw.whiteGloss, 0.050, 0.238, 0.166, 0.006, 0.003, 0, 0.120, 0);
+      P(0.046, 0.228, 0, 0.120, 0.0845);
+      L(0.006, 0.132, 0.006, 0.010, 0.138, 0.085);
+      bodyGroup.rotation.z = -0.10;
+      bodyOffsetY = 0.012;
       group.rotation.y = 0.16;
       break;
     }
 
     case "GC": {
-      // Unmistakable Indigo Purple cube + charcoal lid + pale grey 4-port front face + amber LED (60 tris)
-      B(hw.gcIndigo, 0.168, 0.132, 0.162, 0, 0.066, 0);
-      B(hw.greyLight, 0.154, 0.064, 0.012, 0, 0.042, 0.082);
-      B(hw.charcoal, 0.108, 0.012, 0.108, 0, 0.136, -0.004);
-      // 4 dark controller port strip + handle hint
-      B(hw.blackMatte, 0.124, 0.018, 0.008, 0, 0.028, 0.088);
-      B(hw.gcIndigo, 0.11, 0.016, 0.022, 0, 0.112, -0.092);
-      L(0.016, 0.010, 0.014, 0, 0.137, 0.056);
+      // Chamfered Indigo Purple GameCube + circular charcoal disc jewel + real curved rear handle + 4-port front!
+      R(hw.gcIndigo, 0.168, 0.132, 0.160, 0.010, 0.005, 0, 0.066, 0);
+      C(hw.charcoal, 0.052, 0.054, 0.007, 18, 0, 0.134, -0.004);
+      C(hw.greyLight, 0.011, 0.011, 0.008, 10, -0.054, 0.135, 0.046);
+      C(hw.greyLight, 0.011, 0.011, 0.008, 10, 0.054, 0.135, 0.046);
+      Tor(hw.gcIndigo, 0.046, 0.008, 6, 12, Math.PI, 0, 0.106, -0.082, Math.PI / 2, 0, Math.PI);
+      P(0.156, 0.120, 0, 0.064, 0.0815);
+      L(0.014, 0.009, 0.010, 0, 0.137, 0.054);
       group.rotation.y = -0.14;
       break;
     }
 
     case "N64": {
-      // Curved charcoal organic body + front twin humps + inserted grey cart + red LED (60 tris)
-      B(hw.charcoal, 0.235, 0.058, 0.175, 0, 0.029, 0);
-      B(hw.charcoal, 0.072, 0.048, 0.050, -0.078, 0.024, 0.096);
-      B(hw.charcoal, 0.072, 0.048, 0.050, 0.078, 0.024, 0.096);
-      B(hw.greyLight, 0.116, 0.086, 0.024, 0, 0.094, -0.015);
-      B(hw.blackMatte, 0.128, 0.020, 0.010, 0, 0.022, 0.090);
-      L(0.012, 0.010, 0.010, 0, 0.046, 0.090);
+      // Organic curved charcoal N64 body + sculpted rounded twin front feet + expansion bay + gold cart + N64 logo!
+      R(hw.charcoal, 0.236, 0.056, 0.172, 0.024, 0.008, 0, 0.030, 0, 0, 0, 0, 6);
+      C(hw.charcoal, 0.036, 0.040, 0.050, 14, -0.076, 0.026, 0.076);
+      C(hw.charcoal, 0.036, 0.040, 0.050, 14, 0.076, 0.026, 0.076);
+      R(hw.charcoal, 0.124, 0.024, 0.118, 0.016, 0.006, 0, 0.062, -0.006);
+      R(hw.goldCart, 0.114, 0.086, 0.022, 0.014, 0.004, 0, 0.100, -0.014);
+      P(0.168, 0.054, 0, 0.032, 0.0875);
+      L(0.011, 0.008, 0.006, 0, 0.052, 0.088);
       break;
     }
 
     case "SNES": {
-      // Warm light-grey chassis + purple sliding switches & trim + inserted SNES cartridge + red LED (60 tris)
-      B(hw.snesGrey, 0.228, 0.056, 0.195, 0, 0.036, 0.005, 0.18, 0, 0);
-      B(hw.snesPurple, 0.140, 0.012, 0.058, 0, 0.068, 0.044, 0.18, 0, 0);
-      B(hw.snesPurple, 0.026, 0.016, 0.032, -0.068, 0.072, 0.048, 0.18, 0, 0);
-      B(hw.snesPurple, 0.026, 0.016, 0.032, 0.068, 0.072, 0.048, 0.18, 0, 0);
-      B(hw.greyLight, 0.132, 0.064, 0.024, 0, 0.098, -0.028, 0.18, 0, 0);
-      L(0.012, 0.008, 0.008, -0.086, 0.040, 0.098, 0.18, 0, 0);
+      // Warm-grey beveled deck tilted gracefully on easel + coplanar lavender switches, SNES cart & official logo!
+      E(hw.acrylic, 0.14, 0.036, 0.056, 0.006, 0.002, 0, 0.018, -0.048);
+      R(hw.snesGrey, 0.232, 0.052, 0.194, 0.010, 0.005, 0, 0.026, 0);
+      P(0.220, 0.180, 0, 0.0535, 0, -Math.PI / 2, 0, 0);
+      R(hw.snesPurple, 0.026, 0.012, 0.034, 0.004, 0.002, -0.072, 0.058, 0.034);
+      R(hw.snesPurple, 0.026, 0.012, 0.034, 0.004, 0.002, 0.072, 0.058, 0.034);
+      R(hw.greyLight, 0.134, 0.068, 0.024, 0.006, 0.003, 0, 0.086, -0.034);
+      L(0.010, 0.007, 0.006, -0.092, 0.024, 0.098);
+      bodyTiltX = 0.30;
+      bodyOffsetY = 0.032;
+      bodyOffsetZ = 0.008;
       break;
     }
 
     case "NES": {
-      // Two-tone light/dark grey crisp box + iconic vertical black vent stripe + red power LED (60 tris)
-      B(hw.greyMid, 0.232, 0.034, 0.185, 0, 0.017, 0);
-      B(hw.greyLight, 0.238, 0.050, 0.190, 0, 0.058, 0);
-      B(hw.blackMatte, 0.042, 0.086, 0.194, 0.072, 0.044, 0.001);
-      B(hw.charcoal, 0.140, 0.006, 0.010, -0.032, 0.060, 0.096);
-      B(hw.blackMatte, 0.052, 0.022, 0.008, 0.018, 0.022, 0.094);
-      L(0.010, 0.008, 0.008, -0.092, 0.022, 0.094);
+      // Crisp beveled two-tone grey NES deck + vertical black cooling stripe + full iconic front fascia with red NES logo!
+      R(hw.greyMid, 0.232, 0.034, 0.184, 0.004, 0.002, 0, 0.017, 0);
+      R(hw.greyLight, 0.238, 0.052, 0.190, 0.005, 0.003, 0, 0.060, 0);
+      R(hw.blackMatte, 0.042, 0.088, 0.192, 0.003, 0.002, 0.072, 0.044, 0.001);
+      P(0.230, 0.082, 0, 0.046, 0.0965);
+      L(0.009, 0.007, 0.006, -0.094, 0.024, 0.0975);
       break;
     }
 
     case "PC": {
-      // Minimalist matte-black glass mini-ITX tower + subtle internal silhouette + warm amber power accent (60 tris)
-      B(hw.blackMatte, 0.148, 0.305, 0.205, 0, 0.156, 0);
-      B(hw.charcoal, 0.152, 0.016, 0.208, 0, 0.312, 0);
-      B(hw.smokedGlass, 0.010, 0.250, 0.165, -0.076, 0.160, 0);
-      B(hw.amberAccent, 0.008, 0.185, 0.008, -0.046, 0.162, 0.104);
-      L(0.018, 0.012, 0.008, 0.044, 0.278, 0.104);
-      group.rotation.y = -0.26;
+      // Minimalist anodized matte-black mini-ITX tower + chamfered top bezel + smoked tempered glass revealing GPU/fans!
+      R(hw.blackMatte, 0.148, 0.306, 0.204, 0.008, 0.004, 0, 0.156, 0);
+      R(hw.charcoal, 0.152, 0.014, 0.208, 0.008, 0.003, 0, 0.312, 0);
+      P(0.184, 0.264, -0.0755, 0.158, 0, 0, -Math.PI / 2, 0);
+      B(hw.amberAccent, 0.007, 0.190, 0.006, -0.048, 0.162, 0.104);
+      L(0.016, 0.011, 0.006, 0.042, 0.278, 0.104);
+      group.rotation.y = 0.38;
       break;
     }
 
     case "XBSX": {
-      // Iconic matte obsidian vertical monolith + emerald top grille glow + white nexus LED (48 tris)
-      B(hw.blackMatte, 0.132, 0.305, 0.132, 0, 0.156, 0);
-      B(hw.charcoal, 0.120, 0.010, 0.120, 0, 0.005, 0);
-      B(hw.emeraldJewel, 0.106, 0.008, 0.106, 0, 0.310, 0);
-      L(0.018, 0.018, 0.008, -0.040, 0.268, 0.068);
+      // Matte obsidian monolith + chamfered edges + recessed emerald green top grille + glowing Xbox sphere front!
+      C(hw.charcoal, 0.062, 0.064, 0.008, 16, 0, 0.004, 0);
+      R(hw.blackMatte, 0.132, 0.304, 0.132, 0.006, 0.004, 0, 0.158, 0);
+      C(hw.emeraldJewel, 0.052, 0.052, 0.005, 18, 0, 0.311, 0);
+      P(0.126, 0.292, 0, 0.158, 0.0675);
+      L(0.016, 0.016, 0.006, -0.042, 0.270, 0.0685);
       group.rotation.y = -0.20;
       break;
     }
 
     case "XONE": {
-      // Two-tone sleek matte/gloss black horizontal VCR-style deck + glowing white Xbox power LED (48 tris)
-      B(hw.blackMatte, 0.275, 0.066, 0.195, 0, 0.033, 0);
-      B(hw.blackGloss, 0.132, 0.068, 0.197, -0.070, 0.034, 0);
-      B(hw.charcoal, 0.128, 0.008, 0.155, 0.068, 0.068, 0);
-      L(0.016, 0.016, 0.008, 0.105, 0.036, 0.100);
+      // Sharp two-tone matte/gloss black horizontal VCR-style deck + crisp louver/logo fascia
+      R(hw.blackMatte, 0.278, 0.066, 0.194, 0.005, 0.003, 0, 0.033, 0);
+      R(hw.blackGloss, 0.134, 0.068, 0.196, 0.004, 0.002, -0.070, 0.034, 0);
+      P(0.268, 0.060, 0, 0.034, 0.0985);
+      L(0.014, 0.014, 0.006, 0.108, 0.036, 0.0995);
       break;
     }
 
     case "X360": {
-      // Pearl-white concave vertical tower + brushed silver disc bezel + iconic green Ring-of-Light LED (60 tris)
-      B(hw.whiteGloss, 0.072, 0.275, 0.185, 0, 0.138, 0);
-      B(hw.greyMid, 0.066, 0.022, 0.165, 0, 0.282, 0);
-      B(hw.silver, 0.018, 0.145, 0.012, -0.016, 0.185, 0.094);
-      B(hw.whiteMatte, 0.022, 0.056, 0.010, 0.018, 0.078, 0.094);
-      L(0.024, 0.024, 0.010, 0.012, 0.126, 0.095);
+      // True sculpted concave-waisted pearl-white vertical Xbox 360 tower + chrome bezel + glowing Ring of Light!
+      bodyCol.addRaw(hw.whiteGloss, createX360BodyGeo(T, 0.074, 0.278, 0.184), 0, 0.140, 0);
+      R(hw.greyMid, 0.064, 0.022, 0.162, 0.008, 0.003, 0, 0.284, 0);
+      P(0.064, 0.262, 0, 0.140, 0.0935);
+      L(0.020, 0.020, 0.006, 0.012, 0.140, 0.0945);
       group.rotation.y = -0.18;
       break;
     }
 
     case "XBOX": {
-      // Chunky black original Xbox + raised X-embossed top ridge + emerald green jewel + power LED (60 tris)
-      B(hw.blackMatte, 0.258, 0.076, 0.198, 0, 0.044, 0.004, 0.22, 0, 0);
-      B(hw.charcoal, 0.210, 0.012, 0.028, 0, 0.088, 0.002, 0.22, 0.62, 0);
-      B(hw.charcoal, 0.210, 0.012, 0.028, 0, 0.088, 0.002, 0.22, -0.62, 0);
-      B(hw.emeraldJewel, 0.056, 0.016, 0.056, 0, 0.092, 0.002, 0.22, 0, 0);
-      L(0.018, 0.014, 0.008, -0.095, 0.032, 0.104, 0.22, 0, 0);
+      // Chunky beveled original Xbox tilted cleanly on easel so coplanar X-embossed top & emerald jewel shine!
+      E(hw.acrylic, 0.15, 0.042, 0.062, 0.006, 0.002, 0, 0.021, -0.048);
+      R(hw.blackMatte, 0.262, 0.074, 0.196, 0.010, 0.005, 0, 0.037, 0);
+      P(0.246, 0.184, 0, 0.0755, 0, -Math.PI / 2, 0, 0);
+      C(hw.emeraldJewel, 0.034, 0.038, 0.009, 16, 0, 0.078, 0);
+      L(0.016, 0.012, 0.006, -0.096, 0.024, 0.0995);
+      bodyTiltX = 0.34;
+      bodyOffsetY = 0.036;
+      bodyOffsetZ = 0.008;
       break;
     }
 
     case "DC": {
-      // Compact pearl-white Sega Dreamcast + angled grey front bevel + orange swirl badge + orange LED (60 tris)
-      B(hw.whiteGloss, 0.196, 0.064, 0.192, 0, 0.038, 0.004, 0.24, 0, 0);
-      B(hw.greyLight, 0.182, 0.028, 0.018, 0, 0.024, 0.098, 0.24, 0, 0);
-      B(hw.whiteMatte, 0.118, 0.010, 0.118, 0, 0.074, -0.004, 0.24, 0, 0);
-      B(hw.orange, 0.034, 0.010, 0.034, 0, 0.080, 0.008, 0.24, 0.78, 0);
-      L(0.014, 0.010, 0.010, 0.070, 0.052, 0.094, 0.24, 0, 0);
+      // Compact rounded pearl-white Sega Dreamcast tilted on museum easel with coplanar circular lid & orange swirl!
+      E(hw.acrylic, 0.13, 0.040, 0.056, 0.006, 0.002, 0, 0.020, -0.044);
+      R(hw.whiteGloss, 0.198, 0.062, 0.192, 0.014, 0.005, 0, 0.031, 0);
+      R(hw.greyLight, 0.184, 0.026, 0.014, 0.005, 0.002, 0, 0.016, 0.095);
+      P(0.184, 0.178, 0, 0.0635, 0, -Math.PI / 2, 0, 0);
+      L(0.012, 0.009, 0.006, 0.072, 0.064, 0.072);
+      bodyTiltX = 0.36;
+      bodyOffsetY = 0.036;
+      bodyOffsetZ = 0.006;
       break;
     }
 
     case "MD": {
-      // Iconic black Mega Drive Model 1 + signature circular ring + crimson 16-BIT stripe + tall cart (64 tris)
-      B(hw.blackMatte, 0.275, 0.048, 0.205, 0, 0.034, 0.005, 0.24, 0, 0);
-      C(hw.charcoal, 0.068, 0.072, 0.014, 8, -0.015, 0.064, 0.002, 0.24, 0, 0);
-      B(hw.crimson, 0.110, 0.008, 0.018, 0.072, 0.060, 0.058, 0.24, 0, 0);
-      B(hw.blackGloss, 0.116, 0.076, 0.022, -0.015, 0.098, -0.020, 0.24, 0, 0);
-      L(0.012, 0.008, 0.008, -0.096, 0.048, 0.088, 0.24, 0, 0);
+      // Iconic black Mega Drive Model 1 tilted cleanly + coplanar circular ring, 16-BIT stripe & tall black cart!
+      E(hw.acrylic, 0.16, 0.040, 0.060, 0.006, 0.002, 0, 0.020, -0.048);
+      R(hw.blackMatte, 0.278, 0.048, 0.204, 0.014, 0.005, 0, 0.024, 0);
+      C(hw.charcoal, 0.068, 0.072, 0.008, 18, -0.016, 0.050, 0);
+      P(0.264, 0.190, 0, 0.0545, 0, -Math.PI / 2, 0, 0);
+      R(hw.blackGloss, 0.118, 0.078, 0.022, 0.010, 0.003, -0.016, 0.088, -0.030);
+      L(0.011, 0.007, 0.006, -0.102, 0.049, 0.074);
+      bodyTiltX = 0.34;
+      bodyOffsetY = 0.034;
+      bodyOffsetZ = 0.008;
       break;
     }
 
     default: {
-      B(hw.charcoal, 0.20, 0.06, 0.16, 0, 0.03, 0);
-      L(0.016, 0.008, 0.008, 0.06, 0.03, 0.082);
+      R(hw.charcoal, 0.20, 0.06, 0.16, 0.010, 0.004, 0, 0.03, 0);
+      L(0.014, 0.008, 0.006, 0.06, 0.03, 0.082);
     }
   }
 
-  const bodyTris = collector.flushInto(group, ownedResources.geos);
-  const ledTris = ledCollector.flushInto(group, ownedResources.geos);
+  const baseTris = baseCol.flushInto(group, ownedResources.geos);
+  const bodyTris = bodyCol.flushInto(bodyGroup, ownedResources.geos);
+  const ledTris = ledCol.flushInto(bodyGroup, ownedResources.geos);
+  if (bodyTiltX) bodyGroup.rotation.x = bodyTiltX;
+  bodyGroup.position.set(0, bodyOffsetY, bodyOffsetZ);
+  group.add(bodyGroup);
 
-  // Auto-ground every console cleanly onto Y = 0 so tilted silhouettes never clip shelves
+  // Auto-ground every sculpted console cleanly onto Y = 0 so tilted silhouettes rest flush on walnut!
   group.updateMatrixWorld(true);
   const localBox = new T.Box3().setFromObject(group);
   if (Number.isFinite(localBox.min.y) && Math.abs(localBox.min.y) > 0.0005) {
@@ -1095,22 +2167,22 @@ function buildConsoleSculpt(T, code, hw, ownedResources) {
   return {
     group,
     ledMat,
-    triangleCount: bodyTris + ledTris,
+    triangleCount: baseTris + bodyTris + ledTris,
   };
 }
 
 /* ============================================================================
- * 6. INTERACTIVE WALL-MOUNTED OLED TV (1280x720 CANVAS TEXTURE)
+ * 9. MODERN WALL-MOUNTED OLED TV UI (ANALOGUE OS / APPLE TV STYLE, ZERO SERIF)
  * ============================================================================ */
 
 const TIER_ROWS = [
-  { key: "S+", label: "S+", barStart: "#d99d3b", barEnd: "#ffe49e", badgeBg: "#4a3514", badgeFg: "#ffe5a1" },
-  { key: "S", label: "S", barStart: "#c88d32", barEnd: "#f3cf7c", badgeBg: "#3d2c13", badgeFg: "#f7d788" },
-  { key: "A+", label: "A+", barStart: "#b68034", barEnd: "#e3be72", badgeBg: "#332615", badgeFg: "#ebd094" },
-  { key: "A", label: "A", barStart: "#9f7234", barEnd: "#cfa865", badgeBg: "#2b2216", badgeFg: "#dcc087" },
-  { key: "B", label: "B", barStart: "#7b6641", barEnd: "#b09668", badgeBg: "#24211b", badgeFg: "#c7b694" },
-  { key: "C", label: "C", barStart: "#5f5547", barEnd: "#8a7c68", badgeBg: "#1f1d1a", badgeFg: "#a69c8b" },
-  { key: "D", label: "D", barStart: "#573d36", barEnd: "#845d51", badgeBg: "#241918", badgeFg: "#c49689" },
+  { key: "S+", label: "S+", barStart: "#d9a23b", barEnd: "#ffe08a", pillBg: "rgba(232, 186, 92, 0.20)", pillFg: "#ffe194" },
+  { key: "S", label: "S", barStart: "#c88d36", barEnd: "#f2c86e", pillBg: "rgba(220, 166, 74, 0.18)", pillFg: "#f5d080" },
+  { key: "A+", label: "A+", barStart: "#b67e3d", barEnd: "#e5b874", pillBg: "rgba(202, 148, 84, 0.16)", pillFg: "#ecc68b" },
+  { key: "A", label: "A", barStart: "#8c7d4b", barEnd: "#c7b67a", pillBg: "rgba(176, 160, 102, 0.16)", pillFg: "#d6c893" },
+  { key: "B", label: "B", barStart: "#497978", barEnd: "#76b2b0", pillBg: "rgba(96, 158, 156, 0.16)", pillFg: "#92ccc9" },
+  { key: "C", label: "C", barStart: "#55647c", barEnd: "#8396b3", pillBg: "rgba(116, 134, 162, 0.16)", pillFg: "#a6b7d1" },
+  { key: "D", label: "D", barStart: "#7d4c45", barEnd: "#b5746a", pillBg: "rgba(164, 96, 86, 0.16)", pillFg: "#d4988f" },
 ];
 
 function scoreToExactTier(score, F) {
@@ -1161,9 +2233,7 @@ function resolveFinalScore(game) {
 function gameMatchesConsole(game, code) {
   if (!game || !code) return false;
   const target = String(code).toUpperCase();
-  if (game.platform) {
-    return String(game.platform).toUpperCase() === target;
-  }
+  if (game.platform) return String(game.platform).toUpperCase() === target;
   if (Array.isArray(game.platforms) && game.platforms.length > 0) {
     return String(game.platforms[0]).toUpperCase() === target;
   }
@@ -1179,21 +2249,6 @@ function proxiedCoverUrl(url) {
   return clean;
 }
 
-function drawRoundedRect(ctx, x, y, w, h, r) {
-  const rad = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + rad, y);
-  ctx.lineTo(x + w - rad, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
-  ctx.lineTo(x + w, y + h - rad);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
-  ctx.lineTo(x + rad, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
-  ctx.lineTo(x, y + rad);
-  ctx.quadraticCurveTo(x, y, x + rad, y);
-  ctx.closePath();
-}
-
 function truncateText(ctx, text, maxW) {
   const str = String(text || "");
   if (ctx.measureText(str).width <= maxW) return str;
@@ -1204,48 +2259,33 @@ function truncateText(ctx, text, maxW) {
   return `${out}…`;
 }
 
-function drawImageContain(ctx, img, x, y, maxW, maxH) {
-  const iw = img.naturalWidth || img.width || 100;
-  const ih = img.naturalHeight || img.height || 100;
-  const sc = Math.min(maxW / iw, maxH / ih);
-  const dw = iw * sc;
-  const dh = ih * sc;
-  ctx.drawImage(img, x + (maxW - dw) / 2, y + (maxH - dh) / 2, dw, dh);
-}
-
-function drawImageCover(ctx, img, x, y, w, h) {
+function drawImageCoverRounded(ctx, img, x, y, w, h, r = 10) {
   const iw = img.naturalWidth || img.width || 100;
   const ih = img.naturalHeight || img.height || 100;
   const sc = Math.max(w / iw, h / ih);
   const dw = iw * sc;
   const dh = ih * sc;
   ctx.save();
-  drawRoundedRect(ctx, x, y, w, h, 7);
+  drawRoundedRect(ctx, x, y, w, h, r);
   ctx.clip();
   ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   ctx.restore();
 }
 
-function drawFallbackEmblem(ctx, spec, x, y, w, h) {
+function drawModernFallbackEmblem(ctx, spec, x, y, w, h) {
   ctx.save();
-  drawRoundedRect(ctx, x, y, w, h, 10);
-  const bg = ctx.createLinearGradient(x, y, x + w, y + h);
-  bg.addColorStop(0, "rgba(255,255,255,0.08)");
-  bg.addColorStop(1, "rgba(255,255,255,0.02)");
-  ctx.fillStyle = bg;
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = spec.ledHex || "#e2ba6d";
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  drawRoundedRect(ctx, x, y, w, h, 14);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+  ctx.fill();
 
   if (spec.code === "DC") {
-    // Iconic Dreamcast orange swirl emblem
     const cx = x + 36;
     const cy = y + h / 2;
     ctx.strokeStyle = "#f26b1d";
     ctx.lineWidth = 4;
+    ctx.lineCap = "round";
     ctx.beginPath();
-    for (let a = 0; a < Math.PI * 3.4; a += 0.25) {
+    for (let a = 0; a < Math.PI * 3.4; a += 0.24) {
       const r = 3 + a * 2.1;
       const px = cx + Math.cos(a) * r;
       const py = cy + Math.sin(a) * r;
@@ -1253,23 +2293,23 @@ function drawFallbackEmblem(ctx, spec, x, y, w, h) {
       else ctx.lineTo(px, py);
     }
     ctx.stroke();
-    ctx.fillStyle = "#f4efe4";
-    ctx.font = '700 22px "Exo 2", "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = "#f3f5f8";
+    ctx.font = `700 22px ${FONT_DISPLAY}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText("Dreamcast", x + 68, cy + 1);
+    ctx.fillText("Dreamcast", x + 66, cy + 1);
   } else if (spec.code === "MD") {
-    ctx.fillStyle = "#f4efe4";
-    ctx.font = '800 22px "Barlow Condensed", "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = "#f3f5f8";
+    ctx.font = `700 21px ${FONT_DISPLAY}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("MEGA DRIVE", x + w / 2, y + h * 0.40);
-    ctx.fillStyle = "#e03131";
-    ctx.font = '700 13px "JetBrains Mono", monospace';
-    ctx.fillText("16-BIT", x + w / 2, y + h * 0.72);
+    ctx.fillText("Mega Drive", x + w / 2, y + h * 0.40);
+    ctx.fillStyle = "#e04646";
+    ctx.font = `700 13px ${FONT_BODY}`;
+    ctx.fillText("16-bit", x + w / 2, y + h * 0.72);
   } else {
-    ctx.fillStyle = "#f5ead4";
-    ctx.font = '800 28px "Exo 2", "JetBrains Mono", sans-serif';
+    ctx.fillStyle = "#f3f5f8";
+    ctx.font = `700 28px ${FONT_DISPLAY}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(spec.code, x + w / 2, y + h / 2 + 1);
@@ -1277,7 +2317,7 @@ function drawFallbackEmblem(ctx, spec, x, y, w, h) {
   ctx.restore();
 }
 
-function createOledTvController(T, F, ownedResources) {
+function createOledTvController(T, F, assetLoader, ownedResources) {
   const W = 1280;
   const H = 720;
   let canvas = null;
@@ -1293,22 +2333,20 @@ function createOledTvController(T, F, ownedResources) {
     ownedResources.texs.push(tex);
   }
 
-  // Subtle matte cinema glow (NEVER blown out white!)
+  // Subtle matte OLED cinema glow (clean blacks, never blown out)
   const mat = new T.MeshStandardMaterial({
     map: tex,
     color: 0xffffff,
     emissive: 0xffffff,
     emissiveMap: tex,
     emissiveIntensity: 0.74,
-    roughness: 0.28,
+    roughness: 0.26,
     metalness: 0.04,
     envMapIntensity: 0.16,
   });
   ownedResources.mats.push(mat);
 
-  const imgCache = new Map();
   let disposed = false;
-  let repaintScheduled = false;
   let currentState = {
     profile: null,
     stats: null,
@@ -1318,122 +2356,75 @@ function createOledTvController(T, F, ownedResources) {
     editMode: false,
   };
 
-  function requestAsset(url) {
-    if (!url || typeof Image === "undefined") return null;
-    const entry = imgCache.get(url);
-    if (entry) return entry.img || null;
-    const rec = { status: "loading", img: null };
-    imgCache.set(url, rec);
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      if (disposed) return;
-      rec.status = "ok";
-      rec.img = img;
-      scheduleRepaint();
-    };
-    img.onerror = () => {
-      rec.status = "err";
-    };
-    img.src = url;
-    return null;
-  }
-
-  function scheduleRepaint() {
-    if (disposed || repaintScheduled) return;
-    repaintScheduled = true;
-    const flush = () => {
-      repaintScheduled = false;
-      if (!disposed) paint();
-    };
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(flush);
-    else setTimeout(flush, 16);
-  }
-
-  function drawCinemaBackdrop(ctx, accentHex) {
-    // Deep matte obsidian OLED canvas
+  function drawModernBackdrop(ctx, accentHex) {
+    // Calm dark-slate cinema surface (Analogue OS / Apple TV minimalism — ZERO gold outer frame!)
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#101216");
-    bg.addColorStop(0.55, "#0b0d11");
-    bg.addColorStop(1, "#090a0d");
+    bg.addColorStop(0, "#12151c");
+    bg.addColorStop(0.55, "#0d1016");
+    bg.addColorStop(1, "#0a0c11");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle warm 2600K ambient cinema vignette glow in upper-left
-    const glow = ctx.createRadialGradient(220, 120, 20, 220, 120, 560);
-    glow.addColorStop(0, "rgba(229, 183, 105, 0.08)");
-    glow.addColorStop(1, "rgba(229, 183, 105, 0)");
-    ctx.fillStyle = glow;
+    // Subtle warm gallery ambient top glow
+    const warm = ctx.createRadialGradient(260, 40, 10, 260, 40, 560);
+    warm.addColorStop(0, "rgba(232, 190, 114, 0.08)");
+    warm.addColorStop(1, "rgba(232, 190, 114, 0)");
+    ctx.fillStyle = warm;
     ctx.fillRect(0, 0, W, H);
 
     if (accentHex) {
-      const cg = ctx.createRadialGradient(W - 180, 110, 20, W - 180, 110, 440);
-      cg.addColorStop(0, "rgba(232, 192, 118, 0.07)");
-      cg.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = cg;
+      const tint = ctx.createRadialGradient(W - 220, 80, 10, W - 220, 80, 520);
+      tint.addColorStop(0, "rgba(255, 255, 255, 0.05)");
+      tint.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = tint;
       ctx.fillRect(0, 0, W, H);
     }
-
-    // Hairline champagne-brass inner frame
-    ctx.strokeStyle = "rgba(218, 178, 104, 0.24)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(20, 18, W - 40, H - 36);
   }
 
-  function drawBottomBar(ctx, text, highlight = false) {
-    ctx.strokeStyle = "rgba(218, 178, 104, 0.22)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(46, H - 62);
-    ctx.lineTo(W - 46, H - 62);
-    ctx.stroke();
-
+  function drawQuietFooter(ctx, text, accent = false) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = highlight ? "#f5cf7d" : "#bfa370";
-    ctx.font = '700 17px "JetBrains Mono", monospace';
-    ctx.fillText(text, W / 2, H - 38);
+    ctx.fillStyle = accent ? "#f0c874" : "#808999";
+    ctx.font = `500 16px ${FONT_BODY}`;
+    ctx.fillText(text, W / 2, H - 32);
   }
 
   function paintGlobalMode(ctx) {
     const { profile, stats, games, ownedSet, editMode } = currentState;
-    drawCinemaBackdrop(ctx, null);
+    drawModernBackdrop(ctx, null);
 
-    // Top Header Bar
+    // Clean Top Bar
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#e8c47a";
-    ctx.font = '400 38px "DM Serif Display", Georgia, serif';
-    ctx.fillText("DOMINARIA", 48, 72);
+    ctx.fillStyle = "#f4f5f7";
+    ctx.font = `700 34px ${FONT_DISPLAY}`;
+    ctx.fillText("Dominaria", 52, 68);
 
-    ctx.fillStyle = "#a99268";
-    ctx.font = '700 17px "JetBrains Mono", monospace';
-    ctx.fillText("·  DIARIO 50/50", 268, 69);
+    // Subtle pill tag beside title
+    drawRoundedRect(ctx, 232, 41, 118, 32, 16);
+    ctx.fillStyle = "rgba(232, 190, 114, 0.14)";
+    ctx.fill();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ebc67c";
+    ctx.font = `600 14px ${FONT_BODY}`;
+    ctx.fillText("Diario 50/50", 291, 58);
 
-    // Right status badges
-    const userLabel = profile
-      ? (profile.display_name || profile.username || "SOCIO").toUpperCase()
-      : "INVITADO";
-    const ownedLabel = `${ownedSet.size}/26 CONSOLAS`;
+    // Right status: member name + console count pill
+    const userLabel = profile ? profile.display_name || profile.username || "Socio" : "Modo invitado";
+    const ownedText = `${ownedSet.size} de 26 consolas`;
 
     ctx.textAlign = "right";
-    ctx.fillStyle = "#f2e7d0";
-    ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(userLabel, W - 52, 58);
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#f4f5f7";
+    ctx.font = `600 20px ${FONT_DISPLAY}`;
+    ctx.fillText(userLabel, W - 52, 56);
 
-    ctx.fillStyle = "#c9a55e";
-    ctx.font = '600 15px "JetBrains Mono", monospace';
-    ctx.fillText(`HDMI · GLOBAL   ·   ${ownedLabel}`, W - 52, 82);
+    ctx.fillStyle = "#8d96a6";
+    ctx.font = `500 14px ${FONT_BODY}`;
+    ctx.fillText(ownedText, W - 52, 78);
 
-    // Header divider
-    ctx.strokeStyle = "rgba(218, 178, 104, 0.26)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(48, 100);
-    ctx.lineTo(W - 48, 100);
-    ctx.stroke();
-
-    // Compute resilient metrics from stats + games
+    // Compute resilient metrics
     const gameList = Array.isArray(games) ? games : [];
     const ratedGames = gameList
       .map((g) => ({ ...g, _final: resolveFinalScore(g) }))
@@ -1472,98 +2463,97 @@ function createOledTvController(T, F, ownedResources) {
             ratedGames.filter((g) => g.subjective_score != null).length
           : null;
 
-    // Guest welcome state when no profile AND no games
+    // Guest Welcome Surface when no profile & no games
     if (!profile && gameList.length === 0) {
-      drawRoundedRect(ctx, 110, 178, W - 220, 390, 18);
-      ctx.fillStyle = "rgba(255, 246, 224, 0.03)";
+      drawRoundedRect(ctx, 120, 152, W - 240, 444, 24);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(218, 178, 104, 0.28)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
 
       ctx.textAlign = "center";
-      ctx.fillStyle = "#e8c47a";
-      ctx.font = '700 17px "JetBrains Mono", monospace';
-      ctx.fillText("SALÓN DEL COLECCIONISTA · 26 SISTEMAS", W / 2, 246);
+      ctx.fillStyle = "#ebc67c";
+      ctx.font = `600 16px ${FONT_BODY}`;
+      ctx.fillText("Salón del Coleccionista · 26 sistemas", W / 2, 232);
 
-      ctx.fillStyle = "#f4ebd7";
-      ctx.font = '400 46px "DM Serif Display", Georgia, serif';
-      ctx.fillText("Tu Diario 50/50 & Tier List en vivo", W / 2, 314);
+      ctx.fillStyle = "#f4f5f7";
+      ctx.font = `700 48px ${FONT_DISPLAY}`;
+      ctx.fillText("Tu colección y Tier List en vivo", W / 2, 304);
 
-      ctx.fillStyle = "#b8ae9c";
-      ctx.font = '400 22px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText("Elige una tarjeta de socio en el Mostrador para iluminar tus consolas,", W / 2, 378);
-      ctx.fillText("ver tu media 50% Objetivo / 50% Subjetivo y explorar tus mejores juegos.", W / 2, 414);
+      ctx.fillStyle = "#9da5b4";
+      ctx.font = `400 22px ${FONT_BODY}`;
+      ctx.fillText("Elige una tarjeta de socio en el Mostrador para iluminar tus consolas,", W / 2, 372);
+      ctx.fillText("ver tu media 50% objetivo / 50% subjetivo y abrir el Top 5 de cada sistema.", W / 2, 408);
 
-      ctx.fillStyle = "#d9b163";
-      ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.fillText("▸ HAZ CLIC EN CUALQUIER HUECO DEL MUEBLE PARA COLOCAR UNA CONSOLA", W / 2, 496);
+      drawRoundedRect(ctx, W / 2 - 260, 466, 520, 52, 26);
+      ctx.fillStyle = "rgba(232, 190, 114, 0.14)";
+      ctx.fill();
+      ctx.fillStyle = "#f2cf83";
+      ctx.font = `600 16px ${FONT_BODY}`;
+      ctx.textBaseline = "middle";
+      ctx.fillText("Haz clic en cualquier espacio vacío para colocar una consola", W / 2, 492);
+      ctx.textBaseline = "alphabetic";
 
-      drawBottomBar(
+      drawQuietFooter(
         ctx,
         editMode
-          ? "MODO ORGANIZAR ACTIVO · CLIC EN CUALQUIER HUECO PARA PONER O QUITAR CONSOLAS"
-          : "CLIC EN UNA CONSOLA DEL MUEBLE PARA VER SUS MEJORES JUEGOS",
+          ? "Modo organizar activo — haz clic en cualquier espacio para poner o quitar consolas"
+          : "Haz clic en una consola de la estantería para ver sus mejores juegos",
         editMode
       );
       return;
     }
 
-    // LEFT COLUMN: Global 50/50 Average + Obj/Sub Split + KPIs
-    const lx = 48;
-    const lw = 382;
-    drawRoundedRect(ctx, lx, 122, lw, 514, 14);
-    ctx.fillStyle = "rgba(255, 245, 225, 0.032)";
+    // LEFT PANEL: Clean Soft Translucent Hero Score Surface (ZERO gold wireframe border!)
+    const lx = 52;
+    const ly = 110;
+    const lw = 384;
+    const lh = 544;
+    drawRoundedRect(ctx, lx, ly, lw, lh, 20);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.042)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(218, 178, 104, 0.22)";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#bfa370";
-    ctx.font = '700 15px "JetBrains Mono", monospace';
-    ctx.fillText("MEDIA GLOBAL 50/50", lx + 26, 158);
+    ctx.fillStyle = "#949dad";
+    ctx.font = `500 16px ${FONT_BODY}`;
+    ctx.fillText("Media global 50/50", lx + 30, ly + 44);
 
     const overallTier = scoreToExactTier(avgFinal, F);
-    ctx.fillStyle = "#f5d78e";
-    ctx.font = '400 84px "DM Serif Display", Georgia, serif';
-    ctx.fillText(avgFinal != null ? avgFinal.toFixed(1) : "—", lx + 24, 242);
+    ctx.fillStyle = "#f6f7f9";
+    ctx.font = `700 80px ${FONT_DISPLAY}`;
+    ctx.fillText(avgFinal != null ? avgFinal.toFixed(1) : "—", lx + 28, ly + 130);
 
     if (overallTier) {
-      drawRoundedRect(ctx, lx + lw - 104, 174, 78, 48, 10);
-      ctx.fillStyle = "rgba(232, 196, 122, 0.16)";
+      drawRoundedRect(ctx, lx + lw - 102, ly + 68, 72, 46, 12);
+      ctx.fillStyle = "rgba(232, 190, 114, 0.18)";
       ctx.fill();
-      ctx.strokeStyle = "#e8c47a";
-      ctx.lineWidth = 2;
-      ctx.stroke();
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "#ffe5a3";
-      ctx.font = '800 26px "JetBrains Mono", monospace';
-      ctx.fillText(overallTier, lx + lw - 65, 199);
+      ctx.fillStyle = "#ffe196";
+      ctx.font = `700 24px ${FONT_DISPLAY}`;
+      ctx.fillText(overallTier, lx + lw - 66, ly + 92);
       ctx.textBaseline = "alphabetic";
     }
 
-    // Objective 50% vs Subjective 50% horizontal gauges
-    const drawSplitGauge = (label, val, y, c0, c1) => {
+    // Dual 50/50 Progress Bars
+    const drawGauge = (label, val, y, c0, c1) => {
       ctx.textAlign = "left";
-      ctx.fillStyle = "#b9ae9a";
-      ctx.font = '600 14px "JetBrains Mono", monospace';
-      ctx.fillText(label, lx + 26, y);
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#f2e8d4";
-      ctx.font = '700 16px "JetBrains Mono", monospace';
-      ctx.fillText(val != null ? val.toFixed(1) : "—", lx + lw - 26, y);
+      ctx.fillStyle = "#b5bcc9";
+      ctx.font = `500 15px ${FONT_BODY}`;
+      ctx.fillText(label, lx + 30, y);
 
-      const bx = lx + 26;
-      const bw = lw - 52;
-      const by = y + 10;
-      drawRoundedRect(ctx, bx, by, bw, 12, 6);
-      ctx.fillStyle = "rgba(255,255,255,0.07)";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#f2f4f8";
+      ctx.font = `600 16px ${FONT_DISPLAY}`;
+      ctx.fillText(val != null ? val.toFixed(1) : "—", lx + lw - 30, y);
+
+      const bx = lx + 30;
+      const bw = lw - 60;
+      const by = y + 12;
+      drawRoundedRect(ctx, bx, by, bw, 10, 5);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
       ctx.fill();
       if (val != null && val > 0) {
         const fw = Math.max(10, (Math.min(100, val) / 100) * bw);
-        drawRoundedRect(ctx, bx, by, fw, 12, 6);
+        drawRoundedRect(ctx, bx, by, fw, 10, 5);
         const gr = ctx.createLinearGradient(bx, 0, bx + fw, 0);
         gr.addColorStop(0, c0);
         gr.addColorStop(1, c1);
@@ -1572,81 +2562,80 @@ function createOledTvController(T, F, ownedResources) {
       }
     };
 
-    drawSplitGauge("OBJETIVO · 50%", avgObj, 286, "#b48132", "#f0cb78");
-    drawSplitGauge("SUBJETIVO · 50%", avgSub, 344, "#b86b3a", "#f2b272");
+    drawGauge("Valor objetivo (50%)", avgObj, ly + 186, "#c28c34", "#f5cf7a");
+    drawGauge("Sensación subjetiva (50%)", avgSub, ly + 246, "#c46d46", "#f2a878");
 
-    // 3 KPI Tiles: Juegos · Completados · Horas
-    const kpis = [
-      { label: "JUEGOS", val: String(totalGames) },
-      { label: "COMPLET.", val: String(completedGames) },
-      { label: "HORAS", val: totalHours > 0 ? `${Math.round(totalHours)}h` : "—" },
+    // Clean Open 3-Metric Row (no nested boxes!)
+    const metrics = [
+      { label: "Juegos", val: String(totalGames) },
+      { label: "Completados", val: String(completedGames) },
+      { label: "Horas", val: totalHours > 0 ? `${Math.round(totalHours)}h` : "—" },
     ];
-    const tileW = (lw - 52 - 16) / 3;
-    kpis.forEach((k, i) => {
-      const tx = lx + 26 + i * (tileW + 8);
-      const ty = 402;
-      drawRoundedRect(ctx, tx, ty, tileW, 92, 10);
-      ctx.fillStyle = "rgba(255,255,255,0.035)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(218, 178, 104, 0.16)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
+    const colW = (lw - 60) / 3;
+    metrics.forEach((m, i) => {
+      const cx = lx + 30 + colW * i + colW / 2;
       ctx.textAlign = "center";
-      ctx.fillStyle = "#9d8d71";
-      ctx.font = '700 12px "JetBrains Mono", monospace';
-      ctx.fillText(k.label, tx + tileW / 2, ty + 28);
-
-      ctx.fillStyle = "#f4ebd7";
-      ctx.font = '400 32px "DM Serif Display", Georgia, serif';
-      ctx.fillText(k.val, tx + tileW / 2, ty + 70);
+      ctx.fillStyle = "#f4f5f7";
+      ctx.font = `700 32px ${FONT_DISPLAY}`;
+      ctx.fillText(m.val, cx, ly + 344);
+      ctx.fillStyle = "#8a93a3";
+      ctx.font = `500 13px ${FONT_BODY}`;
+      ctx.fillText(m.label, cx, ly + 368);
     });
 
-    // Top Consoles Mini-Summary at bottom of Left Column
+    // Subtle hairline separator
+    ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
+    ctx.fillRect(lx + 30, ly + 394, lw - 60, 1);
+
+    // Top Consoles Summary
     ctx.textAlign = "left";
-    ctx.fillStyle = "#9d8d71";
-    ctx.font = '700 13px "JetBrains Mono", monospace';
-    ctx.fillText("CONSOLAS PRINCIPALES", lx + 26, 532);
+    ctx.fillStyle = "#8d96a6";
+    ctx.font = `600 14px ${FONT_BODY}`;
+    ctx.fillText("Consolas más jugadas", lx + 30, ly + 424);
 
     const topCons = (stats && Array.isArray(stats.consoles) ? stats.consoles : []).slice(0, 3);
     if (topCons.length) {
       topCons.forEach((c, idx) => {
-        const y = 558 + idx * 24;
+        const cy = ly + 458 + idx * 30;
+        const cSpec = CONSOLE_BY_CODE[String(c.platform || "").toUpperCase()];
+        ctx.beginPath();
+        ctx.arc(lx + 36, cy - 5, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = (cSpec && cSpec.ledHex) || "#e5be74";
+        ctx.fill();
+
         ctx.textAlign = "left";
-        ctx.fillStyle = "#e6dcc8";
-        ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(truncateText(ctx, c.platform_name || c.platform, 195), lx + 26, y);
+        ctx.fillStyle = "#e6e9ef";
+        ctx.font = `500 16px ${FONT_BODY}`;
+        ctx.fillText(truncateText(ctx, c.platform_name || c.platform, 195), lx + 50, cy);
+
         ctx.textAlign = "right";
-        ctx.fillStyle = "#d9b468";
-        ctx.font = '700 14px "JetBrains Mono", monospace';
-        const avgS = c.avg_final != null ? `★ ${Number(c.avg_final).toFixed(1)}` : "—";
-        ctx.fillText(`${c.total_games} · ${avgS}`, lx + lw - 26, y);
+        ctx.fillStyle = "#e6be73";
+        ctx.font = `600 15px ${FONT_DISPLAY}`;
+        const avgS = c.avg_final != null ? Number(c.avg_final).toFixed(1) : "—";
+        ctx.fillText(`${c.total_games}  ·  ${avgS}`, lx + lw - 30, cy);
       });
     } else {
-      ctx.fillStyle = "#7f7668";
-      ctx.font = '400 15px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText("Sin consolas valoradas aún", lx + 26, 562);
+      ctx.fillStyle = "#6e7685";
+      ctx.font = `400 15px ${FONT_BODY}`;
+      ctx.fillText("Aún sin juegos valorados por consola", lx + 30, ly + 462);
     }
 
-    // RIGHT COLUMN: VISUAL TIER LIST (S+, S, A+, A, B, C, D)
-    const rx = 454;
-    const rw = W - rx - 48;
-    drawRoundedRect(ctx, rx, 122, rw, 514, 14);
-    ctx.fillStyle = "rgba(255, 245, 225, 0.028)";
+    // RIGHT PANEL: Modern Vibrant Horizontal Tier List (S+ to D)
+    const rx = 460;
+    const rw = W - rx - 52;
+    drawRoundedRect(ctx, rx, ly, rw, lh, 20);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.036)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(218, 178, 104, 0.22)";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#e8c47a";
-    ctx.font = '700 16px "JetBrains Mono", monospace';
-    ctx.fillText("TIER LIST · DISTRIBUCIÓN 50/50", rx + 26, 158);
+    ctx.fillStyle = "#f4f5f7";
+    ctx.font = `700 22px ${FONT_DISPLAY}`;
+    ctx.fillText("Tier List", rx + 30, ly + 46);
 
     ctx.textAlign = "right";
-    ctx.fillStyle = "#9d8d71";
-    ctx.font = '600 14px "JetBrains Mono", monospace';
-    ctx.fillText(`${ratedGames.length} VALORADOS`, rx + rw - 26, 158);
+    ctx.fillStyle = "#8d96a6";
+    ctx.font = `500 15px ${FONT_BODY}`;
+    ctx.fillText(`${ratedGames.length} valorados`, rx + rw - 30, ly + 46);
 
     // Aggregate counts + top game titles per Tier Row
     const rowCounts = Object.fromEntries(TIER_ROWS.map((r) => [r.key, 0]));
@@ -1656,9 +2645,7 @@ function createOledTvController(T, F, ownedResources) {
     sortedRated.forEach((g) => {
       const exactTier = g.tier || scoreToExactTier(g._final, F);
       const rk = mapTierToRowKey(exactTier);
-      if (rk) {
-        rowGames[rk].push(g);
-      }
+      if (rk) rowGames[rk].push(g);
     });
 
     const rawDist = (stats && (stats.tier_distribution || stats.tier_counts)) || null;
@@ -1668,11 +2655,8 @@ function createOledTvController(T, F, ownedResources) {
         if (rk) rowCounts[rk] += Number(v) || 0;
       });
     }
-    // Ensure counts are at least as high as actual loaded ratedGames
     TIER_ROWS.forEach((r) => {
-      if (rowGames[r.key].length > rowCounts[r.key]) {
-        rowCounts[r.key] = rowGames[r.key].length;
-      }
+      if (rowGames[r.key].length > rowCounts[r.key]) rowCounts[r.key] = rowGames[r.key].length;
     });
 
     const maxCount = Math.max(1, ...TIER_ROWS.map((r) => rowCounts[r.key]));
@@ -1684,38 +2668,36 @@ function createOledTvController(T, F, ownedResources) {
         .map((g) => g.name || `#${g.game_id}`)
         .join(" · ");
 
-      const ry = 182 + idx * 63;
+      const rowY = ly + 74 + idx * 64;
+      const rowH = 52;
 
-      // Subtle row band
-      drawRoundedRect(ctx, rx + 22, ry, rw - 44, 52, 9);
-      ctx.fillStyle = count > 0 ? "rgba(255, 245, 224, 0.036)" : "rgba(255,255,255,0.014)";
+      // Subtle clean row band (zero outline stroke!)
+      drawRoundedRect(ctx, rx + 22, rowY, rw - 44, rowH, 12);
+      ctx.fillStyle = count > 0 ? "rgba(255, 255, 255, 0.042)" : "rgba(255, 255, 255, 0.016)";
       ctx.fill();
 
-      // Tier pill
-      drawRoundedRect(ctx, rx + 30, ry + 8, 56, 36, 7);
-      ctx.fillStyle = row.badgeBg;
+      // Clean rounded Tier badge pill
+      drawRoundedRect(ctx, rx + 32, rowY + 8, 52, 36, 10);
+      ctx.fillStyle = count > 0 ? row.pillBg : "rgba(255, 255, 255, 0.04)";
       ctx.fill();
-      ctx.strokeStyle = count > 0 ? row.barEnd : "rgba(255,255,255,0.12)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = count > 0 ? row.badgeFg : "#6f695e";
-      ctx.font = '800 20px "JetBrains Mono", monospace';
-      ctx.fillText(row.label, rx + 58, ry + 27);
+      ctx.fillStyle = count > 0 ? row.pillFg : "#5e6573";
+      ctx.font = `700 18px ${FONT_DISPLAY}`;
+      ctx.fillText(row.label, rx + 58, rowY + 27);
 
-      // Golden bar track + filled bar
+      // Vibrant proportional bar
       const barX = rx + 100;
-      const barMaxW = 225;
-      const barY = ry + 18;
-      drawRoundedRect(ctx, barX, barY, barMaxW, 16, 6);
-      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      const barMaxW = 212;
+      const barY = rowY + 19;
+      drawRoundedRect(ctx, barX, barY, barMaxW, 14, 7);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
       ctx.fill();
 
       if (count > 0) {
-        const bw = Math.max(14, (count / maxCount) * barMaxW);
-        drawRoundedRect(ctx, barX, barY, bw, 16, 6);
+        const bw = Math.max(16, (count / maxCount) * barMaxW);
+        drawRoundedRect(ctx, barX, barY, bw, 14, 7);
         const gr = ctx.createLinearGradient(barX, 0, barX + bw, 0);
         gr.addColorStop(0, row.barStart);
         gr.addColorStop(1, row.barEnd);
@@ -1723,33 +2705,33 @@ function createOledTvController(T, F, ownedResources) {
         ctx.fill();
       }
 
-      // Numeric count
+      // Count
       ctx.textAlign = "right";
-      ctx.fillStyle = count > 0 ? "#f4dfb0" : "#5e584e";
-      ctx.font = '700 18px "JetBrains Mono", monospace';
-      ctx.fillText(String(count), barX + barMaxW + 34, ry + 27);
+      ctx.fillStyle = count > 0 ? "#f4f5f7" : "#555c69";
+      ctx.font = `700 18px ${FONT_DISPLAY}`;
+      ctx.fillText(String(count), barX + barMaxW + 34, rowY + 27);
 
-      // Top game titles in this tier
+      // Top game titles
       ctx.textAlign = "left";
       const titleX = barX + barMaxW + 52;
-      const titleMaxW = rx + rw - 38 - titleX;
+      const titleMaxW = rx + rw - 36 - titleX;
       if (topTitles) {
-        ctx.fillStyle = "#e6dcc8";
-        ctx.font = '500 15.5px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(truncateText(ctx, topTitles, titleMaxW), titleX, ry + 27);
+        ctx.fillStyle = "#d5dae3";
+        ctx.font = `500 15.5px ${FONT_BODY}`;
+        ctx.fillText(truncateText(ctx, topTitles, titleMaxW), titleX, rowY + 27);
       } else {
-        ctx.fillStyle = "#565047";
-        ctx.font = '400 14px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText("—", titleX, ry + 27);
+        ctx.fillStyle = "#4d5461";
+        ctx.font = `400 14px ${FONT_BODY}`;
+        ctx.fillText("Sin juegos todavía", titleX, rowY + 27);
       }
       ctx.textBaseline = "alphabetic";
     });
 
-    drawBottomBar(
+    drawQuietFooter(
       ctx,
       editMode
-        ? "MODO ORGANIZAR ACTIVO · CLIC EN CUALQUIER HUECO PARA PONER O QUITAR CONSOLAS"
-        : "CLIC EN UNA CONSOLA DEL MUEBLE PARA VER SUS MEJORES JUEGOS",
+        ? "Modo organizar activo — haz clic en cualquier espacio para poner o quitar consolas"
+        : "Haz clic en cualquier consola de la estantería para ver sus mejores juegos",
       editMode
     );
   }
@@ -1762,9 +2744,8 @@ function createOledTvController(T, F, ownedResources) {
     }
 
     const { games } = currentState;
-    drawCinemaBackdrop(ctx, spec.accentHex);
+    drawModernBackdrop(ctx, spec.accentHex);
 
-    // Filter games belonging to this console
     const consoleGames = (Array.isArray(games) ? games : []).filter((g) => gameMatchesConsole(g, code));
     const ratedConsoleGames = consoleGames
       .map((g) => ({ ...g, _final: resolveFinalScore(g) }))
@@ -1785,229 +2766,216 @@ function createOledTvController(T, F, ownedResources) {
       ? ratedConsoleGames.reduce((a, g) => a + (Number(g.subjective_score) || 0), 0) / ratedConsoleGames.length
       : null;
 
-    // Header Logo Box (Official SVG when verified available, else crisp typographic emblem)
-    const logoX = 48;
-    const logoY = 36;
-    const logoW = 196;
-    const logoH = 74;
-    const svgImg = spec.logoPath ? requestAsset(spec.logoPath) : null;
+    // Clean Header Bar with Crisp Official Console SVG Mark
+    const logoX = 52;
+    const logoY = 38;
+    const logoW = 176;
+    const logoH = 68;
+    const svgImg = spec.logoPath ? assetLoader.request(spec.logoPath) : null;
 
     if (svgImg) {
       if (spec.logoPillBg) {
-        drawRoundedRect(ctx, logoX, logoY, logoW, logoH, 10);
-        ctx.fillStyle = "#ece7dc";
+        drawRoundedRect(ctx, logoX, logoY, logoW, logoH, 14);
+        ctx.fillStyle = "#edf0f5";
         ctx.fill();
         drawImageContain(ctx, svgImg, logoX + 14, logoY + 10, logoW - 28, logoH - 20);
       } else {
         drawImageContain(ctx, svgImg, logoX, logoY + 4, logoW, logoH - 8);
       }
     } else {
-      drawFallbackEmblem(ctx, spec, logoX, logoY, logoW, logoH);
+      drawModernFallbackEmblem(ctx, spec, logoX, logoY, logoW, logoH);
     }
 
-    // Console Title & Era Metadata
-    const hx = logoX + logoW + 26;
+    // Console Name + Natural Case Subtitle
+    const hx = logoX + logoW + 28;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#f5ecd8";
-    ctx.font = '400 38px "DM Serif Display", Georgia, serif';
+    ctx.fillStyle = "#f5f7fa";
+    ctx.font = `700 38px ${FONT_DISPLAY}`;
     ctx.fillText(spec.name, hx, 74);
 
-    ctx.fillStyle = "#bfa370";
-    ctx.font = '600 16px "JetBrains Mono", monospace';
-    const ratedWord = ratedConsoleGames.length === 1 ? "JUEGO VALORADO" : "JUEGOS VALORADOS";
-    ctx.fillText(
-      `${spec.maker.toUpperCase()} · ${spec.year} (${spec.era.toUpperCase()}) · ${ratedConsoleGames.length} ${ratedWord}`,
-      hx,
-      102
-    );
+    ctx.fillStyle = "#96a0b0";
+    ctx.font = `500 16px ${FONT_BODY}`;
+    const ratedWord = ratedConsoleGames.length === 1 ? "juego valorado" : "juegos valorados";
+    ctx.fillText(`${spec.maker} · ${spec.year} (${spec.era}) · ${ratedConsoleGames.length} ${ratedWord}`, hx, 102);
 
-    // Top-Right Channel Indicator + Console 50/50 Average
+    // Top-Right Clean Channel Score Surface
     const pillW = 248;
-    const pillX = W - 48 - pillW;
-    drawRoundedRect(ctx, pillX, 34, pillW, 78, 12);
-    ctx.fillStyle = "rgba(255, 245, 224, 0.045)";
+    const pillX = W - 52 - pillW;
+    drawRoundedRect(ctx, pillX, 34, pillW, 76, 16);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(218, 178, 104, 0.30)";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
 
-    // Glowing HDMI dot matching console LED
     ctx.beginPath();
-    ctx.arc(pillX + 22, 54, 5, 0, Math.PI * 2);
-    ctx.fillStyle = spec.ledHex || "#e8c47a";
+    ctx.arc(pillX + 22, 56, 5, 0, Math.PI * 2);
+    ctx.fillStyle = spec.ledHex || "#e6be73";
     ctx.fill();
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#c9a867";
-    ctx.font = '700 14px "JetBrains Mono", monospace';
-    ctx.fillText(`HDMI · ${spec.code}`, pillX + 36, 59);
+    ctx.fillStyle = "#a5aebd";
+    ctx.font = `600 13px ${FONT_BODY}`;
+    ctx.fillText(`Canal ${spec.code}`, pillX + 35, 60);
 
-    ctx.fillStyle = "#f4d489";
-    ctx.font = '400 34px "DM Serif Display", Georgia, serif';
-    ctx.fillText(consoleAvg != null ? consoleAvg.toFixed(1) : "—", pillX + 18, 98);
+    ctx.fillStyle = "#f5d78e";
+    ctx.font = `700 32px ${FONT_DISPLAY}`;
+    ctx.fillText(consoleAvg != null ? consoleAvg.toFixed(1) : "—", pillX + 18, 96);
 
     ctx.textAlign = "right";
-    ctx.fillStyle = "#a89d8a";
-    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.fillStyle = "#96a0b0";
+    ctx.font = `500 13px ${FONT_MONO}`;
     if (consoleObj != null && consoleSub != null) {
-      ctx.fillText(`OBJ ${consoleObj.toFixed(0)} · SUB ${consoleSub.toFixed(0)}`, pillX + pillW - 16, 94);
+      ctx.fillText(`Obj ${consoleObj.toFixed(0)} · Sub ${consoleSub.toFixed(0)}`, pillX + pillW - 18, 92);
     } else {
-      ctx.fillText("MEDIA 50/50", pillX + pillW - 16, 94);
+      ctx.fillText("Media 50/50", pillX + pillW - 18, 92);
     }
-
-    // Header divider
-    ctx.strokeStyle = "rgba(218, 178, 104, 0.28)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(48, 128);
-    ctx.lineTo(W - 48, 128);
-    ctx.stroke();
 
     // Warm Empty State when user has 0 rated games on this console
     if (top5.length === 0) {
-      drawRoundedRect(ctx, 110, 198, W - 220, 360, 16);
-      ctx.fillStyle = "rgba(255, 245, 224, 0.03)";
+      drawRoundedRect(ctx, 120, 176, W - 240, 408, 22);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.038)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(218, 178, 104, 0.26)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
 
       ctx.textAlign = "center";
-      ctx.fillStyle = "#e8c47a";
-      ctx.font = '700 16px "JetBrains Mono", monospace';
-      ctx.fillText(`CANAL ${spec.code} · DIARIO 50/50`, W / 2, 264);
+      ctx.fillStyle = "#ebc67c";
+      ctx.font = `600 16px ${FONT_BODY}`;
+      ctx.fillText(`Diario 50/50 · ${spec.name}`, W / 2, 260);
 
-      ctx.fillStyle = "#f4ebd7";
-      ctx.font = '400 38px "DM Serif Display", Georgia, serif';
-      ctx.fillText(`Aún no has valorado juegos de ${spec.name}`, W / 2, 330);
+      ctx.fillStyle = "#f4f5f7";
+      ctx.font = `700 38px ${FONT_DISPLAY}`;
+      ctx.fillText(`Aún no has valorado juegos de ${spec.name}`, W / 2, 326);
 
-      ctx.fillStyle = "#b8ae9c";
-      ctx.font = '400 22px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText("Explora sus recomendaciones en la Galería o tu catálogo para añadir tus favoritos.", W / 2, 388);
+      ctx.fillStyle = "#9ca5b5";
+      ctx.font = `400 21px ${FONT_BODY}`;
+      ctx.fillText("Explora sus recomendaciones o busca tus favoritos con Buscar (Ctrl+K).", W / 2, 384);
 
       if (consoleGames.length > 0) {
-        ctx.fillStyle = "#d9b468";
-        ctx.font = '600 18px "JetBrains Mono", monospace';
-        const wText = consoleGames.length === 1 ? "juego en tu lista sin puntuar" : "juegos en tu lista sin puntuar";
-        ctx.fillText(`Tienes ${consoleGames.length} ${wText} en ${spec.name}.`, W / 2, 444);
+        drawRoundedRect(ctx, W / 2 - 220, 434, 440, 48, 24);
+        ctx.fillStyle = "rgba(232, 190, 114, 0.14)";
+        ctx.fill();
+        ctx.fillStyle = "#f0cb7e";
+        ctx.font = `600 16px ${FONT_BODY}`;
+        ctx.textBaseline = "middle";
+        const wText = consoleGames.length === 1 ? "juego pendiente sin puntuar" : "juegos pendientes sin puntuar";
+        ctx.fillText(`Tienes ${consoleGames.length} ${wText} en ${spec.name}`, W / 2, 458);
+        ctx.textBaseline = "alphabetic";
       }
 
-      drawBottomBar(ctx, "CLIC EN LA PANTALLA PARA VOLVER A LA TIER LIST GLOBAL");
+      drawQuietFooter(ctx, "Haz clic en la pantalla para volver a tu Tier List global");
       return;
     }
 
     // Section Label
     ctx.textAlign = "left";
-    ctx.fillStyle = "#c9a55e";
-    ctx.font = '700 15px "JetBrains Mono", monospace';
-    ctx.fillText(`TOP ${top5.length} MEJOR VALORADOS EN ${spec.name.toUpperCase()}`, 52, 158);
+    ctx.fillStyle = "#a4adbd";
+    ctx.font = `600 16px ${FONT_BODY}`;
+    ctx.fillText(`Tus mejores ${top5.length} juegos en ${spec.name}`, 54, 154);
 
-    // TOP 5 Ranked Rows with Cover Thumbnail, Title, Tier Badge, Obj/Sub split & Final 50/50
+    // LARGE CRISP GALLERY COVER-ART CARDS (Apple TV / PS5 library grid, up to 5 side-by-side!)
+    const cardW = 218;
+    const cardH = 472;
+    const gap = 21;
+    const totalCardsW = top5.length * cardW + (top5.length - 1) * gap;
+    const startX = top5.length === 5 ? 52 : Math.max(52, Math.round((W - totalCardsW) / 2));
+    const cardY = 174;
+
     top5.forEach((g, idx) => {
-      const ry = 176 + idx * 94;
-      const rh = 84;
-      const rx = 48;
-      const rw = W - 96;
+      const cx = startX + idx * (cardW + gap);
 
-      drawRoundedRect(ctx, rx, ry, rw, rh, 12);
-      ctx.fillStyle = idx === 0 ? "rgba(232, 196, 122, 0.085)" : "rgba(255, 245, 224, 0.032)";
+      // Clean card surface
+      drawRoundedRect(ctx, cx, cardY, cardW, cardH, 16);
+      ctx.fillStyle = idx === 0 ? "rgba(232, 190, 114, 0.085)" : "rgba(255, 255, 255, 0.042)";
       ctx.fill();
-      ctx.strokeStyle = idx === 0 ? "rgba(232, 196, 122, 0.36)" : "rgba(218, 178, 104, 0.14)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
 
-      // Rank #1..#5
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = idx === 0 ? "#ffe29a" : "#b99c68";
-      ctx.font = '800 24px "JetBrains Mono", monospace';
-      ctx.fillText(`#${idx + 1}`, rx + 36, ry + rh / 2 + 1);
-
-      // Cover Thumbnail via /api/cover-proxy
-      const covX = rx + 70;
-      const covY = ry + 6;
-      const covW = 54;
-      const covH = 72;
+      // Large Portrait Cover Art (202 x 284)
+      const covX = cx + 8;
+      const covY = cardY + 8;
+      const covW = cardW - 16;
+      const covH = 286;
       const cUrl = proxiedCoverUrl(g.cover_url);
-      const covImg = cUrl ? requestAsset(cUrl) : null;
+      const covImg = cUrl ? assetLoader.request(cUrl) : null;
 
       if (covImg) {
-        drawImageCover(ctx, covImg, covX, covY, covW, covH);
+        drawImageCoverRounded(ctx, covImg, covX, covY, covW, covH, 12);
       } else {
-        drawRoundedRect(ctx, covX, covY, covW, covH, 7);
+        drawRoundedRect(ctx, covX, covY, covW, covH, 12);
         const cg = ctx.createLinearGradient(covX, covY, covX + covW, covY + covH);
-        cg.addColorStop(0, "#232833");
-        cg.addColorStop(1, "#12151c");
+        cg.addColorStop(0, "#222733");
+        cg.addColorStop(1, "#131720");
         ctx.fillStyle = cg;
         ctx.fill();
-        ctx.fillStyle = "#8a7c64";
-        ctx.font = '700 13px "JetBrains Mono", monospace';
-        ctx.fillText(spec.code.slice(0, 4), covX + covW / 2, covY + covH / 2);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#7c8596";
+        ctx.font = `700 22px ${FONT_DISPLAY}`;
+        ctx.fillText(spec.code, covX + covW / 2, covY + covH / 2);
+        ctx.textBaseline = "alphabetic";
       }
-      drawRoundedRect(ctx, covX, covY, covW, covH, 7);
-      ctx.strokeStyle = "rgba(232, 196, 122, 0.35)";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
 
-      // Title + Metadata subline
-      const tx = covX + covW + 22;
-      const rightReserve = 370;
-      const titleMaxW = rw - (tx - rx) - rightReserve;
-
-      ctx.textAlign = "left";
-      ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = "#f5edd9";
-      ctx.font = '700 23px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(truncateText(ctx, g.name || `Juego #${g.game_id}`, titleMaxW), tx, ry + 37);
-
-      const metaParts = [];
-      if (g.release_year) metaParts.push(String(g.release_year));
-      if (g.status) metaParts.push(g.status);
-      if (g.hours_played != null && Number(g.hours_played) > 0) {
-        metaParts.push(`${Math.round(Number(g.hours_played))}h`);
-      }
-      ctx.fillStyle = "#9e9484";
-      ctx.font = '500 15px "JetBrains Mono", monospace';
-      ctx.fillText(metaParts.join("  ·  ") || spec.name, tx, ry + 63);
-
-      // Objective / Subjective 50/50 split
-      const splitX = rx + rw - 246;
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#b9ae9a";
-      ctx.font = '600 15px "JetBrains Mono", monospace';
-      const oTxt = g.objective_score != null ? Number(g.objective_score).toFixed(0) : "—";
-      const sTxt = g.subjective_score != null ? Number(g.subjective_score).toFixed(0) : "—";
-      ctx.fillText(`OBJ ${oTxt} · SUB ${sTxt}`, splitX, ry + 48);
-
-      // Tier Badge
-      const tier = g.tier || scoreToExactTier(g._final, F) || "—";
-      const badgeX = rx + rw - 222;
-      drawRoundedRect(ctx, badgeX, ry + 20, 68, 44, 9);
-      ctx.fillStyle = idx === 0 ? "rgba(232, 196, 122, 0.22)" : "rgba(218, 178, 104, 0.12)";
+      // Rank pill overlay top-left on cover
+      drawRoundedRect(ctx, covX + 10, covY + 10, 42, 30, 8);
+      ctx.fillStyle = "rgba(10, 12, 17, 0.78)";
       ctx.fill();
-      ctx.strokeStyle = "#dfb86b";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "#ffe5a3";
-      ctx.font = '800 22px "JetBrains Mono", monospace';
-      ctx.fillText(tier, badgeX + 34, ry + 43);
+      ctx.fillStyle = idx === 0 ? "#ffe194" : "#e3e7ef";
+      ctx.font = `700 15px ${FONT_DISPLAY}`;
+      ctx.fillText(`#${idx + 1}`, covX + 31, covY + 26);
 
-      // Final 50/50 Score
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#f5d78e";
-      ctx.font = '400 38px "DM Serif Display", Georgia, serif';
-      ctx.fillText(g._final.toFixed(1), rx + rw - 26, ry + 44);
+      // Tier pill overlay top-right on cover
+      const tier = g.tier || scoreToExactTier(g._final, F) || "—";
+      drawRoundedRect(ctx, covX + covW - 56, covY + 10, 46, 30, 8);
+      ctx.fillStyle = idx === 0 ? "rgba(232, 190, 114, 0.92)" : "rgba(16, 20, 28, 0.84)";
+      ctx.fill();
+      ctx.fillStyle = idx === 0 ? "#12151c" : "#f0cb7e";
+      ctx.font = `700 15px ${FONT_DISPLAY}`;
+      ctx.fillText(tier, covX + covW - 33, covY + 26);
       ctx.textBaseline = "alphabetic";
+
+      // Title (up to 2 crisp lines)
+      const infoX = cx + 14;
+      const infoW = cardW - 28;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#f4f6fa";
+      ctx.font = `700 18px ${FONT_DISPLAY}`;
+      const rawTitle = String(g.name || `Juego #${g.game_id}`);
+      const words = rawTitle.split(/\s+/);
+      let line1 = "";
+      let line2 = "";
+      for (const word of words) {
+        const test = line1 ? `${line1} ${word}` : word;
+        if (!line2 && ctx.measureText(test).width <= infoW) {
+          line1 = test;
+        } else {
+          line2 = line2 ? `${line2} ${word}` : word;
+        }
+      }
+      ctx.fillText(truncateText(ctx, line1 || rawTitle, infoW), infoX, cardY + 328);
+      if (line2) {
+        ctx.fillText(truncateText(ctx, line2, infoW), infoX, cardY + 352);
+      }
+
+      // Year & hours metadata
+      const subParts = [];
+      if (g.release_year) subParts.push(String(g.release_year));
+      if (g.hours_played != null && Number(g.hours_played) > 0) subParts.push(`${Math.round(Number(g.hours_played))}h`);
+      ctx.fillStyle = "#8a93a4";
+      ctx.font = `500 13px ${FONT_BODY}`;
+      ctx.fillText(subParts.join(" · ") || g.status || spec.name, infoX, cardY + 382);
+
+      // Bottom Score Footer on card: Final 50/50 + Obj/Sub split
+      ctx.fillStyle = "#f2cf80";
+      ctx.font = `700 32px ${FONT_DISPLAY}`;
+      ctx.fillText(g._final.toFixed(1), infoX, cardY + 448);
+
+      const oTxt = g.objective_score != null ? Number(g.objective_score).toFixed(0) : "—";
+      const sTxt = g.subjective_score != null ? Number(g.subjective_score).toFixed(0) : "—";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#98a2b3";
+      ctx.font = `500 13px ${FONT_MONO}`;
+      ctx.fillText(`O ${oTxt} / S ${sTxt}`, cx + cardW - 14, cardY + 444);
     });
 
-    drawBottomBar(
-      ctx,
-      "CLIC EN LA PANTALLA PARA VOLVER A LA TIER LIST GLOBAL · CLIC EN OTRA CONSOLA PARA CAMBIAR CANAL"
-    );
+    drawQuietFooter(ctx, "Haz clic en la pantalla para volver a la Tier List global · o elige otra consola");
   }
 
   function paint() {
@@ -2032,94 +3000,79 @@ function createOledTvController(T, F, ownedResources) {
     repaint: paint,
     dispose() {
       disposed = true;
-      imgCache.clear();
     },
   };
 }
 
 /* ============================================================================
- * 7. CUBBY COMPUTATION & CABINET MILLWORK CONSTRUCTION
+ * 10. SLOT POSITION COMPUTATION (26 OPEN FLOATING-SHELF & CREDENZA PERCHES)
  * ============================================================================ */
 
-function computeCubbySlots() {
+function computeConsoleSlots() {
   const slots = [];
 
   for (let i = 0; i < ALL_26_CONSOLES.length; i++) {
     const spec = ALL_26_CONSOLES[i];
-    let xMin = 0;
-    let xMax = 0;
-    let yMin = 0;
-    let yMax = 0;
+    let cx = 0;
+    let slotW = 0.58;
+    let shelfTopY = CREDENZA_TOP_Y;
+    let headroom = 0.54;
+    let shelfFrontZ = BACK_Z + SIDE_SHELF_D;
+    let consoleZ = BACK_Z + 0.175;
 
     if (spec.section === "playstation") {
-      const rowBounds = ROW_Y[spec.row];
-      yMin = rowBounds.bottom;
-      yMax = rowBounds.top;
-      xMin = INNER_L_OUT + spec.col * (SIDE_CUBBY_W + DIV_T);
-      xMax = xMin + SIDE_CUBBY_W;
+      const span = LEFT_X1 - LEFT_X0;
+      slotW = span / 2;
+      cx = LEFT_X0 + slotW * (spec.col + 0.5);
+      shelfTopY = SHELF_LEVEL_Y[spec.row];
+      headroom = spec.row === 0 ? 0.50 : 0.54;
+      const isCredenza = spec.row === 3;
+      shelfFrontZ = BACK_Z + (isCredenza ? CREDENZA_D : SIDE_SHELF_D);
+      consoleZ = BACK_Z + (isCredenza ? 0.215 : 0.172);
     } else if (spec.section === "nintendo_handheld") {
-      yMin = ROW_Y[0].bottom;
-      yMax = ROW_Y[0].top;
-      const cellW = (CENTER_INNER_W - 3 * DIV_T) / 4;
-      xMin = CENTER_L_IN + spec.col * (cellW + DIV_T);
-      xMax = xMin + cellW;
+      const span = TOP_LEDGE_X1 - TOP_LEDGE_X0;
+      slotW = span / 4;
+      cx = TOP_LEDGE_X0 + slotW * (spec.col + 0.5);
+      shelfTopY = SHELF_LEVEL_Y[0];
+      headroom = 0.50;
+      shelfFrontZ = BACK_Z + TOP_LEDGE_D;
+      consoleZ = BACK_Z + 0.148;
     } else if (spec.section === "nintendo_home") {
-      yMin = ROW_Y[3].bottom;
-      yMax = ROW_Y[3].top;
-      const cellW = (CENTER_INNER_W - 6 * DIV_THIN) / 7;
-      xMin = CENTER_L_IN + spec.col * (cellW + DIV_THIN);
-      xMax = xMin + cellW;
+      const span = NINTENDO_X1 - NINTENDO_X0;
+      slotW = span / 7;
+      cx = NINTENDO_X0 + slotW * (spec.col + 0.5);
+      shelfTopY = CREDENZA_TOP_Y;
+      headroom = 0.52;
+      shelfFrontZ = BACK_Z + CREDENZA_D;
+      consoleZ = BACK_Z + 0.215;
     } else if (spec.section === "xbox_pc_sega") {
-      const rowBounds = ROW_Y[spec.row];
-      yMin = rowBounds.bottom;
-      yMax = rowBounds.top;
-      if (spec.centered) {
-        const cx = (INNER_R_IN + INNER_R_OUT) / 2;
-        xMin = cx - SIDE_CUBBY_W / 2;
-        xMax = cx + SIDE_CUBBY_W / 2;
-      } else {
-        xMin = INNER_R_IN + spec.col * (SIDE_CUBBY_W + DIV_T);
-        xMax = xMin + SIDE_CUBBY_W;
-      }
+      const span = RIGHT_X1 - RIGHT_X0;
+      slotW = span / 2;
+      cx = spec.centered ? (RIGHT_X0 + RIGHT_X1) / 2 : RIGHT_X0 + slotW * (spec.col + 0.5);
+      shelfTopY = SHELF_LEVEL_Y[spec.row];
+      headroom = spec.row === 0 ? 0.50 : 0.54;
+      const isCredenza = spec.row === 3;
+      shelfFrontZ = BACK_Z + (isCredenza ? CREDENZA_D : SIDE_SHELF_D);
+      consoleZ = BACK_Z + (isCredenza ? 0.215 : 0.172);
     }
 
     slots.push({
       index: i,
       spec,
-      xMin,
-      xMax,
-      yMin,
-      yMax,
-      cx: (xMin + xMax) / 2,
-      cy: (yMin + yMax) / 2,
-      w: xMax - xMin,
-      h: yMax - yMin,
-      zMin: CAB_BACK_Z,
-      zMax: CAB_FRONT_Z,
+      cx,
+      w: slotW,
+      h: headroom,
+      shelfTopY,
+      shelfFrontZ,
+      consoleZ,
     });
   }
 
   return slots;
 }
 
-function buildCubbyOutlineGeo(T, w, h) {
-  // 4 thin framing strips merged into 1 lightweight 48-tri border mesh (no GL lineWidth limitations!)
-  const t = 0.008;
-  const d = 0.006;
-  const g1 = normalizeForMerge(new T.BoxGeometry(w, t, d).translate(0, h / 2 - t / 2, 0));
-  const g2 = normalizeForMerge(new T.BoxGeometry(w, t, d).translate(0, -h / 2 + t / 2, 0));
-  const g3 = normalizeForMerge(new T.BoxGeometry(t, h - 2 * t, d).translate(-w / 2 + t / 2, 0, 0));
-  const g4 = normalizeForMerge(new T.BoxGeometry(t, h - 2 * t, d).translate(w / 2 - t / 2, 0, 0));
-  const merged = mergeGeometries([g1, g2, g3, g4], false);
-  g1.dispose();
-  g2.dispose();
-  g3.dispose();
-  g4.dispose();
-  return merged;
-}
-
 /* ============================================================================
- * 8. MAIN EXPORT: createConsoleWall({ THREE, mats, F })
+ * 11. MAIN EXPORT: createConsoleWall({ THREE, mats, F })
  * ============================================================================ */
 
 export function createConsoleWall({ THREE, mats, F } = {}) {
@@ -2129,131 +3082,137 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
 
   const ownedResources = { geos: [], mats: [], texs: [] };
   const palette = resolveMaterials(T, mats, ownedResources);
-  const labelAtlas = createBrassLabelAtlas(T, ownedResources);
-  const tvCtrl = createOledTvController(T, F, ownedResources);
+
+  let repaintPending = false;
+  let detailAtlas = null;
+  let tvCtrl = null;
+
+  const scheduleAllRepaint = () => {
+    if (repaintPending) return;
+    repaintPending = true;
+    const run = () => {
+      repaintPending = false;
+      if (detailAtlas) detailAtlas.repaint();
+      if (tvCtrl) tvCtrl.repaint();
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  };
+
+  const assetLoader = createSharedAssetLoader(scheduleAllRepaint);
+  detailAtlas = createHardwareDetailAtlas(T, assetLoader, ownedResources);
+  const labelAtlas = createInlayLabelAtlas(T, ownedResources);
+  tvCtrl = createOledTvController(T, F, assetLoader, ownedResources);
 
   /* -------------------------------------------------------------------------
-   * A. MERGED BESPOKE DARK-WALNUT MEDIA WALL CABINETRY
+   * A. MERGED ARCHITECTURAL FLOATING-SHELF WALNUT MEDIA WALL (ZERO LOCKER GRID!)
    * ------------------------------------------------------------------------- */
   const cab = makeGeoCollector(T);
-  const midZ = (CAB_BACK_Z + CAB_FRONT_Z) / 2;
 
-  // 1. Full matte-walnut back panel (0.00..0.024)
-  cab.addBox(palette.walnutDark, WALL_W, WALL_H - 0.04, CAB_BACK_Z, 0, (WALL_H - 0.04) / 2, CAB_BACK_Z / 2);
+  // 1. Calm architectural full-width dark-walnut backing wall
+  cab.addBox(palette.walnutDark, WALL_W, WALL_H - 0.04, BACK_Z, 0, (WALL_H - 0.04) / 2, BACK_Z / 2);
 
-  // 2. Warm fluted walnut acoustic panel recessed behind the OLED TV
-  const tvNicheH = ROW_Y[1].top - ROW_Y[2].bottom;
-  const tvNicheCY = (ROW_Y[1].top + ROW_Y[2].bottom) / 2;
-  cab.addBox(palette.walnutFluted, CENTER_INNER_W, tvNicheH, 0.022, 0, tvNicheCY, CAB_BACK_Z + 0.012);
+  // 2. Vertical fluted dark-walnut acoustic feature panel behind the OLED TV & upper zone
+  cab.addBox(palette.walnutFluted, 2.34, 2.26, 0.020, 0, CREDENZA_TOP_Y + 1.13, BACK_Z + 0.010);
 
-  // 3. Recessed toe-kick plinth resting squarely on Y = 0
-  cab.addBox(palette.walnutDark, WALL_W - 0.08, 0.075, 0.35, 0, 0.0375, 0.185);
+  // 3. Recessed shadow toe-kick plinth resting squarely on Y = 0
+  cab.addBox(palette.walnutDark, WALL_W - 0.14, 0.080, 0.32, 0, 0.040, 0.184);
 
-  // 4. Lower closed credenza cabinet doors (Y in [0.075, 0.414]) with crisp hairline brass pulls
-  const credenzaH = BASE_H - 0.075;
-  const credenzaCY = 0.075 + credenzaH / 2;
-  cab.addBox(palette.walnut, WALL_W, credenzaH, CAB_DEPTH, 0, credenzaCY, midZ);
+  // 4. Continuous full-width floating low architectural walnut credenza (Y = 0.08..0.56)
+  const credBodyH = CREDENZA_TOP_Y - 0.080 - SHELF_T;
+  const credBodyCY = 0.080 + credBodyH / 2;
+  const credBodyD = CREDENZA_D - 0.016;
+  cab.addBox(palette.walnut, WALL_W - 0.04, credBodyH, credBodyD, 0, credBodyCY, BACK_Z + credBodyD / 2);
 
-  const doorCount = 6;
-  const doorGap = 0.012;
-  const doorW = (WALL_W - 0.10 - (doorCount - 1) * doorGap) / doorCount;
-  for (let d = 0; d < doorCount; d++) {
-    const dx = -WALL_W / 2 + 0.05 + doorW / 2 + d * (doorW + doorGap);
-    cab.addBox(palette.walnutDark, doorW, credenzaH - 0.036, 0.016, dx, credenzaCY, CAB_FRONT_Z + 0.006);
-    cab.addBox(palette.brassAged, 0.12, 0.009, 0.012, dx, BASE_H - 0.052, CAB_FRONT_Z + 0.017);
+  // Minimalist flush architectural credenza drawer fronts (vertical shadow reveals, NO clunky handles)
+  const panelCount = 6;
+  const pGap = 0.014;
+  const pW = (WALL_W - 0.12 - (panelCount - 1) * pGap) / panelCount;
+  for (let p = 0; p < panelCount; p++) {
+    const px = -(WALL_W - 0.12) / 2 + pW / 2 + p * (pW + pGap);
+    cab.addBox(palette.walnutDark, pW, credBodyH - 0.024, 0.014, px, credBodyCY, BACK_Z + credBodyD + 0.005);
   }
 
-  // 5. Outer vertical stiles & main center-bay vertical stiles (full cabinet height above base)
-  const colSpanH = ROW_Y[0].top - BASE_H;
-  const colSpanCY = BASE_H + colSpanH / 2;
-  cab.addBox(palette.walnut, BOARD_T, colSpanH, CAB_DEPTH, -OUTER_X + BOARD_T / 2, colSpanCY, midZ);
-  cab.addBox(palette.walnut, BOARD_T, colSpanH, CAB_DEPTH, OUTER_X - BOARD_T / 2, colSpanCY, midZ);
-  cab.addBox(palette.walnut, BOARD_T, colSpanH, CAB_DEPTH, CENTER_L_IN - BOARD_T / 2, colSpanCY, midZ);
-  cab.addBox(palette.walnut, BOARD_T, colSpanH, CAB_DEPTH, CENTER_R_IN + BOARD_T / 2, colSpanCY, midZ);
+  // Continuous sleek beveled credenza top deck slab (Y = 0.532..0.560, front Z = 0.434 <= 0.44m)
+  cab.addBox(palette.walnut, WALL_W, SHELF_T, CREDENZA_D, 0, CREDENZA_TOP_Y - SHELF_T / 2, BACK_Z + CREDENZA_D / 2);
+  // Razor-thin brushed dark-brass front edge inlay along credenza top
+  cab.addBox(palette.brassAged, WALL_W - 0.02, 0.004, 0.004, 0, CREDENZA_TOP_Y - 0.005, BACK_Z + CREDENZA_D + 0.001);
 
-  // 6. Continuous horizontal museum shelf rails
-  // Bottom deck above credenza (y = 0.414..0.440)
-  cab.addBox(palette.walnut, WALL_W + 0.01, BOARD_T, WALL_D - 0.01, 0, BASE_H + BOARD_T / 2, (WALL_D - 0.01) / 2);
-  // Lower continuous rail above Nintendo Home row (y = 1.005..1.031)
-  cab.addBox(palette.walnut, WALL_W, BOARD_T, CAB_DEPTH + 0.008, 0, ROW_Y[3].top + BOARD_T / 2, midZ + 0.004);
-  // Upper continuous rail above TV niche (y = 2.209..2.235)
-  cab.addBox(palette.walnut, WALL_W, BOARD_T, CAB_DEPTH + 0.008, 0, ROW_Y[1].top + BOARD_T / 2, midZ + 0.004);
-  // Crown cornice top cap (y = 2.800..2.845, depth <= 0.436m)
-  cab.addBox(palette.walnut, WALL_W + 0.02, 0.045, WALL_D - 0.010, 0, ROW_Y[0].top + 0.0225, (WALL_D - 0.010) / 2);
-  // Hairline brushed-brass cornice fillet (fits strictly within 0.440m envelope)
-  cab.addBox(palette.brass, WALL_W + 0.01, 0.009, 0.006, 0, ROW_Y[0].top + 0.006, WALL_D - 0.006);
-  // Subtle brass inlay fillet along credenza shelf front
-  cab.addBox(palette.brassAged, WALL_W - 0.04, 0.006, 0.006, 0, BASE_H + 0.004, WALL_D - 0.010);
+  // Subtle low architectural dark-brass divider pins separating the 7 Nintendo Home consoles on credenza
+  const nSpan = NINTENDO_X1 - NINTENDO_X0;
+  const nStep = nSpan / 7;
+  for (let d = 0; d <= 7; d++) {
+    const dx = NINTENDO_X0 + d * nStep;
+    const isOuter = d === 0 || d === 7;
+    cab.addBox(
+      palette.brassAged,
+      isOuter ? 0.005 : 0.003,
+      isOuter ? 0.012 : 0.007,
+      0.28,
+      dx,
+      CREDENZA_TOP_Y + (isOuter ? 0.006 : 0.0035),
+      BACK_Z + 0.215
+    );
+  }
 
-  // Mid horizontal shelf in Left & Right columns (aligned with TV horizontal equator Y = 1.620!)
-  const midShelfY = ROW_Y[2].top + BOARD_T / 2;
-  const leftColCX = (INNER_L_OUT + INNER_L_IN) / 2;
-  const rightColCX = (INNER_R_IN + INNER_R_OUT) / 2;
-  cab.addBox(palette.walnut, SIDE_INNER_W, BOARD_T, CAB_DEPTH, leftColCX, midShelfY, midZ);
-  cab.addBox(palette.walnut, SIDE_INNER_W, BOARD_T, CAB_DEPTH, rightColCX, midShelfY, midZ);
-
-  // 7. Interior vertical dividers
-  // Left Column vertical center divider across all 4 rows
-  const leftDivX = INNER_L_OUT + SIDE_CUBBY_W + DIV_T / 2;
-  ROW_Y.forEach((rb) => {
-    cab.addBox(palette.walnut, DIV_T, rb.top - rb.bottom, CAB_DEPTH - 0.016, leftDivX, (rb.top + rb.bottom) / 2, midZ - 0.008);
-  });
-
-  // Right Column vertical center divider across top 3 rows + twin symmetric framing dividers for centered MD in bottom row
-  const rightDivX = INNER_R_IN + SIDE_CUBBY_W + DIV_T / 2;
+  // 5. Left & Right Cantilevered Floating Walnut Shelves (3 open floating shelves per side — ZERO vertical box walls!)
+  const sideW = LEFT_X1 - LEFT_X0; // 1.26m
+  const leftCX = (LEFT_X0 + LEFT_X1) / 2;
+  const rightCX = (RIGHT_X0 + RIGHT_X1) / 2;
   for (let r = 0; r < 3; r++) {
-    const rb = ROW_Y[r];
-    cab.addBox(palette.walnut, DIV_T, rb.top - rb.bottom, CAB_DEPTH - 0.016, rightDivX, (rb.top + rb.bottom) / 2, midZ - 0.008);
-  }
-  // Bottom row of Right Column: centered MD cubby flanked by recessed fluted-walnut acoustic end pockets
-  const mdRow = ROW_Y[3];
-  const mdRowH = mdRow.top - mdRow.bottom;
-  const mdRowCY = (mdRow.top + mdRow.bottom) / 2;
-  const mdLeftX = rightColCX - SIDE_CUBBY_W / 2;
-  const mdRightX = rightColCX + SIDE_CUBBY_W / 2;
-  cab.addBox(palette.walnut, DIV_T, mdRowH, CAB_DEPTH - 0.012, mdLeftX - DIV_T / 2, mdRowCY, midZ - 0.006);
-  cab.addBox(palette.walnut, DIV_T, mdRowH, CAB_DEPTH - 0.012, mdRightX + DIV_T / 2, mdRowCY, midZ - 0.006);
-  const pocketW = (SIDE_INNER_W - SIDE_CUBBY_W - 2 * DIV_T) / 2;
-  if (pocketW > 0.02) {
-    cab.addBox(palette.walnutFluted, pocketW, mdRowH - 0.01, 0.036, INNER_R_IN + pocketW / 2, mdRowCY, CAB_FRONT_Z - 0.05);
-    cab.addBox(palette.walnutFluted, pocketW, mdRowH - 0.01, 0.036, INNER_R_OUT - pocketW / 2, mdRowCY, CAB_FRONT_Z - 0.05);
+    const sy = SHELF_LEVEL_Y[r];
+    // Left floating slab + brass lip + subtle recessed warm under-shelf LED bar
+    cab.addBox(palette.walnut, sideW, SHELF_T, SIDE_SHELF_D, leftCX, sy - SHELF_T / 2, BACK_Z + SIDE_SHELF_D / 2);
+    cab.addBox(palette.brassAged, sideW - 0.01, 0.004, 0.004, leftCX, sy - 0.005, BACK_Z + SIDE_SHELF_D + 0.001);
+    cab.addBox(palette.warmGlow, sideW - 0.14, 0.004, 0.008, leftCX, sy - SHELF_T - 0.002, BACK_Z + 0.055);
+
+    // Right floating slab + brass lip + subtle recessed warm under-shelf LED bar
+    cab.addBox(palette.walnut, sideW, SHELF_T, SIDE_SHELF_D, rightCX, sy - SHELF_T / 2, BACK_Z + SIDE_SHELF_D / 2);
+    cab.addBox(palette.brassAged, sideW - 0.01, 0.004, 0.004, rightCX, sy - 0.005, BACK_Z + SIDE_SHELF_D + 0.001);
+    cab.addBox(palette.warmGlow, sideW - 0.14, 0.004, 0.008, rightCX, sy - SHELF_T - 0.002, BACK_Z + 0.055);
   }
 
-  // Top Center (4 Nintendo Handhelds -> 3 dividers)
-  const topCellW = (CENTER_INNER_W - 3 * DIV_T) / 4;
-  for (let c = 1; c < 4; c++) {
-    const dx = CENTER_L_IN + c * topCellW + (c - 0.5) * DIV_T;
-    const rb = ROW_Y[0];
-    cab.addBox(palette.walnut, DIV_T, rb.top - rb.bottom, CAB_DEPTH - 0.016, dx, (rb.top + rb.bottom) / 2, midZ - 0.008);
-  }
+  // 6. Top Floating Handheld Gallery Ledge above TV (continuous open cantilevered shelf for 3DS, DS, GBA, GB)
+  const topLedgeW = TOP_LEDGE_X1 - TOP_LEDGE_X0;
+  cab.addBox(
+    palette.walnut,
+    topLedgeW,
+    SHELF_T,
+    TOP_LEDGE_D,
+    0,
+    SHELF_LEVEL_Y[0] - SHELF_T / 2,
+    BACK_Z + TOP_LEDGE_D / 2
+  );
+  cab.addBox(
+    palette.brassAged,
+    topLedgeW - 0.01,
+    0.004,
+    0.004,
+    0,
+    SHELF_LEVEL_Y[0] - 0.005,
+    BACK_Z + TOP_LEDGE_D + 0.001
+  );
+  // Subtle warm down-wash strip underneath the handheld ledge illuminating the TV alcove
+  cab.addBox(palette.warmGlow, TV_SCREEN_W - 0.12, 0.004, 0.008, 0, SHELF_LEVEL_Y[0] - SHELF_T - 0.002, BACK_Z + 0.055);
 
-  // Bottom Center (7 Nintendo Home -> 6 dividers)
-  const botCellW = (CENTER_INNER_W - 6 * DIV_THIN) / 7;
-  for (let c = 1; c < 7; c++) {
-    const dx = CENTER_L_IN + c * botCellW + (c - 0.5) * DIV_THIN;
-    const rb = ROW_Y[3];
-    cab.addBox(palette.walnut, DIV_THIN, rb.top - rb.bottom, CAB_DEPTH - 0.016, dx, (rb.top + rb.bottom) / 2, midZ - 0.008);
-  }
+  // 7. Architectural Top Canopy Valance (Y = 2.815..2.860) with subtle warm indirect cove wash
+  cab.addBox(palette.walnut, WALL_W, 0.045, 0.360, 0, WALL_H - 0.0225, 0.180);
+  cab.addBox(palette.brass, WALL_W - 0.04, 0.005, 0.005, 0, WALL_H - 0.042, 0.360);
+  cab.addBox(palette.warmGlow, WALL_W - 0.28, 0.005, 0.010, 0, WALL_H - 0.047, 0.085);
 
-  // 8. Wall-Mounted Flatscreen OLED TV Chassis & Slim Brushed Dark Metal Frame
-  const tvMountZ = CAB_BACK_Z + 0.056;
-  // Wall VESA bracket stem (hidden behind screen)
-  cab.addBox(palette.darkMetal, 0.42, 0.24, 0.052, 0, TV_CENTER_Y, CAB_BACK_Z + 0.030);
-  // Ultra-thin OLED body
-  cab.addBox(palette.darkMetal, TV_BEZEL_W, TV_BEZEL_H, 0.034, 0, TV_CENTER_Y, tvMountZ + 0.017);
-  // Micro-thin champagne-brass perimeter hairline accent around OLED frame
-  cab.addBox(palette.brassAged, TV_BEZEL_W + 0.006, 0.006, 0.008, 0, TV_CENTER_Y - TV_BEZEL_H / 2 - 0.002, tvMountZ + 0.034);
-  cab.addBox(palette.brassAged, TV_BEZEL_W + 0.006, 0.006, 0.008, 0, TV_CENTER_Y + TV_BEZEL_H / 2 + 0.002, tvMountZ + 0.034);
+  // 8. Frameless Wall-Mounted OLED TV Slim Chassis & Floating Bracket (X=0, Y=1.62m)
+  cab.addBox(palette.darkMetal, 0.44, 0.22, 0.044, 0, TV_CENTER_Y, BACK_Z + 0.022);
+  cab.addBox(palette.darkMetal, TV_BEZEL_W, TV_BEZEL_H, 0.024, 0, TV_CENTER_Y, TV_MOUNT_Z + 0.012);
 
   const cabinetTriangles = cab.flushInto(group, ownedResources.geos);
 
   /* -------------------------------------------------------------------------
-   * B. OLED TV INTERACTIVE SCREEN MESH (1.76m x 1.00m @ X=0, Y=1.62m)
+   * B. OLED TV INTERACTIVE SCREEN MESH (1.80m x 1.02m @ X=0, Y=1.62m)
    * ------------------------------------------------------------------------- */
   const tvScreenGeo = new T.PlaneGeometry(TV_SCREEN_W, TV_SCREEN_H);
   ownedResources.geos.push(tvScreenGeo);
   const tvScreenMesh = new T.Mesh(tvScreenGeo, tvCtrl.mat);
-  tvScreenMesh.position.set(0, TV_CENTER_Y, tvMountZ + 0.036);
+  tvScreenMesh.position.set(0, TV_CENTER_Y, TV_MOUNT_Z + 0.026);
   tvScreenMesh.castShadow = false;
   tvScreenMesh.receiveShadow = false;
   tvScreenMesh.name = "ConsoleWallOLEDScreen";
@@ -2263,22 +3222,28 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
   };
   group.add(tvScreenMesh);
 
-  // Subtle warm LED power dot under bottom-center of TV bezel
-  const tvLedGeo = new T.BoxGeometry(0.022, 0.005, 0.005);
-  ownedResources.geos.push(tvLedGeo);
-  const tvLedMesh = new T.Mesh(tvLedGeo, palette.warmGlow);
-  tvLedMesh.position.set(0, TV_CENTER_Y - TV_BEZEL_H / 2 - 0.003, tvMountZ + 0.038);
-  tvLedMesh.castShadow = false;
-  tvLedMesh.receiveShadow = false;
-  group.add(tvLedMesh);
+  // Soft indirect warm cinema bias light strip behind TV (subtle glow onto fluted walnut)
+  const biasMat = new T.MeshBasicMaterial({
+    color: 0xffcf88,
+    transparent: true,
+    opacity: 0.14,
+    depthWrite: false,
+  });
+  ownedResources.mats.push(biasMat);
+  const biasGeo = new T.PlaneGeometry(TV_BEZEL_W + 0.10, TV_BEZEL_H + 0.10);
+  ownedResources.geos.push(biasGeo);
+  const biasMesh = new T.Mesh(biasGeo, biasMat);
+  biasMesh.position.set(0, TV_CENTER_Y, BACK_Z + 0.022);
+  biasMesh.castShadow = false;
+  biasMesh.receiveShadow = false;
+  group.add(biasMesh);
 
   /* -------------------------------------------------------------------------
-   * C. ALL 26 DEDICATED CUBBIES: HITBOXES, BRASS PLATES, GLOW RIMS & CONSOLES
+   * C. ALL 26 DEDICATED FLOATING-SHELF POSITIONS: HITBOXES, INLAYS & STUDIO CONSOLES
    * ------------------------------------------------------------------------- */
-  const slots = computeCubbySlots();
+  const slots = computeConsoleSlots();
   const pickables = [tvScreenMesh];
 
-  // Shared invisible raycast hitbox material (zero pixel overdraw!)
   const hitboxMat = new T.MeshBasicMaterial({
     transparent: true,
     opacity: 0,
@@ -2287,34 +3252,24 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
   });
   ownedResources.mats.push(hitboxMat);
 
-  // Shared contact shadow plane geometry for grounded consoles
-  const shadowPlaneGeo = new T.PlaneGeometry(1, 1);
-  shadowPlaneGeo.rotateX(-Math.PI / 2);
-  ownedResources.geos.push(shadowPlaneGeo);
-
-  // Cache outline border geometries by cubby width/height key
-  const outlineGeoCache = new Map();
-  const getOutlineGeo = (w, h) => {
-    const key = `${w.toFixed(3)}x${h.toFixed(3)}`;
-    if (!outlineGeoCache.has(key)) {
-      const g = buildCubbyOutlineGeo(T, w, h);
-      ownedResources.geos.push(g);
-      outlineGeoCache.set(key, g);
-    }
-    return outlineGeoCache.get(key);
-  };
+  const discPlaneGeo = new T.PlaneGeometry(1, 1);
+  discPlaneGeo.rotateX(-Math.PI / 2);
+  ownedResources.geos.push(discPlaneGeo);
 
   const cubbyByCode = new Map();
   let totalConsoleTriangles = 0;
 
   slots.forEach((slot) => {
-    const { spec, index, cx, cy, w, h, yMin, yMax } = slot;
+    const { spec, index, cx, w, h, shelfTopY, shelfFrontZ, consoleZ } = slot;
 
-    // 1. Clean invisible raycast hitbox covering entire cubby opening
-    const hitGeo = new T.BoxGeometry(w - 0.008, h - 0.008, CAB_DEPTH * 0.85);
+    // 1. Clean invisible raycast hitbox spanning the console display perch
+    const hitW = Math.max(0.24, w - 0.02);
+    const hitH = Math.min(0.46, h - 0.04);
+    const hitD = shelfFrontZ - BACK_Z;
+    const hitGeo = new T.BoxGeometry(hitW, hitH, hitD);
     ownedResources.geos.push(hitGeo);
     const hitMesh = new T.Mesh(hitGeo, hitboxMat);
-    hitMesh.position.set(cx, cy, CAB_BACK_Z + CAB_DEPTH * 0.56);
+    hitMesh.position.set(cx, shelfTopY + hitH / 2, BACK_Z + hitD / 2);
     hitMesh.castShadow = false;
     hitMesh.receiveShadow = false;
     hitMesh.name = `CubbyHitbox_${spec.code}`;
@@ -2327,70 +3282,55 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
     group.add(hitMesh);
     pickables.push(hitMesh);
 
-    // 2. Engraved brass micro-label plate mounted at front-center lip of cubby
-    const plateW = Math.min(0.145, w * 0.44);
-    const plateH = 0.036;
+    // 2. Understated inlaid dark-brass micro-plate flush along the walnut front bevel
+    const plateW = Math.min(0.118, w * 0.44);
+    const plateH = 0.025;
     const plateGeo = labelAtlas.makePlateGeo(index, plateW, plateH);
     const plateMesh = new T.Mesh(plateGeo, labelAtlas.matEmpty);
-    plateMesh.position.set(cx, yMin + 0.019, CAB_FRONT_Z - 0.018);
-    plateMesh.rotation.x = -0.34;
+    plateMesh.position.set(cx, shelfTopY - 0.014, shelfFrontZ + 0.002);
     plateMesh.castShadow = false;
     plateMesh.receiveShadow = false;
     group.add(plateMesh);
 
-    // 3. Subtle warm under-shelf LED light bar (illuminates when hovered or selected!)
-    const stripGeo = new T.BoxGeometry(w - 0.05, 0.008, 0.014);
-    ownedResources.geos.push(stripGeo);
-    const stripMat = new T.MeshBasicMaterial({
-      color: 0xffd185,
+    // 3. Subtle warm gallery spotlight halo on the walnut perch (ZERO harsh wireframe boxes!)
+    const spotMat = new T.MeshBasicMaterial({
+      map: palette.spotGlowTex || null,
+      color: 0xffd594,
       transparent: true,
       opacity: 0.0,
       depthWrite: false,
     });
-    ownedResources.mats.push(stripMat);
-    const stripMesh = new T.Mesh(stripGeo, stripMat);
-    stripMesh.position.set(cx, yMax - 0.008, CAB_FRONT_Z - 0.042);
-    stripMesh.visible = false;
-    stripMesh.castShadow = false;
-    stripMesh.receiveShadow = false;
-    group.add(stripMesh);
+    ownedResources.mats.push(spotMat);
+    const spotMesh = new T.Mesh(discPlaneGeo, spotMat);
+    const spotW = Math.min(w * 0.78, 0.34);
+    const spotD = Math.min((shelfFrontZ - BACK_Z) * 0.80, 0.28);
+    spotMesh.scale.set(spotW, 1, spotD);
+    spotMesh.position.set(cx, shelfTopY + 0.0018, consoleZ);
+    spotMesh.visible = false;
+    spotMesh.castShadow = false;
+    spotMesh.receiveShadow = false;
+    group.add(spotMesh);
 
-    // 4. Subtle warm framing border on cubby edge (visible on hover / editMode / selected)
-    const rimGeo = getOutlineGeo(w - 0.014, h - 0.014);
-    const rimMat = new T.MeshBasicMaterial({
-      color: 0xe8be70,
-      transparent: true,
-      opacity: 0.0,
-      depthWrite: false,
-    });
-    ownedResources.mats.push(rimMat);
-    const rimMesh = new T.Mesh(rimGeo, rimMat);
-    rimMesh.position.set(cx, cy, CAB_FRONT_Z - 0.004);
-    rimMesh.visible = false;
-    rimMesh.castShadow = false;
-    rimMesh.receiveShadow = false;
-    group.add(rimMesh);
-
-    // 5. Soft contact shadow decal underneath console
+    // 4. Soft contact shadow decal grounding owned consoles on the walnut slab
     let contactMesh = null;
     if (palette.contactShadow) {
-      contactMesh = new T.Mesh(shadowPlaneGeo, palette.contactShadow);
-      const sw = Math.min(w * 0.72, 0.30);
-      contactMesh.scale.set(sw, 1, 0.24);
-      contactMesh.position.set(cx, yMin + 0.002, CAB_BACK_Z + CAB_DEPTH * 0.46);
+      contactMesh = new T.Mesh(discPlaneGeo, palette.contactShadow);
+      const sw = Math.min(w * 0.68, 0.30);
+      contactMesh.scale.set(sw, 1, Math.min(0.24, spotD * 0.85));
+      contactMesh.position.set(cx, shelfTopY + 0.0012, consoleZ);
       contactMesh.visible = false;
       contactMesh.castShadow = false;
       contactMesh.receiveShadow = false;
       group.add(contactMesh);
     }
 
-    // 6. Ultralight sculpted 3D console model resting inside cubby
-    const sculpt = buildConsoleSculpt(T, spec.code, palette.hw, ownedResources);
+    // 5. Studio-craft 3D hardware console sculpt
+    const sculpt = buildConsoleSculpt(T, spec.code, palette.hw, detailAtlas, ownedResources);
     totalConsoleTriangles += sculpt.triangleCount;
 
     const consoleHolder = new T.Group();
     consoleHolder.name = `Console_${spec.code}`;
-    consoleHolder.position.set(cx, yMin + 0.003, CAB_BACK_Z + CAB_DEPTH * 0.46);
+    consoleHolder.position.set(cx, shelfTopY + 0.002, consoleZ);
     consoleHolder.visible = false;
     consoleHolder.add(sculpt.group);
     group.add(consoleHolder);
@@ -2400,17 +3340,15 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
       spec,
       hitMesh,
       plateMesh,
-      stripMesh,
-      stripMat,
-      rimMesh,
-      rimMat,
+      spotMesh,
+      spotMat,
       contactMesh,
       consoleHolder,
       ledMat: sculpt.ledMat,
       triangleCount: sculpt.triangleCount,
-      baseY: yMin + 0.003,
+      baseY: shelfTopY + 0.002,
       owned: false,
-      animT: 0, // 0 = removed/hidden, 1 = seated physically in cubby
+      animT: 0,
       hoverT: 0,
     });
   });
@@ -2471,7 +3409,6 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
         entry.consoleHolder.position.y = entry.baseY;
         if (entry.contactMesh) entry.contactMesh.visible = isNowOwned;
       } else if (isNowOwned && entry.animT <= 0.001) {
-        // Trigger crisp drop-in animation
         entry.consoleHolder.visible = true;
         entry.consoleHolder.scale.setScalar(0.01);
         entry.consoleHolder.position.y = entry.baseY + 0.055;
@@ -2526,20 +3463,17 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
   function handleClick(mesh) {
     if (!mesh || !mesh.userData) return null;
 
-    // 1. Clicking OLED TV returns to Mode A (Global Tier List)
     if (mesh.userData.isConsoleWallTV) {
       selectConsole(null);
       return { action: "tv_overview" };
     }
 
-    // 2. Clicking one of the 26 console cubbies
     if (mesh.userData.isConsoleCubby) {
       const code = mesh.userData.consoleCode;
       if (!cubbyByCode.has(code)) return null;
 
       const currentlyOwned = ownedSet.has(code);
 
-      // Empty cubby -> place console physically immediately
       if (!currentlyOwned) {
         const nextOwned = new Set(ownedSet);
         nextOwned.add(code);
@@ -2547,7 +3481,6 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
         return { action: "toggle_console", code, owned: true };
       }
 
-      // Owned cubby in Edit Mode -> physically take console off shelf
       if (editMode) {
         const nextOwned = new Set(ownedSet);
         nextOwned.delete(code);
@@ -2555,7 +3488,6 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
         return { action: "toggle_console", code, owned: false };
       }
 
-      // Owned cubby in Normal Mode -> illuminate console & tune OLED TV to its channel
       selectConsole(code);
       return { action: "select_console", code };
     }
@@ -2588,78 +3520,60 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
           if (entry.contactMesh) entry.contactMesh.visible = false;
         } else {
           entry.consoleHolder.visible = true;
-          // Crisp overshoot-pop settle on place, smooth shrink on remove
           const easeOut = 1 - Math.pow(1 - t, 3);
           const pop = entry.owned ? 1 + Math.sin(t * Math.PI) * 0.08 : easeOut;
           const sc = entry.owned ? Math.max(0.01, easeOut * pop) : Math.max(0.01, easeOut);
           entry.consoleHolder.scale.setScalar(sc);
-          entry.consoleHolder.position.y = entry.baseY + (1 - easeOut) * 0.06;
-          if (entry.contactMesh) {
-            entry.contactMesh.visible = t > 0.25;
-          }
+          entry.consoleHolder.position.y = entry.baseY + (1 - easeOut) * 0.055;
+          if (entry.contactMesh) entry.contactMesh.visible = t > 0.25;
         }
       }
 
-      // Smooth hover interpolation
       const isHovered = hoveredCode === code;
-      const targetHover = isHovered ? 1 : 0;
-      entry.hoverT += (targetHover - entry.hoverT) * Math.min(1, step * 12);
+      entry.hoverT += ((isHovered ? 1 : 0) - entry.hoverT) * Math.min(1, step * 12);
 
       const isSelected = entry.owned && selectedCode === code;
 
       // Authentic console power LED pulse when selected, calm standby when owned
       if (isSelected) {
-        const pulse = 1.75 + Math.sin(elapsed * 3.4) * 0.35;
-        entry.ledMat.emissiveIntensity = pulse;
+        entry.ledMat.emissiveIntensity = 1.75 + Math.sin(elapsed * 3.4) * 0.35;
       } else if (entry.owned) {
         entry.ledMat.emissiveIntensity = 0.38 + entry.hoverT * 0.55;
       } else {
         entry.ledMat.emissiveIntensity = 0.0;
       }
 
-      // Subtle warm under-shelf gallery light strip
-      const stripOpacity = isSelected
-        ? 0.56 + Math.sin(elapsed * 2.6) * 0.08
-        : entry.owned
-          ? entry.hoverT * 0.36
-          : entry.hoverT * 0.24 + (editMode ? 0.08 : 0);
-      entry.stripMat.opacity = stripOpacity;
-      entry.stripMesh.visible = stripOpacity > 0.01;
-
-      // Warm cubby framing border on empty hover, editMode, or active selection
-      const rimOpacity = isSelected
-        ? 0.62
-        : !entry.owned && isHovered
-          ? 0.55
-          : editMode && isHovered
-            ? 0.65
-            : editMode && !entry.owned
-              ? 0.16
-              : entry.owned && isHovered
-                ? 0.26
-                : 0.0;
+      // Subtle warm gallery shelf-spot highlight on hover / editMode / selection (ZERO wireframe boxes!)
+      const editPulse = editMode && !entry.owned ? 0.14 + Math.sin(elapsed * 2.2 + entry.slot.index * 0.4) * 0.05 : 0;
+      const spotOpacity = isSelected
+        ? 0.54 + Math.sin(elapsed * 2.6) * 0.06
+        : isHovered
+          ? 0.46
+          : editPulse;
 
       if (editMode && entry.owned && isHovered) {
-        entry.rimMat.color.setHex(0xe88b5a);
+        entry.spotMat.color.setHex(0xe8895a);
       } else if (isSelected) {
-        entry.rimMat.color.setHex(0xffd786);
+        entry.spotMat.color.setHex(0xffd78a);
       } else {
-        entry.rimMat.color.setHex(0xdfb66b);
+        entry.spotMat.color.setHex(0xf2c578);
       }
-      entry.rimMat.opacity = rimOpacity;
-      entry.rimMesh.visible = rimOpacity > 0.01;
+      entry.spotMat.opacity = spotOpacity;
+      entry.spotMesh.visible = spotOpacity > 0.01;
     });
   }
 
-  // Repaint typography once custom webfonts settle
+  // Repaint typography once Space Grotesk / Inter finish loading
   if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       labelAtlas.repaint();
+      detailAtlas.repaint();
       tvCtrl.repaint();
     });
   }
 
   function dispose() {
+    assetLoader.dispose();
     tvCtrl.dispose();
     ownedResources.geos.forEach((g) => g && g.dispose && g.dispose());
     ownedResources.mats.forEach((m) => m && m.dispose && m.dispose());

@@ -1,11 +1,14 @@
 /*
- * DOMINARIA · Single-Atlas High-FPS 3D Shelf Section (inspired by Discoloco street3d-shop.js)
+ * DOMINARIA · Single-Atlas High-FPS 3D Beveled Exterior Case Shelf Section
  *
  * Renders up to 40 real-millimeter physical console game cases per shelf section using:
- *   - ONE 2048x2048 CanvasTexture atlas (8x5 = 40 cover cells of 256x384 + bottom solid color strip)
- *   - ONE shared matte MeshStandardMaterial (roughness 0.62, metalness 0.0, subtle emissive 0.16)
+ *   - Real beveled rounded-corner 3D exterior case shells (ExtrudeGeometry with authentic
+ *     fmt.cornerRadiusMm & chamfered plastic/cardboard lip — CLOSED, zero interior/disc/manual
+ *     geometry until clicked!) cached per (fmt.id, scale) at ~124 tris/box!
+ *   - ONE 2048x2048 CanvasTexture atlas (8x5 = 40 cover cells of 256x384 + bottom solid
+ *     console shell, lip-edge & spine swatch strip)
+ *   - ONE shared matte MeshStandardMaterial (roughness 0.56, metalness 0.02, subtle emissive 0.16)
  *   - Throttled GPU atlas uploads (~7 Hz max while async SVG covers arrive, 0 Hz idle)
- *   - Authentic per-console millimeter dimensions via F.getFormat(chosenPlat)
  *   - Smooth hover pull-out & forward tilt animation + cubic grow-in on restock/replace
  */
 
@@ -13,13 +16,20 @@ const ATLAS_SIZE = 2048;
 const COLS = 8;
 const ROWS = 5;
 const CELL_W = 256; // 8 * 256 = 2048
-const CELL_H = 384; // 5 * 384 = 1920 (leaving 128px bottom strip for solid shell & spine swatches!)
+const CELL_H = 384; // 5 * 384 = 1920 (leaving 128px bottom strip for shell/lip/spine swatches)
 const MAX_CELLS = COLS * ROWS; // 40
 const SWATCH_STEP = 50; // 40 * 50 = 2000 <= 2048
-const SWATCH_SIZE = 40;
+const SWATCH_SIZE = 34;
 const SHELL_Y = 1926;
-const SPINE_Y = 1982;
-const DEFAULT_SCALE = 0.00205; // real mm -> meters (135x190 DVD => 0.277m x 0.390m)
+const LIP_Y = 1966;
+const SPINE_Y = 2006;
+const DEFAULT_SCALE = 0.00215; // real mm -> meters (135x170 PS5 => 0.290m x 0.366m)
+
+// Face zone tags precomputed once per cached console format geometry
+const ZONE_SHELL = 0;
+const ZONE_LIP = 1;
+const ZONE_SPINE = 2;
+const ZONE_FRONT = 3;
 
 function coverCell(index) {
   const i = Math.max(0, Math.min(MAX_CELLS - 1, index));
@@ -40,8 +50,25 @@ function easeOutCubic(t) {
   return 1 - Math.pow(1 - clamped, 3);
 }
 
+function roundedRectShape(THREE, w, h, r) {
+  const s = new THREE.Shape();
+  const x = -w / 2;
+  const y = -h / 2;
+  const rr = Math.min(r, w * 0.35, h * 0.35);
+  s.moveTo(x + rr, y);
+  s.lineTo(x + w - rr, y);
+  s.quadraticCurveTo(x + w, y, x + w, y + rr);
+  s.lineTo(x + w, y + h - rr);
+  s.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  s.lineTo(x + rr, y + h);
+  s.quadraticCurveTo(x, y + h, x, y + h - rr);
+  s.lineTo(x, y + rr);
+  s.quadraticCurveTo(x, y, x + rr, y);
+  return s;
+}
+
 /**
- * Creates a self-contained single-atlas shelf section for DOMINARIA's 3D store.
+ * Creates a self-contained single-atlas beveled-case shelf section for DOMINARIA's 3D store.
  *
  * @param {object} cfg
  * @param {object} cfg.THREE     Three.js namespace
@@ -49,7 +76,7 @@ function easeOutCubic(t) {
  * @param {object} cfg.Tex       window.DominariaTextures
  * @param {number} [cfg.maxAniso=4]
  * @param {number} [cfg.maxBoxes=32]
- * @param {number} [cfg.scale=0.00205]
+ * @param {number} [cfg.scale=0.00215]
  */
 export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32, scale = DEFAULT_SCALE }) {
   const limit = Math.max(1, Math.min(MAX_CELLS, maxBoxes));
@@ -68,22 +95,25 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
   atlas.anisotropy = Math.min(8, maxAniso || 4);
   atlas.needsUpdate = true;
 
-  // Single shared warm-matte material for ALL game boxes in this section
+  // Single shared warm-matte material for ALL beveled game cases in this section
   const material = new THREE.MeshStandardMaterial({
     map: atlas,
     emissive: new THREE.Color(0xffffff),
     emissiveMap: atlas,
     emissiveIntensity: 0.16,
-    roughness: 0.62,
-    metalness: 0.0,
-    envMapIntensity: 0.16,
+    roughness: 0.56,
+    metalness: 0.02,
+    envMapIntensity: 0.18,
   });
 
+  // Per-(fmt.id, scale) cache of beveled ExtrudeGeometry templates + precomputed face zones
+  const baseGeoCache = new Map();
+
   let dirty = false;
-  let sinceUpload = 1.0; // Allow first paint upload immediately
+  let sinceUpload = 1.0; // Allow immediate first paint upload
   let generation = 0;
   let hoveredMesh = null;
-  let boxes = []; // { index, mesh, game, fmt, token, animT, delay, hidden }
+  let boxes = []; // { index, mesh, game, fmt, boxScale, token, animT, delay, hidden }
 
   function pickFormat(game, platformOverride) {
     const chosenPlat =
@@ -93,18 +123,23 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
       (game && game.case_format) ||
       (game && game.platforms && game.platforms[0]) ||
       "pc_dvd";
-    return F && F.getFormat ? F.getFormat(chosenPlat) : {
-      id: "pc_dvd",
-      code: "PC",
-      wMm: 135,
-      hMm: 190,
-      dMm: 15,
-      shellColor: "#1b1f26",
-      spineBg: "#14171d",
-      headerBg: "#1b1f26",
-      headerFg: "#f2e8d5",
-      headerMark: "PC",
-    };
+    return F && F.getFormat
+      ? F.getFormat(chosenPlat)
+      : {
+          id: "pc_dvd",
+          code: "PC",
+          wMm: 135,
+          hMm: 190,
+          dMm: 15,
+          material: "plastic_opaque",
+          cornerRadiusMm: 2.0,
+          shellColor: "#1b1f26",
+          shellEdge: "#2d333d",
+          spineBg: "#14171d",
+          headerBg: "#1b1f26",
+          headerFg: "#f2e8d5",
+          headerMark: "PC",
+        };
   }
 
   function dimsFor(fmt, boxScale) {
@@ -115,17 +150,133 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
     return { w, h, d };
   }
 
-  /** Paints console shell & spine solid swatches in the atlas bottom strip for slot `index`. */
+  /**
+   * Builds (once per console format + scale) a real beveled, rounded-corner 3D exterior case
+   * ExtrudeGeometry (~124 tris) matching case3d.js proportions, with bottom resting at y=0.
+   */
+  function getBeveledTemplate(fmt, boxScale) {
+    const s = boxScale || scale;
+    const key = `${fmt.id}__${s.toFixed(5)}`;
+    if (baseGeoCache.has(key)) return baseGeoCache.get(key);
+
+    const { w, h, d } = dimsFor(fmt, s);
+    const isCardboard = fmt.material === "cardboard";
+    const bevelT = isCardboard ? Math.min(0.0018, d * 0.08) : Math.min(0.0034, d * 0.14);
+    const bevelS = isCardboard ? 0.0014 : 0.0028;
+
+    // Inner flat face size so total beveled exterior matches real millimeter (w, h, d)
+    const innerW = Math.max(0.12, w - bevelS * 2);
+    const innerH = Math.max(0.14, h - bevelS * 2);
+    const extrudeDepth = Math.max(0.012, d - bevelT * 2);
+    const cornerR = isCardboard
+      ? Math.max(0.002, (fmt.cornerRadiusMm || 1.2) * s * 1.1)
+      : Math.max(0.0045, (fmt.cornerRadiusMm || 2.5) * s * 1.65);
+
+    const shape = roundedRectShape(THREE, innerW, innerH, cornerR);
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: extrudeDepth,
+      bevelEnabled: true,
+      bevelThickness: bevelT,
+      bevelSize: bevelS,
+      bevelSegments: 1,
+      curveSegments: 3,
+    });
+    // Bottom edge at exact y = 0, centered on X and Z
+    geo.translate(0, innerH / 2 + bevelS, -extrudeDepth / 2);
+    geo.computeVertexNormals();
+
+    const pos = geo.attributes.position;
+    const norm = geo.attributes.normal;
+    const count = pos.count;
+    const zones = new Uint8Array(count);
+    const frontLU = new Float32Array(count);
+    const frontLV = new Float32Array(count);
+    const frontZCut = extrudeDepth * 0.5 + bevelT * 0.72;
+
+    // Classify every triangle cleanly so shared beveled vertices never bleed across zones
+    for (let i = 0; i < count; i += 3) {
+      const nz = (norm.getZ(i) + norm.getZ(i + 1) + norm.getZ(i + 2)) / 3;
+      const nx = (norm.getX(i) + norm.getX(i + 1) + norm.getX(i + 2)) / 3;
+      const cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3;
+
+      let zone = ZONE_SHELL;
+      if (nz > 0.92 && cz >= frontZCut) {
+        zone = ZONE_FRONT;
+      } else if (nz > 0.25 && cz > 0) {
+        // Front chamfered plastic/cardboard bevel lip around the cover!
+        zone = ZONE_LIP;
+      } else if (nx < -0.78 && Math.abs(nz) < 0.45) {
+        // Left spine edge (-X)
+        zone = ZONE_SPINE;
+      }
+
+      for (let k = 0; k < 3; k++) {
+        const vi = i + k;
+        zones[vi] = zone;
+        if (zone === ZONE_FRONT) {
+          const lx = (pos.getX(vi) + innerW / 2) / innerW;
+          const ly = (pos.getY(vi) - bevelS) / innerH;
+          frontLU[vi] = Math.max(0, Math.min(1, lx));
+          frontLV[vi] = Math.max(0, Math.min(1, ly));
+        }
+      }
+    }
+
+    const tpl = { geo, zones, frontLU, frontLV, w, h, d };
+    baseGeoCache.set(key, tpl);
+    return tpl;
+  }
+
+  /**
+   * Clones the cached beveled ExtrudeGeometry for `fmt` and maps its UVs to atlas slot `index`
+   * (front flat cap -> cover cell, front bevel lip -> shell edge tint, spine -> spineBg, shell -> shellColor).
+   */
+  function createSlottedBeveledGeo(index, fmt, boxScale) {
+    const tpl = getBeveledTemplate(fmt, boxScale);
+    const geo = tpl.geo.clone();
+
+    const cell = coverCell(index);
+    const pad = 3;
+    const u0 = (cell.x + pad) / ATLAS_SIZE;
+    const u1 = (cell.x + cell.w - pad) / ATLAS_SIZE;
+    const vTop = 1 - (cell.y + pad) / ATLAS_SIZE;
+    const vBot = 1 - (cell.y + cell.h - pad) / ATLAS_SIZE;
+
+    const shellUV = swatchCenterUV(index, SHELL_Y);
+    const lipUV = swatchCenterUV(index, LIP_Y);
+    const spineUV = swatchCenterUV(index, SPINE_Y);
+
+    const uv = geo.attributes.uv;
+    const { zones, frontLU, frontLV } = tpl;
+    for (let v = 0; v < uv.count; v++) {
+      const z = zones[v];
+      if (z === ZONE_FRONT) {
+        uv.setXY(v, u0 + frontLU[v] * (u1 - u0), vBot + frontLV[v] * (vTop - vBot));
+      } else if (z === ZONE_LIP) {
+        uv.setXY(v, lipUV.u, lipUV.v);
+      } else if (z === ZONE_SPINE) {
+        uv.setXY(v, spineUV.u, spineUV.v);
+      } else {
+        uv.setXY(v, shellUV.u, shellUV.v);
+      }
+    }
+    uv.needsUpdate = true;
+    return { geo, w: tpl.w, h: tpl.h, d: tpl.d };
+  }
+
+  /** Paints console shell, beveled lip-edge & spine solid swatches in the atlas bottom strip. */
   function paintSwatches(index, fmt) {
     const sx = index * SWATCH_STEP + 4;
     ctx.fillStyle = fmt.shellColor || "#1a1816";
     ctx.fillRect(sx, SHELL_Y, SWATCH_SIZE, SWATCH_SIZE);
+    ctx.fillStyle = fmt.shellEdge || fmt.shellColor || "#2c2824";
+    ctx.fillRect(sx, LIP_Y, SWATCH_SIZE, SWATCH_SIZE);
     ctx.fillStyle = fmt.spineBg || fmt.shellColor || "#1a1816";
     ctx.fillRect(sx, SPINE_Y, SWATCH_SIZE, SWATCH_SIZE);
     dirty = true;
   }
 
-  /** Draws an instant warm boutique typographic sleeve placeholder while cover art loads. */
+  /** Draws an instant clean modern sleeve placeholder while official cover art loads. */
   function paintPlaceholder(index, game, fmt) {
     const cell = coverCell(index);
     const { x, y, w, h } = cell;
@@ -134,7 +285,6 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
     ctx.rect(x, y, w, h);
     ctx.clip();
 
-    // Base cover backdrop tinted by console palette
     ctx.fillStyle = "#1b1714";
     ctx.fillRect(x, y, w, h);
 
@@ -145,18 +295,18 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
     ctx.fillStyle = fmt.headerFg || "#f2e7d0";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = '700 20px "JetBrains Mono", monospace';
+    ctx.font = '700 20px "Space Grotesk", "Inter", sans-serif';
     ctx.fillText(String(fmt.code || fmt.headerMark || "GAME"), x + w / 2, y + hdrH * 0.52, w - 24);
 
-    // Subtle hairline frame
-    ctx.strokeStyle = "rgba(210,174,104,0.38)";
-    ctx.lineWidth = 3;
+    // Subtle inset rule
+    ctx.strokeStyle = "rgba(210,174,104,0.32)";
+    ctx.lineWidth = 2;
     ctx.strokeRect(x + 12, y + hdrH + 12, w - 24, h - hdrH - 24);
 
-    // Wrapped title text
+    // Wrapped clean modern title
     const title = String((game && (game.name || game.title)) || "DOMINARIA");
-    ctx.fillStyle = "#efe3cc";
-    ctx.font = '400 24px "DM Serif Display", Georgia, serif';
+    ctx.fillStyle = "#efe5d4";
+    ctx.font = '700 22px "Space Grotesk", "Inter", "Plus Jakarta Sans", sans-serif';
     const words = title.split(/\s+/).filter(Boolean);
     const lines = [];
     let cur = "";
@@ -175,53 +325,12 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
     let ty = y + hdrH + (h - hdrH) * 0.36;
     lines.forEach((line) => {
       ctx.fillText(line, x + w / 2, ty, w - 38);
-      ty += 30;
+      ty += 29;
     });
 
     ctx.restore();
     paintSwatches(index, fmt);
     dirty = true;
-  }
-
-  /**
-   * Builds a BoxGeometry with pivot at bottom-center (y=0), front face (+Z) UV-mapped
-   * to atlas cover cell `index`, left face (-X) mapped to spine swatch, and remaining
-   * faces mapped to console shell swatch.
-   */
-  function buildBoxGeo(index, w, h, d) {
-    const geo = new THREE.BoxGeometry(w, h, d);
-    geo.translate(0, h / 2, 0);
-
-    const cell = coverCell(index);
-    const pad = 3;
-    const u0 = (cell.x + pad) / ATLAS_SIZE;
-    const u1 = (cell.x + cell.w - pad) / ATLAS_SIZE;
-    const vTop = 1 - (cell.y + pad) / ATLAS_SIZE;
-    const vBot = 1 - (cell.y + cell.h - pad) / ATLAS_SIZE;
-
-    const shellUV = swatchCenterUV(index, SHELL_Y);
-    const spineUV = swatchCenterUV(index, SPINE_Y);
-
-    const uv = geo.attributes.uv;
-    // Three.js BoxGeometry faces (4 verts each):
-    // 0..3: +X (right), 4..7: -X (left/spine), 8..11: +Y (top),
-    // 12..15: -Y (bottom), 16..19: +Z (FRONT), 20..23: -Z (back)
-    for (let v = 0; v < uv.count; v++) {
-      if (v >= 16 && v < 20) {
-        // Front cover (+Z)
-        const lu = uv.getX(v);
-        const lv = uv.getY(v);
-        uv.setXY(v, u0 + lu * (u1 - u0), vBot + lv * (vTop - vBot));
-      } else if (v >= 4 && v < 8) {
-        // Spine (-X)
-        uv.setXY(v, spineUV.u, spineUV.v);
-      } else {
-        // Shell sides / top / bottom / back
-        uv.setXY(v, shellUV.u, shellUV.v);
-      }
-    }
-    uv.needsUpdate = true;
-    return geo;
   }
 
   /** Asynchronously paints the official SVG cover sleeve into atlas cell `index`. */
@@ -230,7 +339,6 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
     const myGen = generation;
     const myToken = entry.token;
     const cell = coverCell(entry.index);
-    // Request crisp ~256x384 target scale (~2.2 px/mm) instead of full 7 px/mm print canvas
     Tex.renderFrontCanvas(entry.game, entry.fmt, { pxPerMm: 2.2 })
       .then((frontCanvas) => {
         if (!frontCanvas || myGen !== generation || entry.token !== myToken) return;
@@ -251,18 +359,18 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
       return slots(idx, total) || null;
     }
     // Convenience grid fallback when width / rowsY / perRow are supplied
-    const rowsY = (opts && opts.rowsY) || [1.12, 1.66];
+    const rowsY = (opts && opts.rowsY) || [1.08, 1.62];
     const perRow = (opts && opts.perRow) || Math.max(1, Math.ceil(total / rowsY.length));
-    const width = (opts && opts.width) || 4.0;
+    const width = (opts && opts.width) || 3.2;
     const row = Math.floor(idx / perRow);
     const col = idx % perRow;
     if (row >= rowsY.length) return null;
-    const span = Math.max(0.4, width - 0.48);
+    const span = (opts && opts.slotSpan != null) ? opts.slotSpan : Math.max(0.4, width - 0.56);
     const x = perRow > 1 ? -span / 2 + (col / (perRow - 1)) * span : 0;
     return {
       x,
       y: rowsY[row],
-      z: (opts && opts.z != null) ? opts.z : 0.0,
+      z: opts && opts.z != null ? opts.z : 0.0,
       ry: (opts && opts.ry) || 0,
     };
   }
@@ -277,8 +385,8 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
   }
 
   /**
-   * Populates the shelf section with up to `maxBoxes` real-scale game boxes.
-   * All boxes share the single 2048x2048 atlas texture & single MeshStandardMaterial.
+   * Populates the shelf section with up to `maxBoxes` beveled real-scale 3D exterior cases.
+   * All boxes share ONE 2048x2048 atlas texture & ONE MeshStandardMaterial.
    */
   function setGames(games, opts = {}) {
     clearBoxes();
@@ -295,8 +403,7 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
       if (!slot) continue;
 
       const fmt = pickFormat(game, platformOverride);
-      const { w, h, d } = dimsFor(fmt, boxScale);
-      const geo = buildBoxGeo(idx, w, h, d);
+      const { geo, w, h, d } = createSlottedBeveledGeo(idx, fmt, boxScale);
       const mesh = new THREE.Mesh(geo, material);
       mesh.castShadow = false;
       mesh.receiveShadow = false;
@@ -333,6 +440,7 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
         mesh,
         game,
         fmt,
+        boxScale,
         token: 1,
         animT: 0,
         delay: idx * 0.016,
@@ -343,13 +451,12 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
       paintCoverAsync(entry);
     }
 
-    // Flush placeholders cleanly on next frame
     sinceUpload = 1.0;
     return boxes.length;
   }
 
   /**
-   * Swaps a single box at `index` in-place (ideal for 10-Stamp "No lo he jugado" swaps!).
+   * Swaps a single box at `index` in-place (used for 10-Stamp "No lo he jugado" swaps).
    */
   function replaceBox(index, game, opts = {}) {
     const entry = boxes.find((b) => b.index === index);
@@ -366,18 +473,22 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
     }
 
     const platformOverride = opts.platformOverride || null;
-    const boxScale = opts.scale || scale;
+    const boxScale = opts.scale || entry.boxScale || scale;
     const fmt = pickFormat(game, platformOverride);
-    const { w, h, d } = dimsFor(fmt, boxScale);
 
-    // Update geometry if console dimensions changed
-    if (!entry.fmt || entry.fmt.id !== fmt.id) {
+    let { w, h, d } = dimsFor(fmt, boxScale);
+    if (!entry.fmt || entry.fmt.id !== fmt.id || entry.boxScale !== boxScale) {
+      const built = createSlottedBeveledGeo(entry.index, fmt, boxScale);
       entry.mesh.geometry.dispose();
-      entry.mesh.geometry = buildBoxGeo(entry.index, w, h, d);
+      entry.mesh.geometry = built.geo;
+      w = built.w;
+      h = built.h;
+      d = built.d;
     }
 
     entry.game = game;
     entry.fmt = fmt;
+    entry.boxScale = boxScale;
     entry.hidden = false;
     entry.mesh.visible = true;
     entry.animT = opts.grow === false ? 1 : 0;
@@ -434,7 +545,7 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
   }
 
   /**
-   * Per-frame animation & throttled atlas GPU upload (~7 Hz max while textures stream in).
+   * Per-frame animation & throttled atlas GPU upload (~7 Hz max while covers stream in).
    */
   function update(dt) {
     const step = Math.min(0.05, dt || 0.016);
@@ -452,7 +563,6 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
       }
       b.mesh.visible = true;
 
-      // Grow-in entrance animation
       if (b.delay > 0) {
         b.delay -= step;
       } else if (b.animT < 1) {
@@ -460,7 +570,6 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
         b.mesh.scale.y = Math.max(0.001, easeOutCubic(b.animT));
       }
 
-      // Smooth hover pull-out & forward tilt
       const ud = b.mesh.userData;
       const target = hoveredMesh === b.mesh ? 1 : 0;
       const nextHover = ud.hoverT + (target - ud.hoverT) * Math.min(1, step * 11);
@@ -478,6 +587,8 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
 
   function dispose() {
     clearBoxes();
+    baseGeoCache.forEach((tpl) => tpl.geo.dispose());
+    baseGeoCache.clear();
     material.dispose();
     atlas.dispose();
   }

@@ -1,17 +1,22 @@
 /*
- * DOMINARIA · 60 FPS Cozy 2-Room 3D Boutique Controller
+ * DOMINARIA · 60 FPS Cozy 2-Room 3D Boutique Controller (Swarm 2)
  *
  * Orchestrates:
  *   - 60 FPS WebGL renderer (pixelRatio <= 1.5, ZERO dynamic shadows, ACESFilmic exposure 0.90,
  *     visibilitychange pause/resume, full beforeunload disposal)
- *   - Single-atlas shelf sections (shelf-atlas.js) for Window, Recommendations, Catalogue Aisle & Diary 50/50
+ *   - Single-atlas beveled 3D shelf sections (shelf-atlas.js):
+ *       * Window showcase (8 boxes)
+ *       * 1-Screen Recommendations wall (2 rows x 6 boxes = 12, zero lateral scrolling!)
+ *       * Private Salon Diary 50/50 (3 bays x 3 rows = 27 boxes)
+ *   - Global Spotlight Quick Search (🔍 Buscar / Ctrl+K) across all 16,531 IGDB games ->
+ *     clicking any result opens that exact physical 3D case straight into your hand!
  *   - 100% diegetic spaces with ZERO hover tooltips & ZERO black modal drawers:
  *       * Reception Counter: Discoloco top-down fanned physical cards & paper slips (counter-desk.js)
- *       * 10-Stamp Corner: 3D framed Stamp Board + 12-box tasting shelf (welcome-corner.js)
- *       * Private Collector Salon: 26-Console Media Wall + interactive wall-mounted OLED TV (console-wall.js)
- *   - 100% centered, symmetrical cameras with smooth FOV interpolation & wall-safe CatmullRom splines
- *     routed cleanly through double glass doors [0, 1.56, 0] and semicircular arch [5.20, 1.54, -7.35]
- *   - True Shelf-to-Hand 3D Case Flight via DominariaCaseModal (100% WebGL + removable manual)
+ *       * 10-Stamp Corner: 3D framed Stamp Board + 12 beveled tasting boxes (welcome-corner.js)
+ *       * Private Collector Salon: Reimagined 26-Console Floating Media Wall + OLED TV (console-wall.js)
+ *   - Centered symmetrical cameras with human walking pace (~3.0 m/s, blended smootherstep,
+ *     Space fast-forward) & wall-safe CatmullRom splines through doors and semicircular arch
+ *   - True Shelf-to-Hand 3D Case Flight via DominariaCaseModal
  */
 import * as THREE from "../../vendor/three/three.module.min.js";
 import { createMuseumMaterials } from "./materials.js";
@@ -28,8 +33,17 @@ const Music = window.DominariaMusic;
 
 const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
+function proxiedCoverUrl(url) {
+  if (!url) return "";
+  const clean = String(url).trim();
+  if (clean.startsWith("https://images.igdb.com/igdb/image/upload/")) {
+    return `/api/cover-proxy?url=${encodeURIComponent(clean)}`;
+  }
+  return clean;
+}
+
 /* ============================================================================
- * 1. CENTERED SYMMETRICAL CAMERA POSES & WALL-SAFE SPLINE ROUTING
+ * 1. CENTERED SYMMETRICAL CAMERA POSES (7 ZONES) & WALL-SAFE SPLINE ROUTING
  * ============================================================================ */
 
 const ZONE_META = {
@@ -61,19 +75,13 @@ const ZONE_META = {
     room: "shop",
     page2d: "onboarding.html",
   },
+  // 1-screen centered framing on 2x6 = 12 beveled Recommendations wall (zero lateral scrolling!)
   shelf: {
-    pos: [-2.15, 1.50, -4.90],
-    look: [-5.10, 1.46, -4.90],
-    fov: 46,
+    pos: [-2.22, 1.54, -4.90],
+    look: [-4.92, 1.52, -4.90],
+    fov: 44,
     room: "shop",
     page2d: "shelf.html",
-  },
-  catalogue: {
-    pos: [3.52, 1.52, -3.20],
-    look: [1.95, 1.46, -3.20],
-    fov: 46,
-    room: "shop",
-    page2d: "catalogue.html",
   },
   salon_tv: {
     pos: [8.40, 1.48, -6.35],
@@ -91,15 +99,11 @@ const ZONE_META = {
   },
 };
 
-const STROLL_MIN_Z = -7.2;
-const STROLL_MAX_Z = -2.6;
-
 /**
  * Computes collision-free CatmullRom spline waypoints routed cleanly through:
  *   - Double walnut+glass entrance doors at [0, 1.56, 0] when crossing Exterior <-> Shop
  *   - Semicircular right-back arch at [5.20, 1.54, -7.35] when crossing Shop <-> Private Salon
- *   - Open south-back Catalogue Aisle mouth at [3.52, 1.54, -5.85] so the freestanding
- *     Catalogue West bookcase (X in [1.73..2.13], Z in [-5.0..-1.4]) is NEVER clipped.
+ *   - Open central shop floor (never clipping walls or reception counter)
  */
 function buildSplinePath(fromZone, toZone, currentPos, currentLook, destPose) {
   const ptsP = [currentPos.clone()];
@@ -113,27 +117,8 @@ function buildSplinePath(fromZone, toZone, currentPos, currentLook, destPose) {
     ptsL.push(v3(l));
   };
 
-  // Helper: route inside shop without clipping the freestanding Catalogue West bookcase
-  const exitCatalogueToShop = (toHub = false) => {
-    push([3.52, 1.54, -5.85], [1.2, 1.48, -6.2]);
-    if (toHub) push([0.35, 1.56, -5.70], [0.0, 1.54, -2.5]);
-  };
-  const enterCatalogueFromShop = () => {
-    push([3.52, 1.54, -5.85], [3.52, 1.48, -3.20]);
-  };
-
-  if (rFrom === rTo) {
-    // Same room: check freestanding Catalogue bookcase obstacle when moving inside Room 1
-    if (rFrom === "shop") {
-      if (fromZone === "catalogue" && toZone !== "catalogue") {
-        exitCatalogueToShop(toZone === "shelf");
-      } else if (fromZone !== "catalogue" && toZone === "catalogue") {
-        if (fromZone === "counter") push([1.6, 1.75, -6.1], [3.52, 1.50, -4.5]);
-        enterCatalogueFromShop();
-      }
-    }
-  } else {
-    // Step 1: Exit origin room toward central hub / portal
+  if (rFrom !== rTo) {
+    // Step 1: Exit origin room smoothly toward portal
     if (rFrom === "ext") {
       if (fromZone === "window") {
         push([-0.35, 1.56, 2.05], [0.0, 1.54, -2.5]);
@@ -142,21 +127,18 @@ function buildSplinePath(fromZone, toZone, currentPos, currentLook, destPose) {
       push([0.0, 1.56, 0.0], [0.0, 1.52, -4.8]);
       push([0.0, 1.56, -2.20], [0.0, 1.50, -6.4]);
     } else if (rFrom === "salon") {
-      // Always pass through the semicircular arch at [5.20, 1.54, -7.35]
       push([6.85, 1.54, -7.35], [3.2, 1.50, -7.35]);
       push([5.20, 1.54, -7.35], [1.6, 1.50, -7.35]);
       push([3.35, 1.54, -7.35], [0.0, 1.50, -6.2]);
     } else if (rFrom === "shop") {
-      if (fromZone === "catalogue") {
-        exitCatalogueToShop(rTo === "ext");
-      } else if (fromZone === "counter" && rTo === "ext") {
+      if (fromZone === "counter" && rTo === "ext") {
         push([0.0, 1.72, -5.10], [0.0, 1.56, 0.5]);
       } else if (fromZone === "welcome" && rTo === "salon") {
         push([0.2, 1.56, -5.85], [5.20, 1.52, -7.35]);
       }
     }
 
-    // Step 2: Traverse into destination room via its exact doorway / semicircular arch
+    // Step 2: Enter destination room through its exact doorway or semicircular arch
     if (rTo === "ext") {
       push([0.0, 1.56, -2.0], [0.0, 1.56, 2.5]);
       push([0.0, 1.56, 0.0], [0.0, 1.56, 4.2]);
@@ -168,15 +150,8 @@ function buildSplinePath(fromZone, toZone, currentPos, currentLook, destPose) {
       push([3.35, 1.54, -7.35], [7.2, 1.50, -7.35]);
       push([5.20, 1.54, -7.35], [8.40, 1.48, -7.35]);
       push([6.95, 1.54, -7.35], [destPose.look[0], destPose.look[1], destPose.look[2]]);
-    } else if (rTo === "shop") {
-      if (toZone === "catalogue") {
-        if (rFrom === "ext") {
-          push([0.2, 1.56, -5.50], [3.52, 1.50, -4.2]);
-        }
-        enterCatalogueFromShop();
-      } else if (toZone === "welcome" && rFrom === "salon") {
-        push([0.2, 1.56, -5.85], [-3.15, 1.50, -9.42]);
-      }
+    } else if (rTo === "shop" && rFrom === "salon" && toZone === "welcome") {
+      push([0.2, 1.56, -5.85], [-3.15, 1.50, -9.42]);
     }
   }
 
@@ -202,10 +177,30 @@ function buildSplinePath(fromZone, toZone, currentPos, currentLook, destPose) {
 function buildWindowSlots() {
   const xs = [-0.84, -0.28, 0.28, 0.84];
   const slots = [];
-  // Lower front tier (y = 0.735, z = +0.16)
   for (let c = 0; c < 4; c++) slots.push({ x: xs[c], y: 0.735, z: 0.16, ry: 0 });
-  // Upper rear tier (y = 1.074, z = -0.17)
   for (let c = 0; c < 4; c++) slots.push({ x: xs[c], y: 1.074, z: -0.17, ry: 0 });
+  return slots;
+}
+
+/**
+ * Computes 12 symmetrical slots (2 rows x 6 cols) matching recHolder's 3.44m 1-screen wall
+ * (rowsY = [1.08, 1.62], slotSpan = 2.65m, 0.53m pitch -> clean spacing even for wide N64 boxes!).
+ */
+function buildRecSlots() {
+  const rowsY = [1.08, 1.62];
+  const cols = 6;
+  const span = 2.65;
+  const slots = [];
+  for (let r = 0; r < rowsY.length; r++) {
+    for (let c = 0; c < cols; c++) {
+      slots.push({
+        x: -span / 2 + (c / (cols - 1)) * span,
+        y: rowsY[r],
+        z: 0.03,
+        ry: 0,
+      });
+    }
+  }
   return slots;
 }
 
@@ -309,29 +304,24 @@ async function bootMuseum() {
   camera.lookAt(camLook);
 
   /* ============================================================================
-   * 4. MOUNT SINGLE-ATLAS SHELVES, 26-CONSOLE MEDIA WALL, COUNTER & 10-STAMP CORNER
+   * 4. MOUNT SINGLE-ATLAS BEVELED SHELVES, 26-CONSOLE MEDIA WALL & DIEGETIC SPACES
    * ============================================================================ */
   const winSlots = buildWindowSlots();
+  const recSlots = buildRecSlots();
   const diarySlots = buildDiarySlots();
 
   const winShelf = createShelfSection({ THREE, F, Tex, maxAniso, maxBoxes: 8, scale: 0.00192 });
   museum.winHolder.add(winShelf.group);
 
-  const recShelf = createShelfSection({ THREE, F, Tex, maxAniso, maxBoxes: 24, scale: 0.00205 });
+  const recShelf = createShelfSection({ THREE, F, Tex, maxAniso, maxBoxes: 12, scale: 0.00215 });
   museum.recHolder.add(recShelf.group);
-
-  const catWestShelf = createShelfSection({ THREE, F, Tex, maxAniso, maxBoxes: 16, scale: 0.00205 });
-  museum.catWestHolder.add(catWestShelf.group);
-
-  const catEastShelf = createShelfSection({ THREE, F, Tex, maxAniso, maxBoxes: 16, scale: 0.00205 });
-  museum.catEastHolder.add(catEastShelf.group);
 
   const diaryShelf = createShelfSection({ THREE, F, Tex, maxAniso, maxBoxes: 27, scale: 0.00190 });
   museum.diaryHolder.add(diaryShelf.group);
 
-  const allBoxShelves = [winShelf, recShelf, catWestShelf, catEastShelf, diaryShelf];
+  const allBoxShelves = [winShelf, recShelf, diaryShelf];
 
-  // Physical 26-Console Media Wall + Interactive Wall-Mounted OLED TV
+  // Reimagined 26-Console Floating Walnut Media Wall + Interactive Wall-Mounted OLED TV
   const consoleWall = createConsoleWall({ THREE, mats, F });
   museum.consoleWallAnchor.add(consoleWall.group);
 
@@ -339,9 +329,6 @@ async function bootMuseum() {
    * 5. LIVE STATE & DIEGETIC CONTROLLERS
    * ============================================================================ */
   let currentZone = "entrance";
-  let shelfStrollZ = -4.90;
-  let catSide = "west"; // "west" | "east"
-
   let profile = null;
   let allPlatforms = [];
   let allMoods = [];
@@ -351,7 +338,6 @@ async function bootMuseum() {
   let salonHint = "";
 
   const recState = { platform: "__mine__", mood: "", mode: "discover", diverse: true };
-  const catState = { search: "", platform: "", page: 1 };
   const colState = { view: "unified", platform: "" };
 
   const streetCta = document.getElementById("s3d-street-cta");
@@ -397,7 +383,7 @@ async function bootMuseum() {
     },
   });
 
-  // Discoloco-Style 3D 10-Stamp Onboarding Corner (3D stamp board + 12 tasting boxes)
+  // Discoloco-Style 3D 10-Stamp Onboarding Corner (3D stamp board + 12 beveled tasting boxes)
   const welcomeCorner = createWelcomeCorner({
     THREE,
     mats,
@@ -420,26 +406,208 @@ async function bootMuseum() {
     },
   });
 
-  function activePoseFor(zone) {
-    if (zone === "shelf") {
-      return {
-        pos: [-2.15, 1.50, shelfStrollZ],
-        look: [-5.10, 1.46, shelfStrollZ],
-        fov: ZONE_META.shelf.fov,
-      };
-    }
-    if (zone === "catalogue") {
-      return {
-        pos: [3.52, 1.52, -3.20],
-        look: [catSide === "west" ? 1.95 : 5.10, 1.46, -3.20],
-        fov: ZONE_META.catalogue.fov,
-      };
-    }
-    return ZONE_META[zone];
+  /* ============================================================================
+   * 6. GLOBAL SPOTLIGHT QUICK SEARCH (🔍 Buscar / Ctrl+K -> 3D Case-in-Hand!)
+   * ============================================================================ */
+  const searchOverlay = document.getElementById("s3d-search-overlay");
+  const searchScrim = document.getElementById("s3d-search-scrim");
+  const searchInput = document.getElementById("s3d-search-input");
+  const searchPlat = document.getElementById("s3d-search-plat");
+  const searchClose = document.getElementById("s3d-search-close");
+  const searchMeta = document.getElementById("s3d-search-meta");
+  const searchResultsEl = document.getElementById("s3d-search-results");
+  const searchBtn = document.getElementById("s3d-search-btn");
+
+  let searchOpen = false;
+  let searchItems = [];
+  let searchActiveIdx = -1;
+  let searchToken = 0;
+  let searchDebounce = null;
+
+  function populateSearchPlatforms() {
+    if (!searchPlat) return;
+    const prev = searchPlat.value;
+    searchPlat.innerHTML = [
+      `<option value="">Todas las consolas</option>`,
+      ...allPlatforms.map((p) => `<option value="${S.esc(p.code)}">${S.esc(p.name)}</option>`),
+    ].join("");
+    if (prev) searchPlat.value = prev;
   }
 
+  function pickSearchPlatform(game) {
+    const filterPlat = searchPlat ? searchPlat.value : "";
+    if (filterPlat) return filterPlat;
+    const plats = Array.isArray(game.platforms) ? game.platforms : [];
+    const owned = (profile && Array.isArray(profile.owned_platforms)) ? profile.owned_platforms : [];
+    const ownedHit = plats.find((p) => owned.includes(p));
+    return (
+      ownedHit ||
+      (game.my_entry && game.my_entry.platform) ||
+      game.platform ||
+      plats[0] ||
+      (F && F.getFormat ? F.getFormat(game.case_format || "pc_dvd").code : "PC")
+    );
+  }
+
+  function openGameFromSearch(game) {
+    if (!game) return;
+    const platform = pickSearchPlatform(game);
+    closeQuickSearch();
+    if (Music) Music.playTick();
+    if (window.DominariaCaseModal) {
+      window.DominariaCaseModal.open(game, {
+        platform,
+        onSaved: () => refreshAll(),
+      });
+    }
+  }
+
+  function renderSearchResults() {
+    searchResultsEl.innerHTML = "";
+    if (!searchItems.length) {
+      searchResultsEl.innerHTML = `<div class="s3d-search-empty">No se encontraron videojuegos con ese filtro.</div>`;
+      return;
+    }
+
+    searchItems.forEach((game, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `s3d-search-item${idx === searchActiveIdx ? " is-selected" : ""}`;
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", String(idx === searchActiveIdx));
+
+      const coverSrc = proxiedCoverUrl(game.cover_url);
+      const thumbHtml = coverSrc
+        ? `<img class="s3d-search-thumb" src="${S.esc(coverSrc)}" alt="" loading="lazy" />`
+        : `<div class="s3d-search-thumb" aria-hidden="true"></div>`;
+
+      const platsText = Array.isArray(game.platforms) && game.platforms.length
+        ? game.platforms.slice(0, 4).join(" · ") + (game.platforms.length > 4 ? ` +${game.platforms.length - 4}` : "")
+        : game.platform || "PC";
+      const subText = `${game.release_year || "—"} · ${platsText}`;
+
+      const badges = [];
+      if (game.my_entry && game.my_entry.tier) {
+        badges.push(`<span class="s3d-search-badge s3d-search-badge--accent">${S.esc(game.my_entry.tier)}</span>`);
+      }
+      if (game.critic_score != null) {
+        badges.push(`<span class="s3d-search-badge">${Math.round(Number(game.critic_score))}/100</span>`);
+      }
+
+      btn.innerHTML = `
+        ${thumbHtml}
+        <span class="s3d-search-info">
+          <span class="s3d-search-title">${S.esc(game.name)}</span>
+          <span class="s3d-search-sub">${S.esc(subText)}</span>
+        </span>
+        <span class="s3d-search-badges">${badges.join("")}</span>`;
+
+      btn.addEventListener("mouseenter", () => {
+        searchActiveIdx = idx;
+        syncSearchSelection();
+      });
+      btn.addEventListener("click", () => openGameFromSearch(game));
+      searchResultsEl.appendChild(btn);
+    });
+  }
+
+  function syncSearchSelection() {
+    searchResultsEl.querySelectorAll(".s3d-search-item").forEach((el, idx) => {
+      const active = idx === searchActiveIdx;
+      el.classList.toggle("is-selected", active);
+      el.setAttribute("aria-selected", String(active));
+      if (active) el.scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  async function runQuickSearch() {
+    const token = ++searchToken;
+    const q = searchInput.value.trim();
+    const plat = searchPlat.value;
+    searchMeta.textContent = q ? `Buscando «${q}»…` : "Cargando destacados del catálogo…";
+
+    try {
+      const resp = await S.listGames({
+        search: q || undefined,
+        platform: plat || undefined,
+        page_size: 12,
+        order: "most_rated",
+      });
+      if (token !== searchToken || !searchOpen) return;
+      searchItems = (resp && Array.isArray(resp.games)) ? resp.games : [];
+      searchActiveIdx = searchItems.length ? 0 : -1;
+      const total = resp && resp.total != null ? Number(resp.total) : searchItems.length;
+      searchMeta.textContent = q
+        ? `${total.toLocaleString("es-ES")} resultados · clic o Enter para abrir caja 3D`
+        : `${total.toLocaleString("es-ES")} juegos en archivo · escribe un título o pulsa para coger la caja 3D`;
+      renderSearchResults();
+    } catch {
+      if (token !== searchToken || !searchOpen) return;
+      searchItems = [];
+      searchActiveIdx = -1;
+      searchMeta.textContent = "No se pudo consultar el catálogo en este momento.";
+      renderSearchResults();
+    }
+  }
+
+  function openQuickSearch() {
+    if (document.querySelector(".dom-case-overlay")) return;
+    searchOpen = true;
+    clearAllHovers();
+    searchOverlay.hidden = false;
+    requestAnimationFrame(() => {
+      searchInput.focus();
+      searchInput.select();
+    });
+    runQuickSearch();
+  }
+
+  function closeQuickSearch() {
+    if (!searchOpen) return;
+    searchOpen = false;
+    searchToken++;
+    if (searchDebounce) {
+      clearTimeout(searchDebounce);
+      searchDebounce = null;
+    }
+    searchOverlay.hidden = true;
+  }
+
+  searchBtn.addEventListener("click", () => {
+    if (searchOpen) closeQuickSearch();
+    else openQuickSearch();
+  });
+  searchScrim.addEventListener("click", closeQuickSearch);
+  searchClose.addEventListener("click", closeQuickSearch);
+
+  searchInput.addEventListener("input", () => {
+    if (searchDebounce) clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(runQuickSearch, 200);
+  });
+  searchPlat.addEventListener("change", () => {
+    if (searchDebounce) clearTimeout(searchDebounce);
+    runQuickSearch();
+  });
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && searchItems.length) {
+      e.preventDefault();
+      searchActiveIdx = (searchActiveIdx + 1) % searchItems.length;
+      syncSearchSelection();
+    } else if (e.key === "ArrowUp" && searchItems.length) {
+      e.preventDefault();
+      searchActiveIdx = (searchActiveIdx - 1 + searchItems.length) % searchItems.length;
+      syncSearchSelection();
+    } else if (e.key === "Enter" && searchActiveIdx >= 0 && searchItems[searchActiveIdx]) {
+      e.preventDefault();
+      openGameFromSearch(searchItems[searchActiveIdx]);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      closeQuickSearch();
+    }
+  });
+
   /* ============================================================================
-   * 6. LIVE API DATA LOADERS
+   * 7. LIVE API DATA LOADERS
    * ============================================================================ */
 
   async function refreshAll() {
@@ -447,7 +615,7 @@ async function bootMuseum() {
     updateMemberPill();
     consoleWall.setOwned((profile && profile.owned_platforms) || []);
     counterDesk.refresh(profile);
-    await Promise.all([loadRecs(), loadCatalogue(), loadCollection()]);
+    await Promise.all([loadRecs(), loadCollection()]);
     if (currentZone === "welcome") {
       welcomeCorner.show(profile);
     }
@@ -458,52 +626,23 @@ async function bootMuseum() {
     const pv = recState.platform;
     const useMine = pv === "__mine__" && Boolean(profile && profile.owned_platforms && profile.owned_platforms.length);
     const resp = await S.recommend({
-      n: 20,
+      n: 12,
       mode: recState.mode,
       diverse_franchises: recState.diverse,
       use_my_platforms: useMine,
       platforms: pv === "__mine__" || pv === "__all__" ? null : [pv],
       mood: recState.mood || null,
     }).catch(() => ({ recommendations: [] }));
-    const recs = resp.recommendations || [];
+    const recs = (resp.recommendations || []).slice(0, 12);
     const platOverride = pv !== "__mine__" && pv !== "__all__" ? pv : null;
 
     recShelf.setGames(recs, {
-      width: 6.4,
-      rowsY: [1.12, 1.66],
-      perRow: 10,
-      z: 0.03,
+      slots: recSlots,
+      scale: 0.00215,
       platformOverride: platOverride,
     });
     winShelf.setGames(recs.slice(0, 8), {
       slots: winSlots,
-      platformOverride: platOverride,
-    });
-  }
-
-  async function loadCatalogue() {
-    const resp = await S.listGames({
-      search: catState.search || undefined,
-      platform: catState.platform || undefined,
-      page: catState.page,
-      page_size: 24,
-      order: "most_rated",
-    }).catch(() => ({ games: [] }));
-    const items = resp.games || [];
-    const platOverride = catState.platform || null;
-
-    catWestShelf.setGames(items.slice(0, 12), {
-      width: 3.45,
-      rowsY: [1.12, 1.66],
-      perRow: 6,
-      z: 0.03,
-      platformOverride: platOverride,
-    });
-    catEastShelf.setGames(items.slice(12, 24), {
-      width: 3.45,
-      rowsY: [1.12, 1.66],
-      perRow: 6,
-      z: 0.03,
       platformOverride: platOverride,
     });
   }
@@ -538,7 +677,7 @@ async function bootMuseum() {
   }
 
   /* ============================================================================
-   * 7. MINIMAL CONTEXTUAL BOTTOM BAR (ZERO HOVER BUBBLES, ZERO BLACK DRAWERS)
+   * 8. MINIMAL CONTEXTUAL BOTTOM BAR (ZERO HOVER BUBBLES, ZERO BLACK DRAWERS)
    * ============================================================================ */
 
   function renderUI() {
@@ -585,10 +724,9 @@ async function bootMuseum() {
         ),
       ].join("");
 
+      // All 12 recommendations fit on ONE centered screen — zero lateral stroll controls!
       dockEl.innerHTML = `
         <span class="s3d-dock__title">Recomendados</span>
-        <button type="button" class="s3d-pill-btn" id="d-stroll-l" title="Pasear izquierda">←</button>
-        <button type="button" class="s3d-pill-btn" id="d-stroll-r" title="Pasear derecha">→</button>
         <select id="d-r-mode" aria-label="Modo">
           <option value="discover" ${recState.mode === "discover" ? "selected" : ""}>Descubrir</option>
           <option value="backlog" ${recState.mode === "backlog" ? "selected" : ""}>Backlog</option>
@@ -598,8 +736,6 @@ async function bootMuseum() {
         <label class="s3d-check">
           <input type="checkbox" id="d-r-div" ${recState.diverse ? "checked" : ""} /> Anti-saga
         </label>`;
-      dockEl.querySelector("#d-stroll-l").addEventListener("click", () => strollShelf(-1.15));
-      dockEl.querySelector("#d-stroll-r").addEventListener("click", () => strollShelf(1.15));
       dockEl.querySelector("#d-r-mode").addEventListener("change", (e) => {
         recState.mode = e.target.value;
         loadRecs();
@@ -615,62 +751,6 @@ async function bootMuseum() {
       dockEl.querySelector("#d-r-div").addEventListener("change", (e) => {
         recState.diverse = e.target.checked;
         loadRecs();
-      });
-      return;
-    }
-
-    if (currentZone === "catalogue") {
-      const platOpts = [
-        `<option value="">Todas las consolas</option>`,
-        ...allPlatforms.map(
-          (p) =>
-            `<option value="${S.esc(p.code)}" ${catState.platform === p.code ? "selected" : ""}>${S.esc(p.name)}</option>`
-        ),
-      ].join("");
-
-      dockEl.innerHTML = `
-        <span class="s3d-dock__title">Catálogo</span>
-        <button type="button" class="s3d-pill-btn s3d-pill-btn--gold" id="d-turn-cat">⟲ Girar 180°</button>
-        <input type="text" id="d-c-search" value="${S.esc(catState.search)}" placeholder="Buscar entre 16.531 juegos..." style="width:195px" />
-        <select id="d-c-plat" aria-label="Consola">${platOpts}</select>
-        <button type="button" class="s3d-pill-btn" id="d-c-prev" ${catState.page <= 1 ? "disabled" : ""}>←</button>
-        <span class="s3d-mono">Estante ${catState.page}</span>
-        <button type="button" class="s3d-pill-btn" id="d-c-next">→</button>`;
-
-      dockEl.querySelector("#d-turn-cat").addEventListener("click", () => {
-        catSide = catSide === "west" ? "east" : "west";
-        turnCatalogue180();
-      });
-      let searchDebounce = null;
-      dockEl.querySelector("#d-c-search").addEventListener("input", (e) => {
-        catState.search = e.target.value.trim();
-        catState.page = 1;
-        if (searchDebounce) clearTimeout(searchDebounce);
-        searchDebounce = setTimeout(() => {
-          loadCatalogue();
-          const label = dockEl.querySelector(".s3d-mono");
-          if (label) label.textContent = `Estante ${catState.page}`;
-          const prev = dockEl.querySelector("#d-c-prev");
-          if (prev) prev.disabled = catState.page <= 1;
-        }, 240);
-      });
-      dockEl.querySelector("#d-c-plat").addEventListener("change", (e) => {
-        catState.platform = e.target.value;
-        catState.page = 1;
-        loadCatalogue();
-        renderUI();
-      });
-      dockEl.querySelector("#d-c-prev").addEventListener("click", () => {
-        if (catState.page > 1) {
-          catState.page--;
-          loadCatalogue();
-          renderUI();
-        }
-      });
-      dockEl.querySelector("#d-c-next").addEventListener("click", () => {
-        catState.page++;
-        loadCatalogue();
-        renderUI();
       });
       return;
     }
@@ -794,10 +874,11 @@ async function bootMuseum() {
   }
 
   /* ============================================================================
-   * 8. CINEMATIC CATMULL-ROM SPLINES, FOV INTERPOLATION & ZONE TRANSITIONS
+   * 9. HUMAN WALKING PACE SPLINES (~3.0 m/s), FOV LERP & ZONE TRANSITIONS
    * ============================================================================ */
 
   let activeSpline = null;
+  let splineFastForward = false;
   let doorTarget = 0;
   let doorOpen = 0;
   let doorCloseTimer = null;
@@ -815,6 +896,7 @@ async function bootMuseum() {
   }
 
   function startSpline(ptsP, ptsL, dur, destFov) {
+    splineFastForward = false;
     if (ptsP.length < 2) {
       if (destFov != null) targetFov = destFov;
       if (!arrivalTriggered) {
@@ -829,28 +911,6 @@ async function bootMuseum() {
     activeSpline = { curveP, curveL, t: 0, dur };
   }
 
-  function smoothMoveTo(pose, dur = 0.56) {
-    startSpline([camPos.clone(), v3(pose.pos)], [camLook.clone(), v3(pose.look)], dur, pose.fov);
-  }
-
-  /** Clean 180-degree horizontal swivel inside the Catalogue Aisle (never pitches through floor!). */
-  function turnCatalogue180() {
-    const dest = activePoseFor("catalogue");
-    const midLook = new THREE.Vector3(3.52, 1.48, -1.65);
-    startSpline(
-      [camPos.clone(), v3(dest.pos), v3(dest.pos)],
-      [camLook.clone(), midLook, v3(dest.look)],
-      0.72,
-      dest.fov
-    );
-  }
-
-  function strollShelf(dz) {
-    if (currentZone !== "shelf") return;
-    shelfStrollZ = Math.max(STROLL_MIN_Z, Math.min(STROLL_MAX_Z, shelfStrollZ + dz));
-    smoothMoveTo(activePoseFor("shelf"), 0.42);
-  }
-
   function clearAllHovers() {
     hoveredTarget = null;
     for (const s of allBoxShelves) s.setHover(null);
@@ -861,6 +921,8 @@ async function bootMuseum() {
 
   function goTo(zone) {
     if (!ZONE_META[zone]) return;
+    if (searchOpen) closeQuickSearch();
+
     const prevZone = currentZone;
     const prevOutside = ZONE_META[prevZone].room === "ext";
     const nextOutside = ZONE_META[zone].room === "ext";
@@ -872,7 +934,7 @@ async function bootMuseum() {
       doorCloseTimer = setTimeout(() => {
         doorTarget = 0;
         doorCloseTimer = null;
-      }, 2800);
+      }, 3400);
     }
 
     if (prevZone === "counter" && zone !== "counter") counterDesk.hide();
@@ -889,9 +951,9 @@ async function bootMuseum() {
     if (Music) Music.setPlace(zone);
     renderUI();
 
-    const destPose = activePoseFor(zone);
+    const destPose = ZONE_META[zone];
     if (prevZone === zone) {
-      smoothMoveTo(destPose, 0.45);
+      startSpline([camPos.clone(), v3(destPose.pos)], [camLook.clone(), v3(destPose.look)], 0.75, destPose.fov);
       arrivalTriggered = true;
       onZoneArrive(zone);
       return;
@@ -900,12 +962,13 @@ async function bootMuseum() {
     const { ptsP, ptsL } = buildSplinePath(prevZone, zone, camPos, camLook, destPose);
     let totalDist = 0;
     for (let i = 1; i < ptsP.length; i++) totalDist += ptsP[i].distanceTo(ptsP[i - 1]);
-    const dur = Math.max(0.62, Math.min(1.95, totalDist * 0.14));
+    // Calm, readable human walking pace (~3.0 m/s; ~3.2-4.2s across rooms, ~0.75-0.9s adjacent)
+    const dur = Math.max(0.75, Math.min(4.2, totalDist / 3.0));
     startSpline(ptsP, ptsL, dur, destPose.fov);
   }
 
   /* ============================================================================
-   * 9. HUD & INTERACTIVE 3D RAYCASTING (ZERO HOVER BUBBLES!)
+   * 10. HUD, SHORTCUTS (Ctrl+K, Space, Esc) & INTERACTIVE 3D RAYCASTING
    * ============================================================================ */
 
   document.getElementById("s3d-enter-btn").addEventListener("click", () => {
@@ -927,17 +990,32 @@ async function bootMuseum() {
     audioBtn.classList.toggle("is-on", on);
   });
 
-  // Wheel & Arrow keys smoothly stroll along the Recommendations wall
-  const onWheel = (e) => {
-    if (currentZone !== "shelf" || document.querySelector(".dom-case-overlay")) return;
-    strollShelf(e.deltaY > 0 ? 0.68 : -0.68);
-  };
-  window.addEventListener("wheel", onWheel, { passive: true });
-
   const onKeyDown = (e) => {
+    // Global Spotlight Quick Search shortcut: Ctrl+K or Cmd+K
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (searchOpen) closeQuickSearch();
+      else openQuickSearch();
+      return;
+    }
+
+    if (searchOpen) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeQuickSearch();
+      }
+      return;
+    }
+
     if (document.querySelector(".dom-case-overlay") || e.target.closest("input,textarea,select")) return;
-    if (currentZone === "shelf" && e.key === "ArrowLeft") strollShelf(-0.95);
-    if (currentZone === "shelf" && e.key === "ArrowRight") strollShelf(0.95);
+
+    // Gentle fast-forward on Space during long walks
+    if (e.code === "Space" && activeSpline) {
+      e.preventDefault();
+      splineFastForward = true;
+      return;
+    }
+
     if (currentZone === "salon_tv" && e.key === "Escape") {
       if (consoleWall.isEditMode()) {
         consoleWall.setEditMode(false);
@@ -993,8 +1071,6 @@ async function bootMuseum() {
     }
 
     list.push(...recShelf.getPickables());
-    list.push(...catWestShelf.getPickables());
-    list.push(...catEastShelf.getPickables());
     list.push(...welcomeCorner.getPickables());
     for (const obj of museum.interactables) {
       const kind = obj.userData.interact && obj.userData.interact.type;
@@ -1016,6 +1092,7 @@ async function bootMuseum() {
     mouseNY = (e.clientY / window.innerHeight) * 2 - 1;
 
     if (
+      searchOpen ||
       document.querySelector(".dom-case-overlay") ||
       e.target !== renderer.domElement ||
       activeSpline
@@ -1088,7 +1165,7 @@ async function bootMuseum() {
   }
 
   const onCanvasClick = () => {
-    if (!hoveredTarget || document.querySelector(".dom-case-overlay") || activeSpline) return;
+    if (!hoveredTarget || searchOpen || document.querySelector(".dom-case-overlay") || activeSpline) return;
     const target = hoveredTarget;
 
     // 1. 10-Stamp Onboarding Tasting Box -> compact paper rating slip
@@ -1102,7 +1179,7 @@ async function bootMuseum() {
       return;
     }
 
-    // 2. TRUE SEAMLESS SHELF-TO-HAND 3D BOX FLIGHT (Window, Recommended, Catalogue, Diary)
+    // 2. TRUE SEAMLESS SHELF-TO-HAND 3D BOX FLIGHT (Window, Recommended, Diary)
     if (target.userData.isGameBox && ownerShelf) {
       const { game, platform } = target.userData;
       const fromRect = projectBoxRect(target, camera, renderer.domElement);
@@ -1119,7 +1196,7 @@ async function bootMuseum() {
       return;
     }
 
-    // 3. 26-Console Media Wall & Wall-Mounted OLED TV
+    // 3. 26-Console Floating Media Wall & Wall-Mounted OLED TV
     if (target.userData.isConsoleCubby || target.userData.isConsoleWallTV) {
       if (currentZone !== "salon_tv") {
         goTo("salon_tv");
@@ -1167,7 +1244,7 @@ async function bootMuseum() {
   window.addEventListener("resize", onResize);
 
   /* ============================================================================
-   * 10. 60 FPS ANIMATION LOOP WITH VISIBILITY PAUSE & CLEAN DISPOSAL
+   * 11. 60 FPS ANIMATION LOOP WITH VISIBILITY PAUSE & CLEAN DISPOSAL
    * ============================================================================ */
   const clock = new THREE.Clock();
   let rafId = null;
@@ -1182,7 +1259,7 @@ async function bootMuseum() {
 
     const dt = Math.min(0.05, clock.getDelta());
 
-    // Animate outdoor evening rain ONLY when exterior is visible (saves CPU inside rooms!)
+    // Animate outdoor evening rain ONLY when exterior is visible
     if (ZONE_META[currentZone].room === "ext" || activeSpline) {
       const rp = museum.rainGeo.attributes.position.array;
       for (let i = 0; i < museum.RAIN_N; i++) {
@@ -1205,20 +1282,23 @@ async function bootMuseum() {
       museum.rightDoorPivot.rotation.y = doorOpen * 1.56;
     }
 
-    // Wall-safe CatmullRom spline camera travel
+    // Calm human-pace CatmullRom spline camera travel (Space gently fast-forwards)
     if (activeSpline) {
-      activeSpline.t += dt / activeSpline.dur;
+      const paceMul = splineFastForward ? 3.4 : 1.0;
+      activeSpline.t += (dt * paceMul) / activeSpline.dur;
       const u = Math.min(1, activeSpline.t);
-      const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      const smoother = u * u * u * (u * (u * 6 - 15) + 10);
+      const ease = 0.35 * u + 0.65 * smoother;
       activeSpline.curveP.getPoint(ease, camPos);
       activeSpline.curveL.getPoint(ease, camLook);
 
-      if (!arrivalTriggered && u >= 0.86) {
+      if (!arrivalTriggered && u >= 0.88) {
         arrivalTriggered = true;
         onZoneArrive(currentZone);
       }
       if (u >= 1) {
         activeSpline = null;
+        splineFastForward = false;
         if (!arrivalTriggered) {
           arrivalTriggered = true;
           onZoneArrive(currentZone);
@@ -1228,18 +1308,18 @@ async function bootMuseum() {
 
     // Smooth per-zone FOV interpolation
     if (Math.abs(camera.fov - targetFov) > 0.02) {
-      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 6.5);
+      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 6.0);
       camera.updateProjectionMatrix();
     }
 
-    // Subtle human parallax while standing still (locked steady at top-down Counter & 10-Stamp Wall!)
-    const steadyZone = currentZone === "counter" || currentZone === "welcome";
-    const px = activeSpline || steadyZone ? 0 : mouseNX * 0.10;
-    const py = activeSpline || steadyZone ? 0 : -mouseNY * 0.06;
-    camera.position.set(camPos.x + px * 0.20, camPos.y + py * 0.12, camPos.z);
+    // Subtle human parallax while standing still (locked steady at Counter & 10-Stamp Wall!)
+    const steadyZone = currentZone === "counter" || currentZone === "welcome" || searchOpen;
+    const px = activeSpline || steadyZone ? 0 : mouseNX * 0.09;
+    const py = activeSpline || steadyZone ? 0 : -mouseNY * 0.05;
+    camera.position.set(camPos.x + px * 0.18, camPos.y + py * 0.10, camPos.z);
     camera.lookAt(camLook.x + px, camLook.y + py, camLook.z);
 
-    // Update single-atlas shelf sections, 10-Stamp Corner & 26-Console Media Wall
+    // Update single-atlas beveled shelf sections, 10-Stamp Corner & 26-Console Media Wall
     for (const shelf of allBoxShelves) shelf.update(dt);
     welcomeCorner.update(dt);
     consoleWall.update(dt);
@@ -1249,7 +1329,7 @@ async function bootMuseum() {
 
   function startLoop() {
     if (disposed || rafId !== null || document.hidden) return;
-    clock.getDelta(); // Discard elapsed paused time cleanly
+    clock.getDelta();
     rafId = requestAnimationFrame(animate);
   }
 
@@ -1273,10 +1353,10 @@ async function bootMuseum() {
       rafId = null;
     }
     if (doorCloseTimer) clearTimeout(doorCloseTimer);
+    if (searchDebounce) clearTimeout(searchDebounce);
 
     document.removeEventListener("visibilitychange", onVisibilityChange);
     window.removeEventListener("resize", onResize);
-    window.removeEventListener("wheel", onWheel);
     window.removeEventListener("keydown", onKeyDown);
     renderer.domElement.removeEventListener("pointermove", onPointerMove);
     renderer.domElement.removeEventListener("click", onCanvasClick);
@@ -1307,7 +1387,7 @@ async function bootMuseum() {
 
   startLoop();
 
-  // Fetch initial metadata + stock all 4 shelf sections, 10-Stamp Corner & 26-Console Media Wall
+  // Fetch initial metadata + populate Quick Search consoles, shelves, 10-Stamp Corner & 26-Console Wall
   const [platsResp, moodsResp, demosResp] = await Promise.all([
     S.getPlatforms().catch(() => ({ platforms: [] })),
     S.getMoods().catch(() => ({ moods: {} })),
@@ -1316,6 +1396,7 @@ async function bootMuseum() {
   allPlatforms = platsResp.platforms || [];
   allMoods = Object.keys(moodsResp.moods || {});
   demoUsers = demosResp.demo_users || [];
+  populateSearchPlatforms();
 
   await Promise.all([refreshAll(), welcomeCorner.prepare()]);
 

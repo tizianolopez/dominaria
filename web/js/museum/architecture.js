@@ -8,11 +8,14 @@
  *      outdoor-only subtle evening rain lines.
  *   1. Room 1 · Main Boutique Shop (X in [-5.2, +5.2], Z in [-9.6, 0.0]):
  *      - Warm matte herringbone parquet floor, fluted walnut wainscoting & dark plaster
- *      - Left Wall (X=-5.10, Z in [-8.2, -1.6]): built-in Recommendations wall (6.6m) -> recHolder
+ *      - Left Wall (X=-5.10, Z=-4.90, length 3.44m, facing +X): 1-Screen Recommendations
+ *        showcase sized cleanly for 2 rows x 6 beveled cases (12 visible at once, rowsY=[1.08, 1.62])
+ *        -> recHolder
  *      - Back-Left (X=-3.15, Z=-9.42, facing +Z): clean 2.9m recessed bay -> welcomeAnchor
  *      - Back-Center (X=0.0, Z=-7.35, facing +Z): matte walnut reception counter (Y=1.02m top)
- *      - Right-Front (X in [+1.95, +5.10], Z in [-5.0, -1.4]): double-sided Catalogue Aisle
- *        -> catWestHolder (X=+1.95 facing +X) & catEastHolder (X=+5.02 facing -X)
+ *      - Right Side (X in [+1.8, +5.2], Z in [-5.0, -0.4]): open calm walnut & fluted boutique
+ *        lounge transition with framed minimalist architectural print & low walnut gallery bench
+ *        leading cleanly to the semicircular arch
  *      - Right-Back Semicircular Arch at X=+5.20, Z=-7.35 (W=2.2m, peak 3.05m) into Room 2
  *   2. Room 2 · Private Collector Salon (X in [+5.2, +11.6], Z in [-10.4, -4.2]):
  *      - Matte dark slate tile floor, vertical fluted walnut walls, recessed brass downlights
@@ -28,7 +31,7 @@
  */
 import * as THREE from "../../vendor/three/three.module.min.js";
 import { mergeGeometries } from "../../vendor/three/BufferGeometryUtils.js";
-import { makeBrassPlaqueMat, makeFacadeSignMat } from "./materials.js";
+import { makeCanvasTex, makeBrassPlaqueMat, makeFacadeSignMat } from "./materials.js";
 import { loadGLTFModel, buildLightweightLantern, buildCounterDeskProp } from "./props.js";
 
 const CEIL_H = 3.55;
@@ -45,7 +48,6 @@ function createBatcher() {
     const g = geo.index ? geo.toNonIndexed() : geo;
     if (g !== geo) geo.dispose();
 
-    // Ensure matching attribute set (position, normal, uv) for mergeGeometries
     if (!g.attributes.normal) g.computeVertexNormals();
     if (!g.attributes.uv) {
       g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
@@ -101,7 +103,6 @@ function addSemicircularArchWall(batch, { x, z, ry, width, height, thickness, ar
   const r = archW / 2;
   const springY = peakY - r;
 
-  // Single continuous CCW contour with semicircular arch cutout
   const shape = new THREE.Shape();
   shape.moveTo(-width / 2, 0);
   shape.lineTo(-r, 0);
@@ -126,7 +127,6 @@ function addSemicircularArchWall(batch, { x, z, ry, width, height, thickness, ar
   uv.needsUpdate = true;
   batch.addGeo(wallGeo, wallMat, { x, y: 0, z, ry });
 
-  // Sculpted walnut architrave molding hugging the semicircular opening on both faces
   const trimW = 0.12;
   const trimShape = new THREE.Shape();
   trimShape.moveTo(-r - trimW, 0);
@@ -147,14 +147,13 @@ function addSemicircularArchWall(batch, { x, z, ry, width, height, thickness, ar
   trimGeo.translate(0, 0, -(thickness + 0.05) / 2);
   batch.addGeo(trimGeo, trimMat, { x, y: 0, z, ry });
 
-  // Brushed brass keystone accent at arch peak
   batch.box(0.14, 0.12, thickness + 0.09, brassMat, x, peakY + 0.05, z, { ry });
 }
 
 /**
  * Adds a built-in walnut boutique shelving wall into the static geometry batcher
  * in world coordinates, returning a properly oriented holder Group for shelf-atlas.js.
- * Shelf board TOP surfaces sit at exact `rowsY` so boxes sit flush with zero floating.
+ * Shelf board TOP surfaces sit at exact `rowsY` so cases sit flush with zero floating.
  */
 function addBuiltInShelfWall(batch, parent, mats, {
   x,
@@ -165,11 +164,12 @@ function addBuiltInShelfWall(batch, parent, mats, {
   depth = 0.36,
   bays = 1,
   topHeight = CEIL_H,
+  soffitBottom = null,
   plaques = [],
+  holderMeta = {},
 }) {
   const cos = Math.cos(ry);
   const sin = Math.sin(ry);
-  // Local (lx, ly, lz) -> World (wx, wy, wz) where +lz is shelf forward direction
   const toWorld = (lx, ly, lz) => ({
     x: x + lx * cos + lz * sin,
     y: ly,
@@ -182,23 +182,22 @@ function addBuiltInShelfWall(batch, parent, mats, {
 
   // Lower walnut credenza cabinet + recessed brass toe-kick
   wBox(length, 0.07, depth - 0.04, mats.brassAged, 0, 0.035, (depth - 0.04) / 2);
-  wBox(length, 0.80, depth, mats.walnutDark, 0, 0.47, depth / 2);
-  wBox(length + 0.03, 0.038, depth + 0.03, mats.walnut, 0, 0.889, depth / 2 + 0.01);
+  wBox(length, 0.78, depth, mats.walnutDark, 0, 0.46, depth / 2);
+  wBox(length + 0.03, 0.038, depth + 0.03, mats.walnut, 0, 0.869, depth / 2 + 0.01);
 
-  // Subtle vertical cabinet door seams
-  const nDoors = Math.max(3, Math.round(length / 0.92));
+  const nDoors = Math.max(3, Math.round(length / 0.86));
   for (let i = 1; i < nDoors; i++) {
     const dx = -length / 2 + (i / nDoors) * length;
-    wBox(0.008, 0.74, 0.010, mats.darkMetal, dx, 0.47, depth + 0.004);
+    wBox(0.008, 0.72, 0.010, mats.darkMetal, dx, 0.46, depth + 0.004);
   }
 
   // Upper walnut valance soffit + concealed 2600K warm LED wash strip
-  const soffitBot = Math.max(2.74, rowsY[rowsY.length - 1] + 0.62);
+  const soffitBot = soffitBottom != null ? soffitBottom : Math.max(2.68, rowsY[rowsY.length - 1] + 0.62);
   const soffitH = Math.max(0.26, topHeight - soffitBot);
   wBox(length, soffitH, depth + 0.06, mats.walnutDark, 0, soffitBot + soffitH / 2, (depth + 0.06) / 2);
   wBox(length - 0.16, 0.018, 0.04, mats.warmGlow, 0, soffitBot - 0.01, depth - 0.06);
 
-  // Side vertical cheeks + optional intermediate bay mullions (e.g. 3 bays for Private Salon Diary)
+  // Side vertical cheeks + optional bay mullions (3 bays for Private Salon Diary)
   const dividers = Math.max(1, bays);
   for (let i = 0; i <= dividers; i++) {
     const mx = -length / 2 + (i / dividers) * length;
@@ -208,10 +207,10 @@ function addBuiltInShelfWall(batch, parent, mats, {
     wBox(mw, topHeight, depth + 0.06, mats.walnutDark, mx + shift, topHeight / 2, (depth + 0.06) / 2);
   }
 
-  // Matte dark backing panel behind boxes
-  wBox(length - 0.12, soffitBot - 0.90, 0.025, mats.plasterDark, 0, (soffitBot + 0.90) / 2, 0.015);
+  // Matte dark backing panel behind cases
+  wBox(length - 0.12, soffitBot - 0.88, 0.025, mats.plasterDark, 0, (soffitBot + 0.88) / 2, 0.015);
 
-  // Continuous matte walnut shelves (TOP surface at exact `sy`) + brass front lip + concealed LED strip
+  // Continuous matte walnut shelves (TOP surface at exact `sy`) + subtle brass front lip + LED strip
   const shelfThick = 0.036;
   rowsY.forEach((sy) => {
     wBox(length - 0.16, shelfThick, depth - 0.02, mats.walnut, 0, sy - shelfThick / 2, (depth - 0.02) / 2);
@@ -219,16 +218,16 @@ function addBuiltInShelfWall(batch, parent, mats, {
     wBox(length - 0.24, 0.012, 0.022, mats.warmGlow, 0, sy - shelfThick - 0.008, depth * 0.65);
   });
 
-  // Brushed-brass shelf section plaques (unmerged Planes with dedicated canvas textures)
+  // Clean modern architectural plaques
   plaques.forEach((p, idx) => {
     const px = plaques.length > 1
-      ? -length * 0.28 + (idx / (plaques.length - 1)) * (length * 0.56)
+      ? -length * 0.26 + (idx / (plaques.length - 1)) * (length * 0.52)
       : 0;
     const pl = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.56, 0.12),
+      new THREE.PlaneGeometry(0.56, 0.115),
       makeBrassPlaqueMat(p.title, p.sub || "")
     );
-    const wp = toWorld(px, rowsY[0] - 0.13, depth + 0.012);
+    const wp = toWorld(px, rowsY[0] - 0.135, depth + 0.012);
     pl.position.set(wp.x, wp.y, wp.z);
     pl.rotation.y = ry;
     pl.castShadow = false;
@@ -236,15 +235,78 @@ function addBuiltInShelfWall(batch, parent, mats, {
     parent.add(pl);
   });
 
-  // Holder positioned cleanly along shelf center depth, local +Z facing outward
   const holder = new THREE.Group();
   const hp = toWorld(0, 0, depth * 0.50);
   holder.position.set(hp.x, hp.y, hp.z);
   holder.rotation.y = ry;
-  holder.userData = { length, rowsY: rowsY.slice(), depth };
+  holder.userData = { length, rowsY: rowsY.slice(), depth, ...holderMeta };
   parent.add(holder);
 
   return holder;
+}
+
+/**
+ * Clean minimalist architectural framed print for the open right-side boutique lounge wall.
+ */
+function makeBoutiqueGalleryPrintMat() {
+  const tex = makeCanvasTex(512, 640, (ctx, w, h) => {
+    // Warm museum cotton archival mat paper
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "#e9dfd0");
+    bg.addColorStop(1, "#ddd0bc");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Inner artwork field (deep warm charcoal-slate architectural print)
+    const padX = 52;
+    const padY = 58;
+    const iw = w - padX * 2;
+    const ih = h - padY * 2 - 48;
+    ctx.fillStyle = "#1d1a17";
+    ctx.fillRect(padX, padY, iw, ih);
+
+    // Subtle geometric Swiss-bauhaus homage to cartridges, discs & collector shelves
+    ctx.strokeStyle = "#cfa55e";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(w / 2, padY + ih * 0.44, 108, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = "#b88a44";
+    ctx.beginPath();
+    ctx.arc(w / 2, padY + ih * 0.44, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#1d1a17";
+    ctx.beginPath();
+    ctx.arc(w / 2, padY + ih * 0.44, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Minimal geometric horizon bars
+    ctx.fillStyle = "rgba(235,221,196,0.22)";
+    ctx.fillRect(padX + 46, padY + ih * 0.74, iw - 92, 4);
+    ctx.fillStyle = "rgba(207,165,94,0.62)";
+    ctx.fillRect(padX + 94, padY + ih * 0.79, iw - 188, 3);
+
+    // Clean gallery caption on archival cotton mat
+    ctx.fillStyle = "#2b251f";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 22px "Space Grotesk", "Inter", sans-serif';
+    ctx.fillText("DOMINARIA", w / 2, h - 66);
+    ctx.fillStyle = "#6b5d4b";
+    ctx.font = '500 13px "Inter", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText("Archivo Físico · 26 Formatos", w / 2, h - 38);
+  });
+
+  const mat = new THREE.MeshStandardMaterial({
+    map: tex,
+    roughness: 0.78,
+    metalness: 0.0,
+    envMapIntensity: 0.14,
+  });
+  mat.userData.ownedTextures = [tex];
+  return mat;
 }
 
 /**
@@ -259,16 +321,13 @@ function buildDoorLeaf(hingeX, dir, mats) {
   const cx = dir * (leafW / 2);
   const b = createBatcher();
 
-  // Stiles, rails & walnut lower panel
   b.box(0.11, leafH, 0.068, mats.walnutDark, dir * 0.055, leafH / 2, 0);
   b.box(0.11, leafH, 0.068, mats.walnutDark, dir * (leafW - 0.055), leafH / 2, 0);
   b.box(leafW, 0.28, 0.068, mats.walnutDark, cx, 0.14, 0);
   b.box(leafW, 0.14, 0.068, mats.walnutDark, cx, leafH - 0.07, 0);
   b.box(leafW - 0.04, 0.12, 0.074, mats.brassAged, cx, 0.06, 0);
-  // Crystal door pane (lightweight transparent MeshStandardMaterial)
   b.box(leafW - 0.22, leafH - 0.42, 0.016, mats.glass, cx, leafH / 2 + 0.07, 0);
 
-  // Vertical brushed-brass architectural pull handles (both inside & outside)
   const hx = dir * (leafW - 0.16);
   [-0.062, 0.062].forEach((hz) => {
     b.addGeo(new THREE.CylinderGeometry(0.012, 0.012, 0.64, 10), mats.brass, { x: hx, y: 1.24, z: hz });
@@ -300,25 +359,19 @@ export function buildMuseumArchitecture(scene, mats) {
   /* ============================================================================
    * 0. EXTERIOR EUROPEAN TOWNHOUSE FACADE & EVENING STREET (Z >= 0)
    * ============================================================================ */
-  // Sidewalk, stone curb & evening asphalt avenue
   batch.plane(26, 3.85, mats.sidewalk, 0, 0.002, 1.925, { rx: -Math.PI / 2 });
   batch.box(26, 0.13, 0.24, mats.limestoneTrim, 0, 0.065, 3.88);
   batch.plane(30, 12.5, mats.asphalt, 0, -0.04, 10.2, { rx: -Math.PI / 2 });
 
-  // Townhouse limestone facade at Z = 0 (thickness 0.36m, Z in [-0.18, +0.18])
-  // Outer flanks wide enough to frame the shop from oblique street views
+  // Townhouse limestone facade at Z = 0
   batch.box(7.8, 6.2, 0.38, mats.limestone, -8.35, 3.1, 0.0);
   batch.box(7.8, 6.2, 0.38, mats.limestone, 8.35, 3.1, 0.0);
-  // Piers separating double doors ([-1.20..+1.20]) from bay windows ([-4.45..-1.55], [+1.55..+4.45])
   batch.box(0.35, 2.74, 0.38, mats.limestoneTrim, -1.375, 1.37, 0.0);
   batch.box(0.35, 2.74, 0.38, mats.limestoneTrim, 1.375, 1.37, 0.0);
-  // Lower window sills (Y in [0, 0.42])
   batch.box(2.90, 0.42, 0.38, mats.limestoneTrim, -3.00, 0.21, 0.0);
   batch.box(2.90, 0.42, 0.38, mats.limestoneTrim, 3.00, 0.21, 0.0);
-  // Upper townhouse facade above doors & windows (Y in [2.66, 6.20])
   batch.box(9.1, 3.54, 0.38, mats.limestone, 0.0, 4.43, 0.0);
 
-  // Classical stone pilasters framing outer corners & entrance
   [-4.68, -1.38, 1.38, 4.68].forEach((px, idx) => {
     const outer = idx === 0 || idx === 3;
     const pw = outer ? 0.52 : 0.28;
@@ -327,11 +380,9 @@ export function buildMuseumArchitecture(scene, mats) {
     batch.box(pw + 0.10, 0.20, 0.54, mats.limestone, px, 3.44, 0.06);
   });
 
-  // Stepped classical stone cornice above frieze
   batch.box(11.6, 0.20, 0.70, mats.limestoneTrim, 0, 3.64, 0.14);
   batch.box(11.9, 0.11, 0.80, mats.limestone, 0, 3.79, 0.18);
 
-  // Upper floor architectural French windows with dark iron Juliet railings
   [-3.0, 0.0, 3.0].forEach((wx) => {
     batch.box(1.48, 1.48, 0.09, mats.darkMetal, wx, 4.95, 0.20);
     batch.plane(1.32, 1.32, mats.darkCeiling, wx, 4.95, 0.255);
@@ -339,7 +390,7 @@ export function buildMuseumArchitecture(scene, mats) {
     batch.box(1.62, 0.04, 0.04, mats.darkMetal, wx, 4.24, 0.34);
   });
 
-  // Brass & Dark Slate "DOMINARIA" Facade Frieze
+  // Architectural brushed-brass "DOMINARIA" Facade Frieze
   batch.box(9.2, 0.68, 0.10, mats.darkMetal, 0, 3.08, 0.21);
   const signFace = new THREE.Mesh(new THREE.PlaneGeometry(9.06, 0.64), makeFacadeSignMat());
   signFace.position.set(0, 3.08, 0.266);
@@ -347,14 +398,13 @@ export function buildMuseumArchitecture(scene, mats) {
   signFace.receiveShadow = false;
   archGroup.add(signFace);
 
-  // Two lightweight Parisian brass wall sconces (<100 tris each!) on outer pilasters
+  // Two lightweight Parisian brass wall sconces (<100 tris each!)
   [-4.68, 4.68].forEach((lx) => {
     const sconce = buildLightweightLantern(mats);
     sconce.position.set(lx, 2.25, 0.28);
     archGroup.add(sconce);
   });
 
-  // Left & Right Bay Window Walnut/Brass Frames + Lightweight Transparent Glass Panes
   [-3.0, 3.0].forEach((wx) => {
     batch.box(2.90, 0.07, 0.16, mats.brassAged, wx, 0.455, 0.03);
     batch.box(2.90, 0.08, 0.16, mats.walnutDark, wx, 2.64, 0.03);
@@ -386,7 +436,7 @@ export function buildMuseumArchitecture(scene, mats) {
   winHolder.userData = { width: 2.30, rowsY: [0.735, 1.074], tierZ: [0.16, -0.17] };
   archGroup.add(winHolder);
 
-  // Cozy low walnut window credenza bench behind the right bay window (clear of Catalogue Aisle)
+  // Cozy low walnut window credenza bench behind right front bay window
   batch.box(2.45, 0.52, 0.42, mats.walnutDark, 3.0, 0.26, -0.42);
   batch.box(2.52, 0.036, 0.46, mats.walnut, 3.0, 0.538, -0.42);
 
@@ -417,21 +467,18 @@ export function buildMuseumArchitecture(scene, mats) {
   /* ============================================================================
    * 1. ROOM 1 · MAIN BOUTIQUE SHOP (X in [-5.2, +5.2], Z in [-9.6, 0.0], H = 3.55)
    * ============================================================================ */
-  // Warm matte herringbone parquet floor
   batch.plane(10.4, 9.6, mats.parquetFloor, 0.0, 0.0, -4.8, { rx: -Math.PI / 2 });
 
-  // Recessed cozy ceiling with warm cove tray, walnut perimeter soffits & 2 ceiling cross-beams
+  // Recessed cozy ceiling with warm cove tray, walnut perimeter soffits & 2 cross-beams
   batch.plane(10.4, 9.6, mats.warmCovePlaster, 0.0, CEIL_H, -4.8, { rx: Math.PI / 2 });
   batch.box(10.4, 0.22, 0.56, mats.walnutDark, 0.0, CEIL_H - 0.11, -0.28);
   batch.box(10.4, 0.22, 0.56, mats.walnutDark, 0.0, CEIL_H - 0.11, -9.32);
   batch.box(0.56, 0.22, 8.48, mats.walnutDark, -4.92, CEIL_H - 0.11, -4.80);
   batch.box(0.56, 0.22, 8.48, mats.walnutDark, 4.92, CEIL_H - 0.11, -4.80);
-  // Warm 2600K concealed perimeter ceiling cove glow strips
   batch.box(8.8, 0.02, 0.03, mats.warmGlow, 0.0, CEIL_H - 0.19, -0.57);
   batch.box(8.8, 0.02, 0.03, mats.warmGlow, 0.0, CEIL_H - 0.19, -9.03);
   batch.box(0.03, 0.02, 8.2, mats.warmGlow, -4.63, CEIL_H - 0.19, -4.80);
   batch.box(0.03, 0.02, 8.2, mats.warmGlow, 4.63, CEIL_H - 0.19, -4.80);
-  // Two slim walnut ceiling cross-beams for cozy human scale
   [-3.2, -6.4].forEach((bz) => {
     batch.box(9.6, 0.14, 0.18, mats.walnutDark, 0.0, CEIL_H - 0.07, bz);
   });
@@ -443,39 +490,42 @@ export function buildMuseumArchitecture(scene, mats) {
 
   // North Back Wall (Z = -9.60, X in [-5.2, +5.2]): dark plaster + fluted wainscoting
   batch.box(10.4, CEIL_H, 0.22, mats.plasterDark, 0.0, CEIL_H / 2, -9.71);
-  // Wainscoting on center-right portion of north wall (keeping welcomeAnchor bay clean!)
   batch.box(6.8, 0.94, 0.06, mats.walnutFluted, 1.80, 0.47, -9.57);
   batch.box(6.8, 0.04, 0.08, mats.walnut, 1.80, 0.95, -9.56);
-  // Warm fluted walnut backdrop frame behind Reception Counter (X in [-1.4, +1.4])
+  // Warm fluted walnut feature panel behind Reception Counter
   batch.box(2.70, 2.35, 0.05, mats.walnutFluted, 0.0, 2.12, -9.57);
   batch.box(2.78, 0.06, 0.08, mats.walnut, 0.0, 3.30, -9.55);
   const counterBackPlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.56, 0.34),
-    makeBrassPlaqueMat("DOMINARIA", "CLUB & ARCHIVO DE VIDEOJUEGOS")
+    new THREE.PlaneGeometry(1.48, 0.31),
+    makeBrassPlaqueMat("DOMINARIA", "Club de Videojuegos")
   );
   counterBackPlaque.position.set(0.0, 2.38, -9.53);
   counterBackPlaque.castShadow = false;
   counterBackPlaque.receiveShadow = false;
   archGroup.add(counterBackPlaque);
 
-  // LEFT WALL (X=-5.10, Z in [-8.2, -1.6]): Built-in Recommendations Shelf Wall (6.6m) -> recHolder
+  // LEFT WALL (X=-5.10, Z=-4.90): Compact 1-Screen Recommendations Showcase (3.44m wide, 2x6 = 12 cases!)
+  // Sized so ALL 12 real-scale beveled cases (scale ~0.00215) fit in ONE centered camera frame!
   const recHolder = addBuiltInShelfWall(batch, archGroup, mats, {
     x: -5.10,
     z: -4.90,
     ry: Math.PI / 2,
-    length: 6.6,
-    rowsY: [1.12, 1.66],
+    length: 3.44,
+    rowsY: [1.08, 1.62],
     depth: 0.36,
     bays: 1,
-    plaques: [
-      { title: "RECOMENDADOS", sub: "Selección Híbrida EASE + BGE" },
-      { title: "PARA TUS CONSOLAS", sub: "Cajas a Escala Real" },
-    ],
+    soffitBottom: 2.38,
+    plaques: [{ title: "Recomendados para ti", sub: "Selección híbrida · 12 cajas" }],
+    holderMeta: {
+      perRow: 6,
+      totalSlots: 12,
+      slotSpan: 2.65,
+      boxScale: 0.00215,
+      recommendedCamera: { pos: [-2.22, 1.54, -4.90], look: [-4.92, 1.52, -4.90], fov: 44 },
+    },
   });
 
   // BACK-LEFT (X=-3.15, Z=-9.42, facing +Z): Clean 2.9m Recessed Bay -> welcomeAnchor
-  // Flush matte dark backing at Z=-9.435 framed cleanly by walnut pilasters & upper warm valance;
-  // completely unobstructed inside (width 2.88m, height 2.88m) for welcome-corner.js!
   batch.box(2.90, 2.88, 0.16, mats.plasterDark, -3.15, 1.44, -9.515);
   batch.box(0.11, CEIL_H, 0.34, mats.walnutDark, -4.64, CEIL_H / 2, -9.43);
   batch.box(0.11, CEIL_H, 0.34, mats.walnutDark, -1.66, CEIL_H / 2, -9.43);
@@ -492,52 +542,41 @@ export function buildMuseumArchitecture(scene, mats) {
   archGroup.add(counterDesk.group);
   interactables.push(counterDesk.counterHit, counterDesk.bellHit);
 
-  // RIGHT-FRONT (X in [+1.95, +5.10], Z in [-5.0, -1.4]): Intimate Double-Sided Catalogue Aisle (length 3.6m)
-  // Solid east wall behind Catalogue East side (Z in [-5.10, 0.0])
+  // RIGHT SIDE (Z in [-5.10, 0.0]): Calm Open Boutique Lounge Transition (Catalogue Aisle removed!)
   batch.box(0.22, CEIL_H, 5.10, mats.plasterDark, 5.31, CEIL_H / 2, -2.55);
   batch.box(0.06, 0.94, 5.10, mats.walnutFluted, 5.17, 0.47, -2.55);
+  batch.box(0.08, 0.04, 5.10, mats.walnut, 5.16, 0.95, -2.55);
 
-  // West freestanding aisle bookcase (boxes centered at X = +1.95 facing +X)
-  // Back panel sits at X = +1.77 (facing west with neat walnut millwork), shelves extend to X = +2.13
-  batch.box(0.04, 2.48, 3.64, mats.walnutDark, 1.75, 1.24, -3.20);
-  batch.box(0.08, 0.05, 3.66, mats.walnut, 1.75, 2.50, -3.20);
-  // Subtle slim brass hanger rods to ceiling for boutique gondola stability
-  [-4.85, -1.55].forEach((rz) => {
-    batch.addGeo(new THREE.CylinderGeometry(0.009, 0.009, 1.06, 6), mats.brassAged, {
-      x: 1.94,
-      y: 3.02,
-      z: rz,
-    });
-  });
-  const catWestHolder = addBuiltInShelfWall(batch, archGroup, mats, {
-    x: 1.77,
-    z: -3.20,
-    ry: Math.PI / 2,
-    length: 3.6,
-    rowsY: [1.12, 1.66],
-    depth: 0.36,
-    topHeight: 2.52,
-    plaques: [{ title: "CATÁLOGO · OESTE", sub: "Archivo IGDB 16k" }],
-  });
+  // Framed architectural DOMINARIA print + slim brass picture light on the open right lounge wall
+  batch.box(0.045, 1.30, 1.04, mats.walnutDark, 5.175, 1.88, -3.00);
+  batch.box(0.025, 1.24, 0.98, mats.brassAged, 5.16, 1.88, -3.00);
+  batch.box(0.14, 0.024, 0.44, mats.brass, 5.10, 2.60, -3.00);
+  batch.box(0.04, 0.014, 0.38, mats.warmGlow, 5.05, 2.585, -3.00);
+  const rightPrint = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.18), makeBoutiqueGalleryPrintMat());
+  rightPrint.position.set(5.144, 1.88, -3.00);
+  rightPrint.rotation.y = -Math.PI / 2;
+  rightPrint.castShadow = false;
+  rightPrint.receiveShadow = false;
+  archGroup.add(rightPrint);
 
-  // East built-in aisle bookcase (against X=+5.20, boxes centered at X=+5.02 facing -X)
-  const catEastHolder = addBuiltInShelfWall(batch, archGroup, mats, {
-    x: 5.20,
-    z: -3.20,
-    ry: -Math.PI / 2,
-    length: 3.6,
-    rowsY: [1.12, 1.66],
-    depth: 0.36,
-    topHeight: CEIL_H,
-    plaques: [{ title: "CATÁLOGO · ESTE", sub: "26 Formatos Físicos" }],
+  // Sleek low walnut & brass gallery bench beneath the framed print (leaves >6m clear walking floor!)
+  batch.box(0.44, 0.055, 2.04, mats.walnut, 4.66, 0.43, -3.00);
+  batch.box(0.42, 0.018, 1.98, mats.brassAged, 4.66, 0.395, -3.00);
+  [-3.82, -2.18].forEach((lz) => {
+    batch.box(0.36, 0.38, 0.05, mats.walnutDark, 4.66, 0.19, lz);
+    batch.box(0.38, 0.04, 0.055, mats.brass, 4.66, 0.02, lz);
   });
+  const benchShadow = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 2.42), mats.contactShadow);
+  benchShadow.rotation.x = -Math.PI / 2;
+  benchShadow.position.set(4.66, 0.004, -3.00);
+  archGroup.add(benchShadow);
 
   // RIGHT-BACK SEMICIRCULAR ARCH at X=+5.20, Z=-7.35 (W=2.2m, peak 3.05m) leading into Room 2!
   addSemicircularArchWall(batch, {
     x: 5.20,
     z: -7.35,
     ry: -Math.PI / 2,
-    width: 4.50, // Spans Z in [-9.60, -5.10], matching Room 1 north wall & east aisle wall seamlessly
+    width: 4.50,
     height: CEIL_H,
     thickness: 0.28,
     archW: 2.20,
@@ -547,16 +586,17 @@ export function buildMuseumArchitecture(scene, mats) {
     brassMat: mats.brass,
   });
 
-  // Brushed brass directional plaques above arch on both Room 1 (-X) and Room 2 (+X) faces
-  const archPlaqueMat = makeBrassPlaqueMat("SALÓN PRIVADO", "26 Consolas · TV OLED · Diario 50/50");
-  const archPlaqueShop = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.24), archPlaqueMat);
+  const archPlaqueShop = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.12, 0.24),
+    makeBrassPlaqueMat("Mi Salón Privado", "Consolas, TV y Diario 50/50")
+  );
   archPlaqueShop.position.set(5.03, 3.26, -7.35);
   archPlaqueShop.rotation.y = -Math.PI / 2;
   archGroup.add(archPlaqueShop);
 
   const archPlaqueSalon = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.96, 0.22),
-    makeBrassPlaqueMat("TIENDA PRINCIPAL", "Recomendados · Mostrador · Catálogo")
+    new THREE.PlaneGeometry(0.98, 0.22),
+    makeBrassPlaqueMat("Tienda Principal", "Recomendados y Mostrador")
   );
   archPlaqueSalon.position.set(5.37, 3.26, -7.35);
   archPlaqueSalon.rotation.y = Math.PI / 2;
@@ -575,10 +615,8 @@ export function buildMuseumArchitecture(scene, mats) {
   /* ============================================================================
    * 2. ROOM 2 · PRIVATE COLLECTOR SALON (X in [+5.2, +11.6], Z in [-10.4, -4.2], H = 3.55)
    * ============================================================================ */
-  // Matte dark architectural slate tile floor
   batch.plane(6.4, 6.2, mats.slateFloor, 8.40, 0.0, -7.30, { rx: -Math.PI / 2 });
 
-  // Warm recessed salon ceiling + walnut perimeter crown + 6 cozy recessed brass downlights
   batch.plane(6.4, 6.2, mats.warmCovePlaster, 8.40, CEIL_H, -7.30, { rx: Math.PI / 2 });
   batch.box(6.4, 0.20, 0.44, mats.walnutDark, 8.40, CEIL_H - 0.10, -10.18);
   batch.box(6.4, 0.20, 0.44, mats.walnutDark, 8.40, CEIL_H - 0.10, -4.42);
@@ -602,17 +640,13 @@ export function buildMuseumArchitecture(scene, mats) {
     });
   });
 
-  // Floor-to-ceiling Vertical Fluted Walnut Perimeter Walls (North, South, East, West returns)
   batch.box(6.4, CEIL_H, 0.22, mats.walnutFluted, 8.40, CEIL_H / 2, -10.51);
   batch.box(6.4, CEIL_H, 0.22, mats.walnutFluted, 8.40, CEIL_H / 2, -4.09);
   batch.box(0.22, CEIL_H, 6.2, mats.walnutFluted, 11.71, CEIL_H / 2, -7.30);
-  // Short west return closing the Z in [-10.4, -9.6] corner seamlessly next to the arch wall
   batch.box(0.24, CEIL_H, 0.84, mats.walnutFluted, 5.20, CEIL_H / 2, -10.00);
-  // Baseboards along South & North flanks
   batch.box(6.4, 0.12, 0.05, mats.walnutDark, 8.40, 0.06, -4.22);
 
   // NORTH WALL (X=+8.40, Z=-10.22, facing +Z): Clean 5.2m Wide Recessed Alcove -> consoleWallAnchor
-  // Flush matte dark backing at Z=-10.235 framed cleanly by walnut cheeks & upper warm valance
   batch.box(5.22, 3.02, 0.16, mats.plasterDark, 8.40, 1.51, -10.315);
   batch.box(0.14, CEIL_H, 0.34, mats.walnutDark, 5.73, CEIL_H / 2, -10.23);
   batch.box(0.14, CEIL_H, 0.34, mats.walnutDark, 11.07, CEIL_H / 2, -10.23);
@@ -633,9 +667,7 @@ export function buildMuseumArchitecture(scene, mats) {
     rowsY: [1.08, 1.60, 2.12],
     depth: 0.36,
     bays: 3,
-    plaques: [
-      { title: "MI DIARIO 50/50", sub: "Valoración Objetivo · Subjetivo" },
-    ],
+    plaques: [{ title: "Mi Diario 50/50", sub: "Objetivo y subjetivo" }],
   });
 
   // SOUTH-WEST CORNER (X=+6.55, Z=-5.25, rotY=0.55): Lightweight Mid-Century Lounge Chair + Reading Lamp + Side Table
@@ -644,7 +676,6 @@ export function buildMuseumArchitecture(scene, mats) {
   lounge.rotation.y = 0.55;
   archGroup.add(lounge);
 
-  // Cached 6.1k-tri cognac leather lounge chair (zero shadows!)
   loadGLTFModel("assets/models/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf", {
     targetHeight: 0.84,
     castShadow: false,
@@ -653,21 +684,17 @@ export function buildMuseumArchitecture(scene, mats) {
     if (chair) lounge.add(chair);
   });
 
-  // Chair contact shadow
   const chairShadow = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 1.12), mats.contactShadow);
   chairShadow.rotation.x = -Math.PI / 2;
   chairShadow.position.y = 0.004;
   lounge.add(chairShadow);
 
-  // Merged slim brass floor reading lamp & small round walnut side table
   const loungeBatch = createBatcher();
-  // Floor reading lamp (left of chair)
   loungeBatch.addGeo(new THREE.CylinderGeometry(0.13, 0.14, 0.02, 14), mats.brass, { x: -0.62, y: 0.01, z: -0.18 });
   loungeBatch.addGeo(new THREE.CylinderGeometry(0.011, 0.013, 1.44, 8), mats.brass, { x: -0.62, y: 0.73, z: -0.18 });
   loungeBatch.box(0.24, 0.018, 0.018, mats.brass, -0.51, 1.44, -0.18);
   loungeBatch.box(0.20, 0.042, 0.062, mats.brass, -0.40, 1.42, -0.18);
   loungeBatch.plane(0.16, 0.038, mats.warmGlow, -0.40, 1.396, -0.18, { rx: Math.PI / 2 });
-  // Round walnut-and-brass side table (right of chair)
   loungeBatch.addGeo(new THREE.CylinderGeometry(0.22, 0.22, 0.026, 16), mats.walnut, { x: 0.68, y: 0.54, z: -0.16 });
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2;
@@ -684,28 +711,25 @@ export function buildMuseumArchitecture(scene, mats) {
   tableShadow.position.set(0.68, 0.004, -0.16);
   lounge.add(tableShadow);
 
-  // Build all merged static architectural geometry into ONE mesh per material!
   const mergeStats = batch.build(archGroup);
 
   /* ============================================================================
    * 3. COZY 2600K EVENING LIGHTING RIG (EXACTLY 7 LIGHTS TOTAL, ZERO SHADOW MAPS!)
    * ============================================================================ */
-  // Light 1: Subtle warm bounce fill (keeps dark tones cozy espresso, never blown out)
   const hemi = new THREE.HemisphereLight(0xffe7c2, 0x1a140f, 0.34);
   scene.add(hemi);
 
-  // Lights 2..7: 6 warm 2600K PointLights with short bounded distance & smooth decay
   const pointConfigs = [
     // Exterior townhouse facade & brass sign warm wash
     { color: 0xffb868, intensity: 1.45, distance: 10.5, decay: 1.7, pos: [0.0, 2.95, 2.35] },
     // Left bay window showcase warm glow
     { color: 0xffc97d, intensity: 1.35, distance: 5.2, decay: 1.7, pos: [-3.0, 2.30, -0.45] },
-    // Room 1: Main Shop & Recommendations walnut wall
-    { color: 0xffc57a, intensity: 1.75, distance: 10.5, decay: 1.55, pos: [-1.65, 3.05, -4.85] },
+    // Room 1: 1-Screen Recommendations walnut wall & central parquet floor
+    { color: 0xffc57a, intensity: 1.75, distance: 10.0, decay: 1.55, pos: [-1.85, 3.00, -4.90] },
     // Room 1: Reception Counter top-down desk & 10-Stamp Onboarding Corner
     { color: 0xffbf70, intensity: 1.55, distance: 8.5, decay: 1.65, pos: [-1.15, 2.85, -7.55] },
-    // Room 1: Intimate double-sided Catalogue Aisle
-    { color: 0xffc478, intensity: 1.40, distance: 7.2, decay: 1.65, pos: [3.52, 2.95, -3.20] },
+    // Room 1: Calm right-side boutique lounge & semicircular arch approach
+    { color: 0xffc478, intensity: 1.25, distance: 7.8, decay: 1.65, pos: [3.20, 2.95, -3.40] },
     // Room 2: Private Collector Salon (26-Console Media Wall, Diary 50/50 Bays & Lounge)
     { color: 0xffc174, intensity: 1.80, distance: 10.5, decay: 1.55, pos: [8.65, 3.05, -7.35] },
   ];
@@ -730,8 +754,6 @@ export function buildMuseumArchitecture(scene, mats) {
     rightDoorPivot,
     winHolder,
     recHolder,
-    catWestHolder,
-    catEastHolder,
     diaryHolder,
     welcomeAnchor,
     consoleWallAnchor,

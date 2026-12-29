@@ -1,7 +1,20 @@
 /* ==========================================================================
- * DOMINARIA · Minimal 3D Boutique HUD (Warm Espresso & Brushed Brass)
- * Zero hover tooltips, zero black modal drawers — 100% diegetic world first!
+ * DOMINARIA · Minimal Modern 3D Boutique HUD (Space Grotesk + Inter)
+ * Matte dark-espresso gallery UI — zero hover bubbles, zero black drawers!
  * ========================================================================== */
+
+:root {
+  --s3d-display: "Space Grotesk", "Inter", "Plus Jakarta Sans", -apple-system, sans-serif;
+  --s3d-sans: "Inter", "Plus Jakarta Sans", -apple-system, sans-serif;
+  --s3d-surface: rgba(19, 16, 14, 0.84);
+  --s3d-surface-elevated: rgba(24, 21, 18, 0.94);
+  --s3d-border: rgba(255, 245, 228, 0.12);
+  --s3d-border-hover: rgba(226, 188, 114, 0.45);
+  --s3d-ink: #f4efe6;
+  --s3d-muted: #b8afa0;
+  --s3d-accent: #dfb76a;
+  --s3d-accent-ink: #17120a;
+}
 
 html,
 body {
@@ -11,8 +24,9 @@ body {
   height: 100%;
   overflow: hidden;
   background: #0b0a09;
-  color: #f3ede2;
-  font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+  color: var(--s3d-ink);
+  font-family: var(--s3d-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 #s3d-mount {
@@ -52,13 +66,18 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px 5px 7px;
+  padding: 5px 12px 5px 6px;
   border-radius: 999px;
-  background: rgba(18, 15, 12, 0.80);
-  border: 1px solid rgba(215, 178, 105, 0.36);
-  backdrop-filter: blur(10px);
+  background: var(--s3d-surface);
+  border: 1px solid var(--s3d-border);
+  backdrop-filter: blur(12px);
   text-decoration: none;
-  color: #f6efe2;
+  color: var(--s3d-ink);
+  transition: border-color 0.15s ease;
+}
+
+.s3d-brand-pill:hover {
+  border-color: var(--s3d-border-hover);
 }
 
 .s3d-brand-mark {
@@ -67,15 +86,17 @@ body {
   border-radius: 7px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #f0ca72, #b47b24);
-  color: #161006;
-  font-family: "DM Serif Display", Georgia, serif;
-  font-size: 16px;
+  background: linear-gradient(135deg, #ecc574, #b9822d);
+  color: var(--s3d-accent-ink);
+  font-family: var(--s3d-display);
+  font-weight: 700;
+  font-size: 14px;
 }
 
 .s3d-brand-word {
-  font-family: "DM Serif Display", Georgia, serif;
-  font-size: 16px;
+  font-family: var(--s3d-display);
+  font-weight: 700;
+  font-size: 14px;
   letter-spacing: 0.08em;
 }
 
@@ -85,20 +106,20 @@ body {
   gap: 2px;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(18, 15, 12, 0.78);
-  border: 1px solid rgba(215, 178, 105, 0.22);
-  backdrop-filter: blur(10px);
+  background: var(--s3d-surface);
+  border: 1px solid var(--s3d-border);
+  backdrop-filter: blur(12px);
 }
 
 .s3d-zone-btn {
   border: 0;
   background: transparent;
-  color: #c9c0b2;
-  padding: 6px 10px;
+  color: var(--s3d-muted);
+  padding: 6px 11px;
   border-radius: 999px;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 11.5px;
-  font-weight: 700;
+  font-family: var(--s3d-sans);
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease;
@@ -106,12 +127,13 @@ body {
 
 .s3d-zone-btn:hover {
   color: #fffaf0;
-  background: rgba(255, 245, 224, 0.08);
+  background: rgba(255, 245, 228, 0.08);
 }
 
 .s3d-zone-btn.is-active {
-  background: #dfb76a;
-  color: #171107;
+  background: var(--s3d-accent);
+  color: var(--s3d-accent-ink);
+  font-weight: 700;
 }
 
 .s3d-right-bar {
@@ -121,27 +143,28 @@ body {
 }
 
 .s3d-pill-btn {
-  border: 1px solid rgba(215, 178, 105, 0.28);
-  background: rgba(18, 15, 12, 0.82);
-  color: #f2ebe0;
-  padding: 6px 11px;
+  border: 1px solid var(--s3d-border);
+  background: var(--s3d-surface);
+  color: var(--s3d-ink);
+  padding: 6px 12px;
   border-radius: 999px;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 11.5px;
-  font-weight: 700;
+  font-family: var(--s3d-sans);
+  font-size: 12px;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   white-space: nowrap;
   transition: border-color 0.15s ease, color 0.15s ease, filter 0.15s ease, background 0.15s ease;
 }
 
 .s3d-pill-btn:hover:not(:disabled) {
-  border-color: #e5b769;
-  color: #f6d78e;
+  border-color: var(--s3d-border-hover);
+  color: #fffaf0;
+  background: rgba(32, 27, 23, 0.90);
 }
 
 .s3d-pill-btn:disabled {
@@ -150,20 +173,233 @@ body {
 }
 
 .s3d-pill-btn--gold {
-  background: #dfb76a;
-  color: #161005;
-  border-color: #dfb76a;
+  background: var(--s3d-accent);
+  color: var(--s3d-accent-ink);
+  border-color: transparent;
+  font-weight: 700;
 }
 
 .s3d-pill-btn--gold:hover:not(:disabled) {
-  filter: brightness(1.08);
-  color: #161005;
+  background: #e9c478;
+  color: var(--s3d-accent-ink);
+  border-color: transparent;
 }
 
 .s3d-pill-btn.is-on {
-  border-color: #e5b769;
-  color: #f5d380;
+  border-color: var(--s3d-border-hover);
+  color: #f4d386;
+  background: rgba(223, 183, 106, 0.16);
+}
+
+.s3d-kbd {
+  font-family: var(--s3d-sans);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--s3d-muted);
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 245, 228, 0.08);
+  border: 1px solid rgba(255, 245, 228, 0.10);
+}
+
+/* ---------- Minimal Spotlight Quick Search Overlay (Ctrl+K) ---------- */
+.s3d-search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(11vh, 88px) 16px 24px;
+}
+
+.s3d-search-overlay[hidden] {
+  display: none;
+}
+
+.s3d-search-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 8, 7, 0.62);
+  backdrop-filter: blur(8px);
+}
+
+.s3d-search-panel {
+  position: relative;
+  z-index: 1;
+  width: min(640px, 100%);
+  max-height: min(76vh, 620px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--s3d-surface-elevated);
+  border: 1px solid rgba(255, 245, 228, 0.14);
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.s3d-search-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 245, 228, 0.09);
+}
+
+.s3d-search-icon {
+  font-size: 15px;
+  opacity: 0.75;
+  flex: none;
+}
+
+.s3d-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--s3d-ink);
+  font-family: var(--s3d-display);
+  font-size: 16px;
+  font-weight: 500;
+  outline: none;
+}
+
+.s3d-search-input::placeholder {
+  color: #8f8678;
+}
+
+.s3d-search-plat {
+  flex: none;
+  max-width: 170px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--s3d-border);
+  background: rgba(34, 29, 25, 0.96);
+  color: var(--s3d-ink);
+  font-family: var(--s3d-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.s3d-search-close {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 245, 228, 0.06);
+  color: var(--s3d-muted);
+  font-size: 14px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.s3d-search-close:hover {
+  background: rgba(255, 245, 228, 0.14);
+  color: #fffaf0;
+}
+
+.s3d-search-meta {
+  padding: 8px 16px;
+  font-size: 11.5px;
+  color: var(--s3d-muted);
+  border-bottom: 1px solid rgba(255, 245, 228, 0.06);
+}
+
+.s3d-search-results {
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.s3d-search-item {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--s3d-ink);
+  padding: 8px 10px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.s3d-search-item:hover,
+.s3d-search-item.is-selected {
+  background: rgba(255, 245, 228, 0.08);
+  border-color: rgba(223, 183, 106, 0.28);
+}
+
+.s3d-search-thumb {
+  width: 40px;
+  height: 54px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #231e19;
+  flex: none;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.s3d-search-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.s3d-search-title {
+  font-family: var(--s3d-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #faf5ec;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.s3d-search-sub {
+  font-size: 12px;
+  color: var(--s3d-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.s3d-search-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.s3d-search-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 245, 228, 0.08);
+  color: var(--s3d-ink);
+}
+
+.s3d-search-badge--accent {
   background: rgba(223, 183, 106, 0.18);
+  color: #f3d284;
+}
+
+.s3d-search-empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--s3d-muted);
 }
 
 /* ---------- Minimal Entrance Welcome Bar ---------- */
@@ -177,12 +413,12 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px 22px;
-  padding: 12px 20px;
+  gap: 12px 20px;
+  padding: 11px 18px;
   border-radius: 999px;
-  background: rgba(18, 15, 12, 0.82);
-  border: 1px solid rgba(215, 178, 105, 0.36);
-  backdrop-filter: blur(12px);
+  background: var(--s3d-surface);
+  border: 1px solid var(--s3d-border);
+  backdrop-filter: blur(14px);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
   max-width: min(760px, 94vw);
 }
@@ -200,17 +436,17 @@ body {
 
 .s3d-street-cta h1 {
   margin: 0;
-  font-family: "DM Serif Display", Georgia, serif;
-  font-weight: 400;
-  font-size: 22px;
-  letter-spacing: 0.06em;
-  color: #f8eed9;
+  font-family: var(--s3d-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.07em;
+  color: #f8f1e4;
 }
 
 .s3d-street-cta p {
   margin: 0;
-  font-size: 12px;
-  color: #c9bfae;
+  font-size: 12.5px;
+  color: var(--s3d-muted);
 }
 
 .s3d-btn-row {
@@ -235,11 +471,11 @@ body {
   gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: rgba(18, 15, 12, 0.84);
-  border: 1px solid rgba(215, 178, 105, 0.26);
-  backdrop-filter: blur(12px);
+  background: var(--s3d-surface);
+  border: 1px solid var(--s3d-border);
+  backdrop-filter: blur(14px);
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.54);
-  max-width: min(1060px, 95vw);
+  max-width: min(1020px, 95vw);
 }
 
 .s3d-dock[hidden] {
@@ -247,21 +483,22 @@ body {
 }
 
 .s3d-dock__title {
-  font-family: "DM Serif Display", Georgia, serif;
-  font-size: 15.5px;
-  color: #e8c67e;
-  margin-right: 2px;
+  font-family: var(--s3d-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: #f3e6cc;
+  margin-right: 4px;
   white-space: nowrap;
 }
 
 .s3d-dock__msg {
-  font-size: 11.5px;
+  font-size: 12px;
   color: #e6c687;
   padding: 0 4px;
 }
 
 .s3d-check {
-  font-size: 11.5px;
+  font-size: 12px;
   color: #e3dbcd;
   display: inline-flex;
   align-items: center;
@@ -270,28 +507,21 @@ body {
   white-space: nowrap;
 }
 
-.s3d-mono {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  color: #e8c67e;
-  white-space: nowrap;
-}
-
 .s3d-dock select,
 .s3d-dock input[type="text"] {
-  padding: 6px 10px;
+  padding: 6px 11px;
   border-radius: 999px;
-  border: 1px solid rgba(215, 178, 105, 0.26);
-  background: rgba(26, 22, 18, 0.94);
-  color: #f4efe6;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 11.5px;
-  font-weight: 600;
+  border: 1px solid var(--s3d-border);
+  background: rgba(28, 24, 20, 0.94);
+  color: var(--s3d-ink);
+  font-family: var(--s3d-sans);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .s3d-dock input[type="text"]:focus,
 .s3d-dock select:focus {
-  outline: 2px solid rgba(223, 183, 106, 0.55);
+  outline: 2px solid rgba(223, 183, 106, 0.50);
   outline-offset: 1px;
 }
 
@@ -299,5 +529,9 @@ body {
   .s3d-street-cta,
   .s3d-dock {
     border-radius: 16px;
+  }
+
+  .s3d-kbd {
+    display: none;
   }
 }

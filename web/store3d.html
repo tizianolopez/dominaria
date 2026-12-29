@@ -13,7 +13,7 @@
     <div id="s3d-mount"></div>
     <div id="s3d-diegetic"></div>
 
-    <!-- Sleek Minimal Top Navigation Bar -->
+    <!-- Clean Minimal Top Navigation Bar (7 zones + Global Spotlight Search) -->
     <header class="s3d-topbar">
       <a href="index.html" class="s3d-brand-pill" title="Volver al inicio 2D">
         <span class="s3d-brand-mark">D</span>
@@ -26,17 +26,45 @@
         <button type="button" class="s3d-zone-btn" data-zone="counter">Mostrador</button>
         <button type="button" class="s3d-zone-btn" data-zone="welcome">10 Sellos</button>
         <button type="button" class="s3d-zone-btn" data-zone="shelf">Recomendados</button>
-        <button type="button" class="s3d-zone-btn" data-zone="catalogue">Catálogo</button>
         <button type="button" class="s3d-zone-btn" data-zone="salon_tv">Mi Salón (Consolas + TV)</button>
         <button type="button" class="s3d-zone-btn" data-zone="salon_diary">Mi Diario</button>
       </nav>
 
       <div class="s3d-right-bar">
+        <button type="button" class="s3d-pill-btn s3d-search-trigger" id="s3d-search-btn" title="Buscar en 16.531 videojuegos (Ctrl+K)">
+          <span aria-hidden="true">🔍</span>
+          <span>Buscar</span>
+          <kbd class="s3d-kbd">Ctrl K</kbd>
+        </button>
         <button type="button" class="s3d-pill-btn" id="s3d-audio-btn" title="Música ambiente lo-fi">♪ Silencio</button>
         <button type="button" class="s3d-pill-btn" id="s3d-member-btn" title="Tarjetas de socio en el Mostrador">Tarjetas</button>
         <a href="index.html" class="s3d-pill-btn" id="s3d-2d-link">Vista 2D ↗</a>
       </div>
     </header>
+
+    <!-- Minimal Spotlight Quick Search Overlay (Ctrl+K / 🔍 Buscar) -->
+    <div class="s3d-search-overlay" id="s3d-search-overlay" hidden role="dialog" aria-modal="true" aria-label="Buscar videojuegos en DOMINARIA">
+      <div class="s3d-search-scrim" id="s3d-search-scrim"></div>
+      <div class="s3d-search-panel">
+        <div class="s3d-search-head">
+          <span class="s3d-search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="s3d-search-input"
+            class="s3d-search-input"
+            placeholder="Buscar entre 16.531 videojuegos…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <select id="s3d-search-plat" class="s3d-search-plat" aria-label="Filtrar por consola">
+            <option value="">Todas las consolas</option>
+          </select>
+          <button type="button" class="s3d-search-close" id="s3d-search-close" aria-label="Cerrar búsqueda">✕</button>
+        </div>
+        <div class="s3d-search-meta" id="s3d-search-meta">Escribe un título o elige consola para coger su caja 3D</div>
+        <div class="s3d-search-results" id="s3d-search-results" role="listbox"></div>
+      </div>
+    </div>
 
     <!-- Minimal Entrance Welcome Bar (visible ONLY outside at the facade) -->
     <section class="s3d-street-cta" id="s3d-street-cta" aria-label="Bienvenida a DOMINARIA">

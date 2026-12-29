@@ -308,18 +308,18 @@ export function createWelcomeCorner({
     c.arc(0, 0, rInner, 0, Math.PI * 2);
     c.stroke();
 
-    // Central glyph (Tier badge if rated in this session, else DOMINARIA star emblem)
+    // Central glyph (Tier badge if rated in this session, else stamped Dominaria star seal)
     c.fillStyle = "#9b1f1a";
     c.textAlign = "center";
     c.textBaseline = "middle";
     if (tierLabel) {
-      c.font = `700 ${Math.round(size * 0.34)}px "JetBrains Mono", monospace`;
+      c.font = `700 ${Math.round(size * 0.34)}px "Space Grotesk", "Inter", "Plus Jakarta Sans", sans-serif`;
       c.fillText(tierLabel, 0, -2);
-      c.font = `700 ${Math.round(size * 0.13)}px "JetBrains Mono", monospace`;
-      c.fillText("50/50", 0, size * 0.2);
+      c.font = `400 ${Math.round(size * 0.14)}px "Special Elite", Georgia, serif`;
+      c.fillText("50/50", 0, size * 0.21);
     } else {
-      c.font = `${Math.round(size * 0.44)}px "DM Serif Display", Georgia, serif`;
-      c.fillText("✦", 0, 2);
+      c.font = `400 ${Math.round(size * 0.44)}px "Special Elite", Georgia, serif`;
+      c.fillText("★", 0, 3);
     }
     c.restore();
   }
@@ -353,23 +353,23 @@ export function createWelcomeCorner({
     c.lineWidth = 2;
     c.strokeRect(22, 22, w - 44, h - 44);
 
-    // Header text
+    // Header text (clean modern Space Grotesk + Inter in natural case)
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.fillStyle = "#7b5822";
-    c.font = '700 18px "JetBrains Mono", monospace';
-    c.fillText("CLUB DOMINARIA · CALIBRACIÓN 50/50", w / 2, 50);
+    c.fillStyle = "#6e5128";
+    c.font = '600 18px "Inter", "Plus Jakarta Sans", sans-serif';
+    c.fillText("Club Dominaria — Calibración 50/50", w / 2, 48);
 
-    c.fillStyle = "#261b0d";
-    c.font = '400 44px "DM Serif Display", Georgia, serif';
-    c.fillText("TARJETA DE NUEVO SOCIO · 10 SELLOS", w / 2, 92);
+    c.fillStyle = "#24190d";
+    c.font = '700 42px "Space Grotesk", "Inter", "Plus Jakarta Sans", sans-serif';
+    c.fillText("Tarjeta de nuevo socio — 10 sellos", w / 2, 90);
 
     c.fillStyle = "#574326";
-    c.font = '400 21px "Special Elite", Georgia, serif';
+    c.font = '500 20px "Inter", "Plus Jakarta Sans", sans-serif';
     const subLine = currentProfile
-      ? `Socio: ${currentProfile.display_name || currentProfile.username}  ·  ${filled} / ${target} sellos completados`
+      ? `${currentProfile.display_name || currentProfile.username} — ${filled} de ${target} sellos completados`
       : "Elige una tarjeta en el Mostrador y puntúa 10 videojuegos que conozcas";
-    c.fillText(subLine, w / 2, 130);
+    c.fillText(subLine, w / 2, 128);
 
     // 10 Stamp Slots (2 rows x 5 columns)
     const cols = 5;
@@ -398,11 +398,11 @@ export function createWelcomeCorner({
       c.strokeRect(sx, sy, cellSize, cellSize);
       c.setLineDash([]);
 
-      // Small corner slot number
-      c.fillStyle = "rgba(68, 48, 22, 0.46)";
-      c.font = '700 15px "JetBrains Mono", monospace';
+      // Small corner slot number (authentic stamped numeral)
+      c.fillStyle = "rgba(68, 48, 22, 0.48)";
+      c.font = '400 15px "Special Elite", Georgia, serif';
       c.textAlign = "left";
-      c.fillText(String(i + 1).padStart(2, "0"), sx + 7, sy + 14);
+      c.fillText(String(i + 1).padStart(2, "0"), sx + 8, sy + 16);
       c.textAlign = "center";
 
       if (i < filled) {
@@ -418,23 +418,23 @@ export function createWelcomeCorner({
       }
     }
 
-    // Completion banner at 10/10
+    // Completion ink-stamp banner at 10/10
     if (done) {
       c.save();
       c.translate(w / 2, topY + (rows * cellSize + (rows - 1) * gapY) / 2);
       c.rotate(-0.07);
-      const bw = w * 0.78;
-      const bh = 96;
+      const bw = w * 0.76;
+      const bh = 94;
       c.fillStyle = "rgba(148, 25, 21, 0.94)";
       c.fillRect(-bw / 2, -bh / 2, bw, bh);
       c.strokeStyle = "#f4d793";
       c.lineWidth = 4;
       c.strokeRect(-bw / 2 + 8, -bh / 2 + 8, bw - 16, bh - 16);
       c.fillStyle = "#fff5dc";
-      c.font = '400 56px "DM Serif Display", Georgia, serif';
+      c.font = '400 50px "Special Elite", Georgia, serif';
       c.textAlign = "center";
       c.textBaseline = "middle";
-      c.fillText("¡TARJETA COMPLETADA!", 0, 2);
+      c.fillText("¡Tarjeta completada!", 0, 4);
       c.restore();
     }
 
@@ -458,7 +458,7 @@ export function createWelcomeCorner({
   // -- Slim vintage paper toolbar below top nav --
   const topBar = el("div", "dm-wc-bar");
   const metaWrap = el("div", "dm-wc-bar__meta");
-  const barTitle = el("span", "dm-wc-bar__title", "Rincón de los 10 Sellos");
+  const barTitle = el("span", "dm-wc-bar__title", "Rincón de los 10 sellos");
   const barCount = el("span", "dm-wc-bar__count", "0 / 10 sellos");
   barCount.setAttribute("aria-live", "polite");
   metaWrap.append(barTitle, barCount);

@@ -151,9 +151,9 @@ function buildPhysicalCard(member, variant = "normal") {
   const style = cleanStyle(data.card_style);
   const name = (data.display_name || data.username || "Nuevo socio").trim();
   const platforms = Array.isArray(data.owned_platforms) ? data.owned_platforms : [];
-  const platText = platforms.length ? platforms.slice(0, 4).join(" · ") + (platforms.length > 4 ? " +" : "") : "Por elegir";
-  const tagline = (data.tagline || "Coleccionista de DOMINARIA").trim();
-  const memberNo = data.member_no ? `Nº ${data.member_no}` : "SOCIO";
+  const platText = platforms.length ? platforms.slice(0, 4).join(", ") + (platforms.length > 4 ? " +" : "") : "Por elegir";
+  const tagline = (data.tagline || "Coleccionista de Dominaria").trim();
+  const memberNo = data.member_no ? `Nº ${data.member_no}` : "Socio";
   const nGames = Number.isFinite(Number(data.n_games)) ? Number(data.n_games) : null;
 
   const sizeClass = variant === "mini" ? " dm-card--mini" : variant === "hero" ? " dm-card--hero" : "";
@@ -167,7 +167,7 @@ function buildPhysicalCard(member, variant = "normal") {
   const body = el("div", "dm-card__body");
 
   const top = el("div", "dm-card__top");
-  top.append(el("span", "dm-card__brand", "DOMINARIA"), el("span", "dm-card__no", memberNo));
+  top.append(el("span", "dm-card__brand", "Dominaria"), el("span", "dm-card__no", memberNo));
 
   const main = el("div", "dm-card__main");
   const emblem = el("div", "dm-card__emblem");
@@ -192,7 +192,7 @@ function buildPhysicalCard(member, variant = "normal") {
   if (nGames !== null) {
     meta.appendChild(el("span", "dm-card__count", `${nGames} ${nGames === 1 ? "juego" : "juegos"}`));
   } else {
-    meta.appendChild(el("span", "dm-card__count", "CLUB 50/50"));
+    meta.appendChild(el("span", "dm-card__count", "Club 50/50"));
   }
   const barcode = el("div", "dm-card__barcode");
   barcode.setAttribute("aria-hidden", "true");
@@ -340,8 +340,8 @@ export function createCounterDesk({
     const left = el("div", "dm-desk-left");
     const placard = el("div", "dm-desk-placard");
     placard.append(
-      el("h2", "dm-desk-placard__title", "Mostrador de Socios"),
-      el("span", "dm-desk-placard__sub", "Elige una tarjeta demo (sin contraseña)")
+      el("h2", "dm-desk-placard__title", "Mostrador de socios"),
+      el("span", "dm-desk-placard__sub", "Elige una tarjeta demo sin contraseña")
     );
     if (currentProfile && switchMode) {
       const backBtn = el("button", "dm-back-chip", "← Mi tarjeta");
@@ -481,8 +481,8 @@ export function createCounterDesk({
 
     const joinHead = el("div", "dm-slip__head");
     joinHead.append(
-      el("span", "dm-slip__shop", "DOMINARIA · CLUB"),
-      el("span", "dm-slip__ref", "ALTA DE SOCIO · FORM DOM-01")
+      el("span", "dm-slip__shop", "Club Dominaria"),
+      el("span", "dm-slip__ref", "Alta de socio · Form Dom-01")
     );
     joinForm.appendChild(joinHead);
 
@@ -576,7 +576,7 @@ export function createCounterDesk({
             display_name: fName.input.value.trim() || fUser.input.value.trim() || "Tu nombre",
             card_style: chosenStyle,
             avatar: chosenAvatar,
-            tagline: "Nuevo socio · 10 sellos",
+            tagline: "Nuevo socio",
             since: formatSince(null),
           },
           "mini"
@@ -651,7 +651,7 @@ export function createCounterDesk({
     const loginHead = el("div", "dm-slip__head");
     loginHead.append(
       el("span", "dm-slip__shop", "Iniciar sesión"),
-      el("span", "dm-slip__ref", "SOCIO EXISTENTE")
+      el("span", "dm-slip__ref", "Socio existente")
     );
     const lUser = makeField("Usuario", "username", "text", {
       placeholder: "tu_usuario",
@@ -663,7 +663,7 @@ export function createCounterDesk({
     });
     const loginMsg = el("p", "dm-slip__msg");
     loginMsg.setAttribute("role", "alert");
-    const loginBtn = el("button", "dm-stamp-btn dm-stamp-btn--rubber", "ENTRAR");
+    const loginBtn = el("button", "dm-stamp-btn dm-stamp-btn--rubber", "Entrar");
     loginBtn.type = "submit";
     loginForm.append(loginHead, lUser.wrap, lPass.wrap, loginBtn, loginMsg);
 
@@ -764,9 +764,9 @@ export function createCounterDesk({
     const target = profile.onboarding_target || 10;
     const nPlats = (profile.owned_platforms || []).length;
     receipt.append(
-      el("span", "", `DIARIO: ${nGames} juegos`),
-      el("span", "", `SELLOS: ${Math.min(nRated, target)} / ${target}`),
-      el("span", "", `CONSOLAS: ${nPlats}`)
+      el("span", "", `Diario: ${nGames} juegos`),
+      el("span", "", `Sellos: ${Math.min(nRated, target)} / ${target}`),
+      el("span", "", `Consolas: ${nPlats}`)
     );
 
     const actions = el("div", "dm-member-actions");
@@ -826,7 +826,7 @@ export function createCounterDesk({
       const head = el("div", "dm-slip__head");
       head.append(
         el("span", "dm-slip__shop", "Personalizar tarjeta"),
-        el("span", "dm-slip__ref", "FORM DOM-02")
+        el("span", "dm-slip__ref", "Form Dom-02")
       );
       form.appendChild(head);
 
@@ -955,8 +955,8 @@ export function createCounterDesk({
     } else {
       const head = el("div", "dm-slip__head");
       head.append(
-        el("span", "dm-slip__shop", "Ficha de Socio"),
-        el("span", "dm-slip__ref", profile.member_no ? `Nº ${profile.member_no}` : "ACTIVO")
+        el("span", "dm-slip__shop", "Ficha de socio"),
+        el("span", "dm-slip__ref", profile.member_no ? `Nº ${profile.member_no}` : "Socio activo")
       );
       sheet.appendChild(head);
 
@@ -969,7 +969,7 @@ export function createCounterDesk({
       pName.style.fontSize = "13.5px";
       sheet.appendChild(pName);
 
-      sheet.appendChild(el("div", "dm-slip__ref", "CONSOLAS EN TU MUEBLE"));
+      sheet.appendChild(el("div", "dm-slip__ref", "Consolas en tu salón"));
       const platChips = el("div", "dm-dossier-chips");
       const owned = profile.owned_platforms || [];
       if (owned.length) {
@@ -979,7 +979,7 @@ export function createCounterDesk({
       }
       sheet.appendChild(platChips);
 
-      sheet.appendChild(el("div", "dm-slip__ref", "GÉNEROS FAVORITOS"));
+      sheet.appendChild(el("div", "dm-slip__ref", "Géneros favoritos"));
       const gChips = el("div", "dm-dossier-chips");
       const genres = profile.favourite_genres || [];
       if (genres.length) {
