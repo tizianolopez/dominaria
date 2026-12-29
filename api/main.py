@@ -9,7 +9,11 @@ Open:
 """
 from __future__ import annotations
 
+import asyncio
+from collections import OrderedDict
 from contextlib import asynccontextmanager
+import hashlib
+import os
 from pathlib import Path
 from typing import Literal, Optional
 
@@ -60,6 +64,55 @@ from src.models.item_scoring import DiaryEntry
 from src.models.scoring import TIERS, VALID_STATUSES
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+COVER_ALLOWLIST_PREFIX = "https://images.igdb.com/igdb/image/upload/"
+COVER_CACHE_DIR = Path(__file__).resolve().parent.parent / "var" / "cover_cache"
+COVER_LRU_MAX = 256
+COVER_CACHE_CONTROL = "public, max-age=31536000, immutable"
+
+
+def _infer_image_media_type(data: bytes) -> str:
+    """Infer image MIME type from file header magic bytes."""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    if data.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    return "image/jpeg"
+
+
+def _cover_etag(data: bytes) -> str:
+    return f'"{hashlib.sha1(data).hexdigest()[:24]}"'
+
+
+def _etag_matches(if_none_match: Optional[str], etag: str) -> bool:
+    if not if_none_match:
+        return False
+    for raw in if_none_match.split(","):
+        token = raw.strip()
+        if token == "*":
+            return True
+        if token.startswith("W/"):
+            token = token[2:].strip()
+        if token == etag:
+            return True
+    return False
+
+
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
+    """Atomically write bytes via a sibling temp file + os.replace."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.parent / f".{path.name}.{os.getpid()}.{id(data)}.tmp"
+    try:
+        with open(tmp, "wb") as fh:
+            fh.write(data)
+        os.replace(tmp, path)
+    except OSError:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
 
 def _auth_user_out(acc: Account) -> AuthUserOut:
@@ -129,9 +182,18 @@ def create_app(
         if should_seed and seed_path().is_file():
             seed_demo_users(st)
         app.state.service = service if service is not None else DominariaService.from_env()
+        app.state.cover_cache_dir = COVER_CACHE_DIR
+        app.state.cover_lru = OrderedDict()
+        app.state.cover_inflight = {}
+        app.state.cover_client = httpx.AsyncClient(
+            timeout=12.0,
+            follow_redirects=True,
+            limits=httpx.Limits(max_connections=16, max_keepalive_connections=16),
+        )
         try:
             yield
         finally:
+            await app.state.cover_client.aclose()
             if profile_store is None:
                 app.state.db_engine.dispose()
 
@@ -551,24 +613,116 @@ def create_app(
             "games": [svc.enrich_diary_record(r) for r in records],
         }
 
+    def _cover_lru_put(
+        lru: OrderedDict[str, tuple[bytes, str, str]],
+        key: str,
+        entry: tuple[bytes, str, str],
+    ) -> None:
+        lru[key] = entry
+        lru.move_to_end(key)
+        while len(lru) > COVER_LRU_MAX:
+            lru.popitem(last=False)
+
+    def _cover_response(request: Request, content: bytes, media_type: str, etag: str) -> Response:
+        headers = {"Cache-Control": COVER_CACHE_CONTROL, "ETag": etag}
+        if _etag_matches(request.headers.get("if-none-match"), etag):
+            return Response(status_code=304, headers=headers)
+        return Response(content=content, media_type=media_type, headers=headers)
+
     @app.get("/api/cover-proxy")
-    def cover_proxy(url: str = Query(..., min_length=10)) -> Response:
-        """Same-origin proxy strictly allowlisted to IGDB cover art so WebGL/Canvas never hits CORS."""
+    async def cover_proxy(request: Request, url: str = Query(..., min_length=10)) -> Response:
+        """Async pooled IGDB cover proxy with RAM LRU, atomic disk cache, deduplication & ETag."""
         clean = url.strip()
-        if not clean.startswith("https://images.igdb.com/igdb/image/upload/"):
+        if not clean.startswith(COVER_ALLOWLIST_PREFIX):
             raise HTTPException(status_code=400, detail="Only IGDB cover URLs are allowed.")
-        try:
-            with httpx.Client(timeout=12.0, follow_redirects=True) as client:
-                upstream = client.get(clean)
-                upstream.raise_for_status()
-        except httpx.HTTPError as exc:
-            raise HTTPException(status_code=502, detail="Could not fetch IGDB cover.") from exc
-        content_type = upstream.headers.get("content-type", "image/jpeg")
-        return Response(
-            content=upstream.content,
-            media_type=content_type,
-            headers={"Cache-Control": "public, max-age=86400"},
+
+        lru: Optional[OrderedDict[str, tuple[bytes, str, str]]] = getattr(
+            request.app.state, "cover_lru", None
         )
+        if lru is None:
+            lru = OrderedDict()
+            request.app.state.cover_lru = lru
+
+        inflight: Optional[dict[str, asyncio.Future[tuple[bytes, str, str]]]] = getattr(
+            request.app.state, "cover_inflight", None
+        )
+        if inflight is None:
+            inflight = {}
+            request.app.state.cover_inflight = inflight
+
+        cache_dir: Path = getattr(request.app.state, "cover_cache_dir", COVER_CACHE_DIR)
+        key = hashlib.sha1(clean.encode("utf-8")).hexdigest()
+
+        # Tier 1: In-memory LRU hit
+        cached = lru.get(key)
+        if cached is not None:
+            lru.move_to_end(key)
+            return _cover_response(request, *cached)
+
+        # Tier 2: Persistent disk cache hit (var/cover_cache/<sha1>.bin)
+        disk_path = cache_dir / f"{key}.bin"
+        if disk_path.is_file():
+            try:
+                disk_bytes = await asyncio.to_thread(disk_path.read_bytes)
+                if disk_bytes:
+                    entry = (disk_bytes, _infer_image_media_type(disk_bytes), _cover_etag(disk_bytes))
+                    _cover_lru_put(lru, key, entry)
+                    return _cover_response(request, *entry)
+            except OSError:
+                pass
+
+        # Deduplicate concurrent upstream fetches for the same cover URL
+        existing = inflight.get(key)
+        if existing is not None:
+            entry = await asyncio.shield(existing)
+            return _cover_response(request, *entry)
+
+        loop = asyncio.get_running_loop()
+        fut: asyncio.Future[tuple[bytes, str, str]] = loop.create_future()
+        inflight[key] = fut
+
+        ephemeral_client: Optional[httpx.AsyncClient] = None
+        try:
+            client: Optional[httpx.AsyncClient] = getattr(request.app.state, "cover_client", None)
+            if client is None:
+                ephemeral_client = httpx.AsyncClient(timeout=12.0, follow_redirects=True)
+                client = ephemeral_client
+
+            upstream = await client.get(clean)
+            upstream.raise_for_status()
+            content = upstream.content
+            media_type = _infer_image_media_type(content)
+            etag = _cover_etag(content)
+            entry = (content, media_type, etag)
+
+            try:
+                await asyncio.to_thread(_atomic_write_bytes, disk_path, content)
+            except OSError:
+                pass
+
+            _cover_lru_put(lru, key, entry)
+            if not fut.done():
+                fut.set_result(entry)
+            return _cover_response(request, *entry)
+        except httpx.HTTPError as exc:
+            err = HTTPException(status_code=502, detail="Could not fetch IGDB cover.")
+            if not fut.done():
+                fut.set_exception(err)
+            raise err from exc
+        except BaseException as exc:
+            if not fut.done():
+                fut.set_exception(exc)
+            raise
+        finally:
+            if inflight.get(key) is fut:
+                inflight.pop(key, None)
+            if fut.done() and not fut.cancelled():
+                try:
+                    fut.exception()
+                except Exception:
+                    pass
+            if ephemeral_client is not None:
+                await ephemeral_client.aclose()
 
     # Mount static web directory at "/" whenever web/ exists.
     if web_dir is not None:

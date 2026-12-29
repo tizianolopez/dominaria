@@ -24,6 +24,8 @@ const SHELL_Y = 1926;
 const LIP_Y = 1966;
 const SPINE_Y = 2006;
 const DEFAULT_SCALE = 0.00215; // real mm -> meters (135x170 PS5 => 0.290m x 0.366m)
+const ATLAS_UPLOAD_INTERVAL = 0.045; // snappy ~22Hz max while covers stream in, 0Hz idle
+const COVER_FALLBACK_TIMEOUT = 2.2; // safety net so no box can stay invisible if upstream stalls
 
 // Face zone tags precomputed once per cached console format geometry
 const ZONE_SHELL = 0;
@@ -333,20 +335,37 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
     dirty = true;
   }
 
-  /** Asynchronously paints the official SVG cover sleeve into atlas cell `index`. */
+  /** Asynchronously paints the official SVG cover sleeve into atlas cell `index` before revealing box. */
   function paintCoverAsync(entry) {
-    if (!Tex || typeof Tex.renderFrontCanvas !== "function" || !entry.game) return;
+    if (!entry.game) return;
     const myGen = generation;
     const myToken = entry.token;
     const cell = coverCell(entry.index);
+
+    if (!Tex || typeof Tex.renderFrontCanvas !== "function") {
+      paintPlaceholder(entry.index, entry.game, entry.fmt);
+      entry.pendingUpload = true;
+      dirty = true;
+      return;
+    }
+
     Tex.renderFrontCanvas(entry.game, entry.fmt, { pxPerMm: 2.2 })
       .then((frontCanvas) => {
-        if (!frontCanvas || myGen !== generation || entry.token !== myToken) return;
-        ctx.drawImage(frontCanvas, cell.x, cell.y, cell.w, cell.h);
+        if (myGen !== generation || entry.token !== myToken) return;
+        if (frontCanvas) {
+          ctx.drawImage(frontCanvas, cell.x, cell.y, cell.w, cell.h);
+          paintSwatches(entry.index, entry.fmt);
+        } else {
+          paintPlaceholder(entry.index, entry.game, entry.fmt);
+        }
+        entry.pendingUpload = true;
         dirty = true;
       })
       .catch(() => {
-        // Placeholder stays cleanly painted
+        if (myGen !== generation || entry.token !== myToken) return;
+        paintPlaceholder(entry.index, entry.game, entry.fmt);
+        entry.pendingUpload = true;
+        dirty = true;
       });
   }
 
@@ -416,7 +435,8 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
 
       mesh.position.set(baseX, baseY, baseZ);
       mesh.rotation.set(0, baseRy, 0);
-      mesh.scale.set(1, 0.001, 1);
+      // Zero-placeholder reveal: stay hidden at micro-scale until real cover paints & uploads!
+      mesh.scale.setScalar(0.0001);
 
       mesh.userData = {
         isGameBox: true,
@@ -430,6 +450,7 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
         baseZ,
         baseRy,
         hoverT: 0,
+        ready: false,
         w,
         h,
         d,
@@ -443,12 +464,15 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
         fmt,
         boxScale,
         token: 1,
+        ready: false,
+        pendingUpload: false,
+        waitElapsed: 0,
         animT: 0,
-        delay: idx * 0.016,
+        delay: idx * 0.012,
         hidden: false,
       };
       boxes.push(entry);
-      paintPlaceholder(idx, game, fmt);
+      paintSwatches(idx, fmt);
       paintCoverAsync(entry);
     }
 
@@ -491,10 +515,13 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
     entry.fmt = fmt;
     entry.boxScale = boxScale;
     entry.hidden = false;
+    entry.ready = false;
+    entry.pendingUpload = false;
+    entry.waitElapsed = 0;
     entry.mesh.visible = true;
     entry.animT = opts.grow === false ? 1 : 0;
     entry.delay = 0;
-    if (opts.grow !== false) entry.mesh.scale.set(1, 0.001, 1);
+    entry.mesh.scale.setScalar(0.0001);
 
     Object.assign(entry.mesh.userData, {
       isGameBox: true,
@@ -504,12 +531,13 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
       fmt,
       boxScale,
       hoverT: 0,
+      ready: false,
       w,
       h,
       d,
     });
 
-    paintPlaceholder(entry.index, game, fmt);
+    paintSwatches(entry.index, fmt);
     paintCoverAsync(entry);
     sinceUpload = 1.0;
     return true;
@@ -609,15 +637,38 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
   }
 
   /**
-   * Per-frame animation & throttled atlas GPU upload (~7 Hz max while covers stream in).
+   * Per-frame animation & snappy throttled atlas GPU upload (~22 Hz max while loading, 0 Hz idle).
+   * Boxes stay hidden at micro-scale until their real cover has painted AND uploaded to the GPU
+   * (with a 2.2s fallback timeout safety net so no box can ever remain invisible).
    */
   function update(dt) {
     const step = Math.min(0.05, dt || 0.016);
     sinceUpload += step;
-    if (dirty && sinceUpload >= 0.14) {
+
+    // Timeout safety net for boxes whose upstream cover stalls
+    for (const b of boxes) {
+      if (b.hidden || b.ready || b.pendingUpload || !b.game) continue;
+      if (b.delay > 0) b.delay = Math.max(0, b.delay - step);
+      b.waitElapsed += step;
+      if (b.waitElapsed >= COVER_FALLBACK_TIMEOUT) {
+        paintPlaceholder(b.index, b.game, b.fmt);
+        b.pendingUpload = true;
+        dirty = true;
+      }
+    }
+
+    // Upload freshly painted atlas cells to GPU & promote newly painted boxes to ready simultaneously
+    if (dirty && sinceUpload >= ATLAS_UPLOAD_INTERVAL) {
       atlas.needsUpdate = true;
       dirty = false;
       sinceUpload = 0;
+      for (const b of boxes) {
+        if (b.pendingUpload) {
+          b.pendingUpload = false;
+          b.ready = true;
+          b.mesh.userData.ready = true;
+        }
+      }
     }
 
     for (const b of boxes) {
@@ -627,11 +678,22 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
       }
       b.mesh.visible = true;
 
+      if (!b.ready) {
+        b.mesh.scale.setScalar(0.0001);
+        continue;
+      }
+
       if (b.delay > 0) {
-        b.delay -= step;
-      } else if (b.animT < 1) {
+        b.delay = Math.max(0, b.delay - step);
+        b.mesh.scale.setScalar(0.0001);
+        continue;
+      }
+
+      if (b.animT < 1) {
         b.animT = Math.min(1, b.animT + step / 0.26);
-        b.mesh.scale.y = Math.max(0.001, easeOutCubic(b.animT));
+        b.mesh.scale.set(1, Math.max(0.001, easeOutCubic(b.animT)), 1);
+      } else {
+        b.mesh.scale.set(1, 1, 1);
       }
 
       const ud = b.mesh.userData;

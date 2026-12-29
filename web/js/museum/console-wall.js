@@ -19,7 +19,7 @@
  *     Wikimedia SVG logos from `web/img/logos/` (zero 404s, silky 60 FPS!).
  *   - Universal lazy GLTFLoader support (`GLB_CONSOLES` manifest -> `assets/models/consoles/<code>.glb`)
  *     loaded on-demand ONLY when owned, auto-scaled via Box3, shadow-free, cozy matte clamped.
- *   - Modern Analogue OS / Apple TV inspired 1280x720 OLED TV UI (Outfit / Inter, zero serif).
+ *   - Anti-glare 2048x1152 OLED TV UI (MeshBasicMaterial + LinearFilter, Outfit / Inter, zero glare).
  */
 import * as THREE_DEFAULT from "../../vendor/three/three.module.min.js";
 import { mergeGeometries } from "../../vendor/three/BufferGeometryUtils.js";
@@ -795,34 +795,42 @@ function resolveMaterials(T, mats, ownedResources) {
     if (T.SRGBColorSpace) spotGlowTex.colorSpace = T.SRGBColorSpace;
   }
 
+  // Dedicated bright warm-gallery indirect cove strip material (illuminates floating shelves softly)
+  const shelfCoveGlow = trackMat(
+    new T.MeshBasicMaterial({
+      color: 0xffdfb0,
+    })
+  );
+
   // Studio-calibrated hardware plastic, anodized aluminum & optical finishes
+  // Dark plastics lifted to crisp matte-graphite so silhouettes clearly separate from dark walnut!
   const hw = {
-    whiteMatte: trackMat(new T.MeshStandardMaterial({ color: 0xeaeef2, roughness: 0.48, metalness: 0.04, envMapIntensity: 0.20 })),
-    whiteGloss: trackMat(new T.MeshStandardMaterial({ color: 0xf4f6f9, roughness: 0.22, metalness: 0.06, envMapIntensity: 0.24 })),
-    blackMatte: trackMat(new T.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.64, metalness: 0.08, envMapIntensity: 0.16 })),
-    blackGloss: trackMat(new T.MeshStandardMaterial({ color: 0x101216, roughness: 0.20, metalness: 0.16, envMapIntensity: 0.25 })),
-    charcoal: trackMat(new T.MeshStandardMaterial({ color: 0x2d3139, roughness: 0.56, metalness: 0.10, envMapIntensity: 0.18 })),
-    greyLight: trackMat(new T.MeshStandardMaterial({ color: 0xc0c4cb, roughness: 0.54, metalness: 0.05, envMapIntensity: 0.18 })),
-    greyMid: trackMat(new T.MeshStandardMaterial({ color: 0x7b818c, roughness: 0.50, metalness: 0.10, envMapIntensity: 0.18 })),
-    snesGrey: trackMat(new T.MeshStandardMaterial({ color: 0xcbc7be, roughness: 0.56, metalness: 0.04, envMapIntensity: 0.16 })),
-    snesPurple: trackMat(new T.MeshStandardMaterial({ color: 0x7356ac, roughness: 0.44, metalness: 0.06, envMapIntensity: 0.18 })),
-    gcIndigo: trackMat(new T.MeshStandardMaterial({ color: 0x4c429e, roughness: 0.36, metalness: 0.10, envMapIntensity: 0.22 })),
-    aquaBlue: trackMat(new T.MeshStandardMaterial({ color: 0x127387, roughness: 0.24, metalness: 0.24, envMapIntensity: 0.25 })),
-    silver: trackMat(new T.MeshStandardMaterial({ color: 0xc4ccd6, roughness: 0.30, metalness: 0.62, envMapIntensity: 0.25 })),
-    chrome: trackMat(new T.MeshStandardMaterial({ color: 0xdce2ea, roughness: 0.18, metalness: 0.78, envMapIntensity: 0.25 })),
-    neonBlue: trackMat(new T.MeshStandardMaterial({ color: 0x0ab9e6, roughness: 0.40, metalness: 0.04, envMapIntensity: 0.18 })),
-    neonRed: trackMat(new T.MeshStandardMaterial({ color: 0xff3b28, roughness: 0.40, metalness: 0.04, envMapIntensity: 0.18 })),
-    goldCart: trackMat(new T.MeshStandardMaterial({ color: 0xd5ab48, roughness: 0.32, metalness: 0.62, envMapIntensity: 0.24 })),
-    burgundy: trackMat(new T.MeshStandardMaterial({ color: 0x911d4c, roughness: 0.42, metalness: 0.05, envMapIntensity: 0.16 })),
-    crimson: trackMat(new T.MeshStandardMaterial({ color: 0xcd262e, roughness: 0.38, metalness: 0.08, envMapIntensity: 0.18 })),
-    orange: trackMat(new T.MeshStandardMaterial({ color: 0xee661a, roughness: 0.36, metalness: 0.06, envMapIntensity: 0.18 })),
-    emeraldJewel: trackMat(new T.MeshStandardMaterial({ color: 0x1ba33b, emissive: 0x106622, emissiveIntensity: 0.38, roughness: 0.22, metalness: 0.16 })),
-    acrylic: trackMat(new T.MeshStandardMaterial({ color: 0x262d36, transparent: true, opacity: 0.36, roughness: 0.22, metalness: 0.10, depthWrite: false })),
-    smokedGlass: trackMat(new T.MeshStandardMaterial({ color: 0x141920, transparent: true, opacity: 0.56, roughness: 0.18, metalness: 0.18, depthWrite: false })),
-    amberAccent: trackMat(new T.MeshStandardMaterial({ color: 0xd99b43, emissive: 0xc87d28, emissiveIntensity: 0.45, roughness: 0.34, metalness: 0.35 })),
+    whiteMatte: trackMat(new T.MeshStandardMaterial({ color: 0xedf1f5, roughness: 0.46, metalness: 0.04, envMapIntensity: 0.20 })),
+    whiteGloss: trackMat(new T.MeshStandardMaterial({ color: 0xf6f8fb, roughness: 0.24, metalness: 0.06, envMapIntensity: 0.24 })),
+    blackMatte: trackMat(new T.MeshStandardMaterial({ color: 0x2d333f, roughness: 0.54, metalness: 0.12, envMapIntensity: 0.18 })),
+    blackGloss: trackMat(new T.MeshStandardMaterial({ color: 0x222833, roughness: 0.28, metalness: 0.18, envMapIntensity: 0.24 })),
+    charcoal: trackMat(new T.MeshStandardMaterial({ color: 0x3e4655, roughness: 0.48, metalness: 0.14, envMapIntensity: 0.20 })),
+    greyLight: trackMat(new T.MeshStandardMaterial({ color: 0xc5cad2, roughness: 0.52, metalness: 0.05, envMapIntensity: 0.18 })),
+    greyMid: trackMat(new T.MeshStandardMaterial({ color: 0x828996, roughness: 0.48, metalness: 0.10, envMapIntensity: 0.18 })),
+    snesGrey: trackMat(new T.MeshStandardMaterial({ color: 0xd0ccc3, roughness: 0.54, metalness: 0.04, envMapIntensity: 0.16 })),
+    snesPurple: trackMat(new T.MeshStandardMaterial({ color: 0x7b5db8, roughness: 0.44, metalness: 0.06, envMapIntensity: 0.18 })),
+    gcIndigo: trackMat(new T.MeshStandardMaterial({ color: 0x564bb0, roughness: 0.36, metalness: 0.10, envMapIntensity: 0.22 })),
+    aquaBlue: trackMat(new T.MeshStandardMaterial({ color: 0x168196, roughness: 0.26, metalness: 0.22, envMapIntensity: 0.25 })),
+    silver: trackMat(new T.MeshStandardMaterial({ color: 0xc9d1dc, roughness: 0.30, metalness: 0.58, envMapIntensity: 0.25 })),
+    chrome: trackMat(new T.MeshStandardMaterial({ color: 0xe0e6ee, roughness: 0.20, metalness: 0.72, envMapIntensity: 0.25 })),
+    neonBlue: trackMat(new T.MeshStandardMaterial({ color: 0x0ebef0, roughness: 0.40, metalness: 0.04, envMapIntensity: 0.18 })),
+    neonRed: trackMat(new T.MeshStandardMaterial({ color: 0xff422e, roughness: 0.40, metalness: 0.04, envMapIntensity: 0.18 })),
+    goldCart: trackMat(new T.MeshStandardMaterial({ color: 0xdab04c, roughness: 0.32, metalness: 0.58, envMapIntensity: 0.24 })),
+    burgundy: trackMat(new T.MeshStandardMaterial({ color: 0x992252, roughness: 0.42, metalness: 0.05, envMapIntensity: 0.16 })),
+    crimson: trackMat(new T.MeshStandardMaterial({ color: 0xd62b33, roughness: 0.38, metalness: 0.08, envMapIntensity: 0.18 })),
+    orange: trackMat(new T.MeshStandardMaterial({ color: 0xf26b1d, roughness: 0.36, metalness: 0.06, envMapIntensity: 0.18 })),
+    emeraldJewel: trackMat(new T.MeshStandardMaterial({ color: 0x1fb342, emissive: 0x147a2a, emissiveIntensity: 0.45, roughness: 0.22, metalness: 0.16 })),
+    acrylic: trackMat(new T.MeshStandardMaterial({ color: 0x313a47, transparent: true, opacity: 0.38, roughness: 0.24, metalness: 0.10, depthWrite: false })),
+    smokedGlass: trackMat(new T.MeshStandardMaterial({ color: 0x222a36, transparent: true, opacity: 0.52, roughness: 0.20, metalness: 0.16, depthWrite: false })),
+    amberAccent: trackMat(new T.MeshStandardMaterial({ color: 0xe0a248, emissive: 0xd4852c, emissiveIntensity: 0.52, roughness: 0.34, metalness: 0.35 })),
   };
 
-  return { walnut, walnutDark, walnutFluted, brass, brassAged, darkMetal, warmGlow, contactShadow, spotGlowTex, hw };
+  return { walnut, walnutDark, walnutFluted, brass, brassAged, darkMetal, warmGlow, shelfCoveGlow, contactShadow, spotGlowTex, hw };
 }
 
 /* ============================================================================
@@ -1653,7 +1661,7 @@ function createHardwareDetailAtlas(T, assetLoader, ownedResources) {
     envMapIntensity: 0.22,
     emissive: 0xffffff,
     emissiveMap: tex,
-    emissiveIntensity: 0.08,
+    emissiveIntensity: 0.18,
   });
   ownedResources.mats.push(mat);
 
@@ -1661,14 +1669,14 @@ function createHardwareDetailAtlas(T, assetLoader, ownedResources) {
 }
 
 /* ============================================================================
- * 7. UNDERSTATED MODERN DARK-BRASS POSITION INLAY ATLAS (1 TEXTURE FOR ALL 26!)
+ * 7. HIGH-CONTRAST READABLE CONSOLE NAMEPLATE ATLAS (MeshBasicMaterial, ZERO GLARE)
  * ============================================================================ */
 
 function createInlayLabelAtlas(T, ownedResources) {
   const cols = 4;
   const rows = 7;
-  const cellW = 256;
-  const cellH = 80;
+  const cellW = 512;
+  const cellH = 112;
   const W = cols * cellW;
   const H = rows * cellH;
 
@@ -1678,7 +1686,7 @@ function createInlayLabelAtlas(T, ownedResources) {
   function paintAtlas() {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#1d140e";
+    ctx.fillStyle = "#141210";
     ctx.fillRect(0, 0, W, H);
 
     ALL_26_CONSOLES.forEach((spec, idx) => {
@@ -1687,24 +1695,23 @@ function createInlayLabelAtlas(T, ownedResources) {
       const x = c * cellW;
       const y = r * cellH;
 
-      // Clean matte dark-bronze inlaid architectural bar (NO cheesy borders or rivets!)
-      const bg = ctx.createLinearGradient(x, y, x + cellW, y + cellH);
-      bg.addColorStop(0, "#241911");
-      bg.addColorStop(1, "#1a120c");
-      ctx.fillStyle = bg;
+      // Crisp dark matte charcoal gallery plaque
+      ctx.fillStyle = "#141210";
       ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
 
-      // Subtle hairline top sheen
-      ctx.fillStyle = "rgba(218, 178, 108, 0.28)";
-      ctx.fillRect(x + 12, y + 6, cellW - 24, 2);
+      // Subtle architectural top highlight bar + hairline bottom edge
+      ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
+      ctx.fillRect(x + 18, y + 8, cellW - 36, 4);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+      ctx.fillRect(x + 18, y + cellH - 10, cellW - 36, 2);
 
-      // Crisp modern geometric label
+      // Large, razor-sharp Outfit 700 label filling ~68% of plate height (white tinted cleanly per state!)
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "#e8d6b2";
-      const fs = spec.code.length >= 6 ? 30 : spec.code.length >= 4 ? 33 : 36;
-      ctx.font = `600 ${fs}px ${FONT_DISPLAY}`;
-      ctx.fillText(spec.code, x + cellW / 2, y + cellH / 2 + 2, cellW - 28);
+      ctx.fillStyle = "#ffffff";
+      const fs = spec.code.length >= 6 ? 68 : spec.code.length >= 4 ? 74 : 78;
+      ctx.font = `700 ${fs}px ${FONT_DISPLAY}`;
+      ctx.fillText(spec.code, x + cellW / 2, y + cellH / 2 + 4, cellW - 44);
     });
 
     if (tex) tex.needsUpdate = true;
@@ -1716,37 +1723,26 @@ function createInlayLabelAtlas(T, ownedResources) {
     canvas.height = H;
     tex = new T.CanvasTexture(canvas);
     if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.minFilter = T.LinearFilter;
+    tex.magFilter = T.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.anisotropy = 8;
     ownedResources.texs.push(tex);
     paintAtlas();
   }
 
-  const matEmpty = new T.MeshStandardMaterial({
+  // Self-lit matte MeshBasicMaterial -> 100% legible at 3.9m even in shadow, zero glare!
+  const matEmpty = new T.MeshBasicMaterial({
     map: tex,
-    color: 0x76644f,
-    roughness: 0.62,
-    metalness: 0.38,
-    envMapIntensity: 0.14,
+    color: 0xa49a89,
   });
-  const matOwned = new T.MeshStandardMaterial({
+  const matOwned = new T.MeshBasicMaterial({
     map: tex,
-    color: 0xf4e3c5,
-    emissive: 0xc9a05c,
-    emissiveMap: tex,
-    emissiveIntensity: 0.20,
-    roughness: 0.38,
-    metalness: 0.48,
-    envMapIntensity: 0.20,
+    color: 0xf6f1e6,
   });
-  const matSelected = new T.MeshStandardMaterial({
+  const matSelected = new T.MeshBasicMaterial({
     map: tex,
-    color: 0xffffff,
-    emissive: 0xffd584,
-    emissiveMap: tex,
-    emissiveIntensity: 0.58,
-    roughness: 0.30,
-    metalness: 0.50,
-    envMapIntensity: 0.24,
+    color: 0xf2c66d,
   });
   ownedResources.mats.push(matEmpty, matOwned, matSelected);
 
@@ -2284,52 +2280,53 @@ function drawImageCoverRounded(ctx, img, x, y, w, h, r = 10) {
 
 function drawModernFallbackEmblem(ctx, spec, x, y, w, h) {
   ctx.save();
-  drawRoundedRect(ctx, x, y, w, h, 14);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+  drawRoundedRect(ctx, x, y, w, h, Math.round(h * 0.20));
+  ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
   ctx.fill();
 
   if (spec.code === "DC") {
-    const cx = x + 36;
+    const cx = x + h * 0.48;
     const cy = y + h / 2;
     ctx.strokeStyle = "#f26b1d";
-    ctx.lineWidth = 4;
+    ctx.lineWidth = Math.max(4, h * 0.055);
     ctx.lineCap = "round";
     ctx.beginPath();
     for (let a = 0; a < Math.PI * 3.4; a += 0.24) {
-      const r = 3 + a * 2.1;
+      const r = h * 0.04 + a * (h * 0.030);
       const px = cx + Math.cos(a) * r;
       const py = cy + Math.sin(a) * r;
       if (a === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
     ctx.stroke();
-    ctx.fillStyle = "#f3f5f8";
-    ctx.font = `700 22px ${FONT_DISPLAY}`;
+    ctx.fillStyle = "#f6f8fb";
+    ctx.font = `700 ${Math.round(h * 0.34)}px ${FONT_DISPLAY}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText("Dreamcast", x + 66, cy + 1);
+    ctx.fillText("Dreamcast", x + h * 0.92, cy + 2);
   } else if (spec.code === "MD") {
-    ctx.fillStyle = "#f3f5f8";
-    ctx.font = `700 21px ${FONT_DISPLAY}`;
+    ctx.fillStyle = "#f6f8fb";
+    ctx.font = `700 ${Math.round(h * 0.33)}px ${FONT_DISPLAY}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("Mega Drive", x + w / 2, y + h * 0.40);
-    ctx.fillStyle = "#e04646";
-    ctx.font = `700 13px ${FONT_BODY}`;
+    ctx.fillText("Mega Drive", x + w / 2, y + h * 0.39);
+    ctx.fillStyle = "#eb4d4d";
+    ctx.font = `700 ${Math.round(h * 0.22)}px ${FONT_BODY}`;
     ctx.fillText("16-bit", x + w / 2, y + h * 0.72);
   } else {
-    ctx.fillStyle = "#f3f5f8";
-    ctx.font = `700 28px ${FONT_DISPLAY}`;
+    ctx.fillStyle = "#f6f8fb";
+    ctx.font = `700 ${Math.round(h * 0.44)}px ${FONT_DISPLAY}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(spec.code, x + w / 2, y + h / 2 + 1);
+    ctx.fillText(spec.code, x + w / 2, y + h / 2 + 2);
   }
   ctx.restore();
 }
 
 function createOledTvController(T, F, assetLoader, ownedResources) {
-  const W = 1280;
-  const H = 720;
+  // High-DPI 2048x1152 anti-glare OLED canvas (LinearFilter eliminates mipmap text blur at 3.9m!)
+  const W = 2048;
+  const H = 1152;
   let canvas = null;
   let tex = null;
 
@@ -2339,20 +2336,17 @@ function createOledTvController(T, F, assetLoader, ownedResources) {
     canvas.height = H;
     tex = new T.CanvasTexture(canvas);
     if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+    tex.minFilter = T.LinearFilter;
+    tex.magFilter = T.LinearFilter;
+    tex.generateMipmaps = false;
     tex.anisotropy = 8;
     ownedResources.texs.push(tex);
   }
 
-  // Subtle matte OLED cinema glow (clean blacks, never blown out)
-  const mat = new T.MeshStandardMaterial({
+  // Self-lit anti-glare OLED MeshBasicMaterial: ZERO specular light blobs ever!
+  const mat = new T.MeshBasicMaterial({
     map: tex,
     color: 0xffffff,
-    emissive: 0xffffff,
-    emissiveMap: tex,
-    emissiveIntensity: 0.74,
-    roughness: 0.26,
-    metalness: 0.04,
-    envMapIntensity: 0.16,
   });
   ownedResources.mats.push(mat);
 
@@ -2367,24 +2361,22 @@ function createOledTvController(T, F, assetLoader, ownedResources) {
   };
 
   function drawModernBackdrop(ctx, accentHex) {
-    // Calm dark-slate cinema surface (Analogue OS / Apple TV minimalism — ZERO gold outer frame!)
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#12151c");
-    bg.addColorStop(0.55, "#0d1016");
-    bg.addColorStop(1, "#0a0c11");
+    bg.addColorStop(0, "#12161e");
+    bg.addColorStop(0.55, "#0d1017");
+    bg.addColorStop(1, "#090b10");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle warm gallery ambient top glow
-    const warm = ctx.createRadialGradient(260, 40, 10, 260, 40, 560);
-    warm.addColorStop(0, "rgba(232, 190, 114, 0.08)");
+    const warm = ctx.createRadialGradient(400, 70, 20, 400, 70, 900);
+    warm.addColorStop(0, "rgba(232, 190, 114, 0.085)");
     warm.addColorStop(1, "rgba(232, 190, 114, 0)");
     ctx.fillStyle = warm;
     ctx.fillRect(0, 0, W, H);
 
     if (accentHex) {
-      const tint = ctx.createRadialGradient(W - 220, 80, 10, W - 220, 80, 520);
-      tint.addColorStop(0, "rgba(255, 255, 255, 0.05)");
+      const tint = ctx.createRadialGradient(W - 340, 120, 20, W - 340, 120, 820);
+      tint.addColorStop(0, "rgba(255, 255, 255, 0.055)");
       tint.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = tint;
       ctx.fillRect(0, 0, W, H);
@@ -2394,45 +2386,45 @@ function createOledTvController(T, F, assetLoader, ownedResources) {
   function drawQuietFooter(ctx, text, accent = false) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = accent ? "#f0c874" : "#808999";
-    ctx.font = `500 16px ${FONT_BODY}`;
-    ctx.fillText(text, W / 2, H - 32);
+    ctx.fillStyle = accent ? "#f5cf7a" : "#adb6c7";
+    ctx.font = `500 30px ${FONT_BODY}`;
+    ctx.fillText(text, W / 2, H - 44);
   }
 
   function paintGlobalMode(ctx) {
     const { profile, stats, games, ownedSet, editMode } = currentState;
     drawModernBackdrop(ctx, null);
 
-    // Clean Top Bar
+    // Clean Top Bar (+40% crisp scale for effortless reading at 3.9m)
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#f4f5f7";
-    ctx.font = `700 34px ${FONT_DISPLAY}`;
-    ctx.fillText("Dominaria", 52, 68);
+    ctx.fillStyle = "#f7f8fa";
+    ctx.font = `700 76px ${FONT_DISPLAY}`;
+    ctx.fillText("Dominaria", 72, 112);
 
-    // Subtle pill tag beside title
-    drawRoundedRect(ctx, 232, 41, 118, 32, 16);
-    ctx.fillStyle = "rgba(232, 190, 114, 0.14)";
+    // Clean pill badge beside title
+    drawRoundedRect(ctx, 476, 56, 224, 58, 29);
+    ctx.fillStyle = "rgba(232, 190, 114, 0.16)";
     ctx.fill();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#ebc67c";
-    ctx.font = `600 14px ${FONT_BODY}`;
-    ctx.fillText("Diario 50/50", 291, 58);
+    ctx.fillStyle = "#f3ce80";
+    ctx.font = `600 30px ${FONT_BODY}`;
+    ctx.fillText("Diario 50/50", 588, 86);
 
-    // Right status: member name + console count pill
+    // Right status: member name + console count
     const userLabel = profile ? profile.display_name || profile.username || "Socio" : "Modo invitado";
     const ownedText = `${ownedSet.size} de 26 consolas`;
 
     ctx.textAlign = "right";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#f4f5f7";
-    ctx.font = `600 20px ${FONT_DISPLAY}`;
-    ctx.fillText(userLabel, W - 52, 56);
+    ctx.fillStyle = "#f7f8fa";
+    ctx.font = `700 42px ${FONT_DISPLAY}`;
+    ctx.fillText(userLabel, W - 72, 86);
 
-    ctx.fillStyle = "#8d96a6";
-    ctx.font = `500 14px ${FONT_BODY}`;
-    ctx.fillText(ownedText, W - 52, 78);
+    ctx.fillStyle = "#aab4c5";
+    ctx.font = `500 28px ${FONT_BODY}`;
+    ctx.fillText(ownedText, W - 72, 126);
 
     // Compute resilient metrics
     const gameList = Array.isArray(games) ? games : [];
@@ -2475,31 +2467,31 @@ function createOledTvController(T, F, assetLoader, ownedResources) {
 
     // Guest Welcome Surface when no profile & no games
     if (!profile && gameList.length === 0) {
-      drawRoundedRect(ctx, 120, 152, W - 240, 444, 24);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+      drawRoundedRect(ctx, 136, 212, W - 272, 740, 34);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
       ctx.fill();
 
       ctx.textAlign = "center";
-      ctx.fillStyle = "#ebc67c";
-      ctx.font = `600 16px ${FONT_BODY}`;
-      ctx.fillText("Salón del Coleccionista · 26 sistemas", W / 2, 232);
+      ctx.fillStyle = "#f2cd7e";
+      ctx.font = `600 34px ${FONT_BODY}`;
+      ctx.fillText("Salón del Coleccionista · 26 sistemas", W / 2, 344);
 
-      ctx.fillStyle = "#f4f5f7";
-      ctx.font = `700 48px ${FONT_DISPLAY}`;
-      ctx.fillText("Tu colección y Tier List en vivo", W / 2, 304);
+      ctx.fillStyle = "#f7f8fa";
+      ctx.font = `700 84px ${FONT_DISPLAY}`;
+      ctx.fillText("Tu colección y Tier List en vivo", W / 2, 468);
 
-      ctx.fillStyle = "#9da5b4";
-      ctx.font = `400 22px ${FONT_BODY}`;
-      ctx.fillText("Elige una tarjeta de socio en el Mostrador para iluminar tus consolas,", W / 2, 372);
-      ctx.fillText("ver tu media 50% objetivo / 50% subjetivo y abrir el Top 5 de cada sistema.", W / 2, 408);
+      ctx.fillStyle = "#b5bece";
+      ctx.font = `400 38px ${FONT_BODY}`;
+      ctx.fillText("Elige una tarjeta de socio en el Mostrador para iluminar tus consolas,", W / 2, 580);
+      ctx.fillText("ver tu media 50/50 y abrir el Top 5 de cada sistema.", W / 2, 638);
 
-      drawRoundedRect(ctx, W / 2 - 260, 466, 520, 52, 26);
-      ctx.fillStyle = "rgba(232, 190, 114, 0.14)";
+      drawRoundedRect(ctx, W / 2 - 480, 736, 960, 94, 47);
+      ctx.fillStyle = "rgba(232, 190, 114, 0.16)";
       ctx.fill();
-      ctx.fillStyle = "#f2cf83";
-      ctx.font = `600 16px ${FONT_BODY}`;
+      ctx.fillStyle = "#f6d486";
+      ctx.font = `600 32px ${FONT_BODY}`;
       ctx.textBaseline = "middle";
-      ctx.fillText("Haz clic en cualquier espacio vacío para colocar una consola", W / 2, 492);
+      ctx.fillText("Haz clic en cualquier espacio vacío para colocar una consola", W / 2, 783);
       ctx.textBaseline = "alphabetic";
 
       drawQuietFooter(
@@ -2512,58 +2504,58 @@ function createOledTvController(T, F, assetLoader, ownedResources) {
       return;
     }
 
-    // LEFT PANEL: Clean Soft Translucent Hero Score Surface (ZERO gold wireframe border!)
-    const lx = 52;
-    const ly = 110;
-    const lw = 384;
-    const lh = 544;
-    drawRoundedRect(ctx, lx, ly, lw, lh, 20);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.042)";
+    // LEFT PANEL: Clean Soft Translucent Hero Score Surface
+    const lx = 72;
+    const ly = 166;
+    const lw = 640;
+    const lh = 890;
+    drawRoundedRect(ctx, lx, ly, lw, lh, 28);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.048)";
     ctx.fill();
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#949dad";
-    ctx.font = `500 16px ${FONT_BODY}`;
-    ctx.fillText("Media global 50/50", lx + 30, ly + 44);
+    ctx.fillStyle = "#aab4c5";
+    ctx.font = `600 32px ${FONT_BODY}`;
+    ctx.fillText("Media global 50/50", lx + 44, ly + 72);
 
     const overallTier = scoreToExactTier(avgFinal, F);
-    ctx.fillStyle = "#f6f7f9";
-    ctx.font = `700 80px ${FONT_DISPLAY}`;
-    ctx.fillText(avgFinal != null ? avgFinal.toFixed(1) : "—", lx + 28, ly + 130);
+    ctx.fillStyle = "#f8f9fb";
+    ctx.font = `700 148px ${FONT_DISPLAY}`;
+    ctx.fillText(avgFinal != null ? avgFinal.toFixed(1) : "—", lx + 40, ly + 224);
 
     if (overallTier) {
-      drawRoundedRect(ctx, lx + lw - 102, ly + 68, 72, 46, 12);
-      ctx.fillStyle = "rgba(232, 190, 114, 0.18)";
+      drawRoundedRect(ctx, lx + lw - 170, ly + 114, 126, 84, 20);
+      ctx.fillStyle = "rgba(232, 190, 114, 0.20)";
       ctx.fill();
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "#ffe196";
-      ctx.font = `700 24px ${FONT_DISPLAY}`;
-      ctx.fillText(overallTier, lx + lw - 66, ly + 92);
+      ctx.fillStyle = "#ffe296";
+      ctx.font = `700 46px ${FONT_DISPLAY}`;
+      ctx.fillText(overallTier, lx + lw - 107, ly + 158);
       ctx.textBaseline = "alphabetic";
     }
 
     // Dual 50/50 Progress Bars
     const drawGauge = (label, val, y, c0, c1) => {
       ctx.textAlign = "left";
-      ctx.fillStyle = "#b5bcc9";
-      ctx.font = `500 15px ${FONT_BODY}`;
-      ctx.fillText(label, lx + 30, y);
+      ctx.fillStyle = "#cfd5e1";
+      ctx.font = `500 28px ${FONT_BODY}`;
+      ctx.fillText(label, lx + 44, y);
 
       ctx.textAlign = "right";
-      ctx.fillStyle = "#f2f4f8";
-      ctx.font = `600 16px ${FONT_DISPLAY}`;
-      ctx.fillText(val != null ? val.toFixed(1) : "—", lx + lw - 30, y);
+      ctx.fillStyle = "#f7f8fa";
+      ctx.font = `700 32px ${FONT_DISPLAY}`;
+      ctx.fillText(val != null ? val.toFixed(1) : "—", lx + lw - 44, y);
 
-      const bx = lx + 30;
-      const bw = lw - 60;
-      const by = y + 12;
-      drawRoundedRect(ctx, bx, by, bw, 10, 5);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      const bx = lx + 44;
+      const bw = lw - 88;
+      const by = y + 20;
+      drawRoundedRect(ctx, bx, by, bw, 18, 9);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.09)";
       ctx.fill();
       if (val != null && val > 0) {
-        const fw = Math.max(10, (Math.min(100, val) / 100) * bw);
-        drawRoundedRect(ctx, bx, by, fw, 10, 5);
+        const fw = Math.max(18, (Math.min(100, val) / 100) * bw);
+        drawRoundedRect(ctx, bx, by, fw, 18, 9);
         const gr = ctx.createLinearGradient(bx, 0, bx + fw, 0);
         gr.addColorStop(0, c0);
         gr.addColorStop(1, c1);
@@ -2572,82 +2564,81 @@ function createOledTvController(T, F, assetLoader, ownedResources) {
       }
     };
 
-    drawGauge("Valor objetivo (50%)", avgObj, ly + 186, "#c28c34", "#f5cf7a");
-    drawGauge("Sensación subjetiva (50%)", avgSub, ly + 246, "#c46d46", "#f2a878");
+    drawGauge("Objetivo (50%)", avgObj, ly + 314, "#c28c34", "#f5cf7a");
+    drawGauge("Subjetivo (50%)", avgSub, ly + 412, "#c46d46", "#f2a878");
 
-    // Clean Open 3-Metric Row (no nested boxes!)
+    // Clean Open 3-Metric Row
     const metrics = [
       { label: "Juegos", val: String(totalGames) },
       { label: "Completados", val: String(completedGames) },
       { label: "Horas", val: totalHours > 0 ? `${Math.round(totalHours)}h` : "—" },
     ];
-    const colW = (lw - 60) / 3;
+    const colW = (lw - 88) / 3;
     metrics.forEach((m, i) => {
-      const cx = lx + 30 + colW * i + colW / 2;
+      const cx = lx + 44 + colW * i + colW / 2;
       ctx.textAlign = "center";
-      ctx.fillStyle = "#f4f5f7";
-      ctx.font = `700 32px ${FONT_DISPLAY}`;
-      ctx.fillText(m.val, cx, ly + 344);
-      ctx.fillStyle = "#8a93a3";
-      ctx.font = `500 13px ${FONT_BODY}`;
-      ctx.fillText(m.label, cx, ly + 368);
+      ctx.fillStyle = "#f7f8fa";
+      ctx.font = `700 56px ${FONT_DISPLAY}`;
+      ctx.fillText(m.val, cx, ly + 566);
+      ctx.fillStyle = "#9da7b8";
+      ctx.font = `500 24px ${FONT_BODY}`;
+      ctx.fillText(m.label, cx, ly + 606);
     });
 
     // Subtle hairline separator
-    ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
-    ctx.fillRect(lx + 30, ly + 394, lw - 60, 1);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.09)";
+    ctx.fillRect(lx + 44, ly + 642, lw - 88, 2);
 
     // Top Consoles Summary
     ctx.textAlign = "left";
-    ctx.fillStyle = "#8d96a6";
-    ctx.font = `600 14px ${FONT_BODY}`;
-    ctx.fillText("Consolas más jugadas", lx + 30, ly + 424);
+    ctx.fillStyle = "#9da7b8";
+    ctx.font = `600 26px ${FONT_BODY}`;
+    ctx.fillText("Consolas más jugadas", lx + 44, ly + 690);
 
     const topCons = (stats && Array.isArray(stats.consoles) ? stats.consoles : []).slice(0, 3);
     if (topCons.length) {
       topCons.forEach((c, idx) => {
-        const cy = ly + 458 + idx * 30;
+        const cy = ly + 746 + idx * 50;
         const cSpec = CONSOLE_BY_CODE[String(c.platform || "").toUpperCase()];
         ctx.beginPath();
-        ctx.arc(lx + 36, cy - 5, 4.5, 0, Math.PI * 2);
+        ctx.arc(lx + 54, cy - 8, 8, 0, Math.PI * 2);
         ctx.fillStyle = (cSpec && cSpec.ledHex) || "#e5be74";
         ctx.fill();
 
         ctx.textAlign = "left";
-        ctx.fillStyle = "#e6e9ef";
-        ctx.font = `500 16px ${FONT_BODY}`;
-        ctx.fillText(truncateText(ctx, c.platform_name || c.platform, 195), lx + 50, cy);
+        ctx.fillStyle = "#eef1f6";
+        ctx.font = `500 28px ${FONT_BODY}`;
+        ctx.fillText(truncateText(ctx, c.platform_name || c.platform, 310), lx + 78, cy);
 
         ctx.textAlign = "right";
-        ctx.fillStyle = "#e6be73";
-        ctx.font = `600 15px ${FONT_DISPLAY}`;
+        ctx.fillStyle = "#f0c978";
+        ctx.font = `700 28px ${FONT_DISPLAY}`;
         const avgS = c.avg_final != null ? Number(c.avg_final).toFixed(1) : "—";
-        ctx.fillText(`${c.total_games}  ·  ${avgS}`, lx + lw - 30, cy);
+        ctx.fillText(`${c.total_games} · ${avgS}`, lx + lw - 44, cy);
       });
     } else {
-      ctx.fillStyle = "#6e7685";
-      ctx.font = `400 15px ${FONT_BODY}`;
-      ctx.fillText("Aún sin juegos valorados por consola", lx + 30, ly + 462);
+      ctx.fillStyle = "#7d8697";
+      ctx.font = `400 26px ${FONT_BODY}`;
+      ctx.fillText("Aún sin juegos valorados", lx + 44, ly + 754);
     }
 
     // RIGHT PANEL: Modern Vibrant Horizontal Tier List (S+ to D)
-    const rx = 460;
-    const rw = W - rx - 52;
-    drawRoundedRect(ctx, rx, ly, rw, lh, 20);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.036)";
+    const rx = 744;
+    const rw = W - rx - 72;
+    drawRoundedRect(ctx, rx, ly, rw, lh, 28);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
     ctx.fill();
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#f4f5f7";
-    ctx.font = `700 22px ${FONT_DISPLAY}`;
-    ctx.fillText("Tier List", rx + 30, ly + 46);
+    ctx.fillStyle = "#f7f8fa";
+    ctx.font = `700 42px ${FONT_DISPLAY}`;
+    ctx.fillText("Tier List", rx + 44, ly + 74);
 
     ctx.textAlign = "right";
-    ctx.fillStyle = "#8d96a6";
-    ctx.font = `500 15px ${FONT_BODY}`;
-    ctx.fillText(`${ratedGames.length} valorados`, rx + rw - 30, ly + 46);
+    ctx.fillStyle = "#aab4c5";
+    ctx.font = `500 28px ${FONT_BODY}`;
+    ctx.fillText(`${ratedGames.length} valorados`, rx + rw - 44, ly + 74);
 
-    // Aggregate counts + top game titles per Tier Row
     const rowCounts = Object.fromEntries(TIER_ROWS.map((r) => [r.key, 0]));
     const rowGames = Object.fromEntries(TIER_ROWS.map((r) => [r.key, []]));
 
@@ -2674,40 +2665,39 @@ function createOledTvController(T, F, assetLoader, ownedResources) {
     TIER_ROWS.forEach((row, idx) => {
       const count = rowCounts[row.key];
       const topTitles = rowGames[row.key]
-        .slice(0, 3)
+        .slice(0, 2)
         .map((g) => g.name || `#${g.game_id}`)
         .join(" · ");
 
-      const rowY = ly + 74 + idx * 64;
-      const rowH = 52;
+      const rowY = ly + 114 + idx * 107;
+      const rowH = 90;
 
-      // Subtle clean row band (zero outline stroke!)
-      drawRoundedRect(ctx, rx + 22, rowY, rw - 44, rowH, 12);
-      ctx.fillStyle = count > 0 ? "rgba(255, 255, 255, 0.042)" : "rgba(255, 255, 255, 0.016)";
+      drawRoundedRect(ctx, rx + 34, rowY, rw - 68, rowH, 18);
+      ctx.fillStyle = count > 0 ? "rgba(255, 255, 255, 0.05)" : "rgba(255, 255, 255, 0.018)";
       ctx.fill();
 
-      // Clean rounded Tier badge pill
-      drawRoundedRect(ctx, rx + 32, rowY + 8, 52, 36, 10);
-      ctx.fillStyle = count > 0 ? row.pillBg : "rgba(255, 255, 255, 0.04)";
+      // Bold Tier Badge Pill
+      drawRoundedRect(ctx, rx + 50, rowY + 14, 96, 62, 16);
+      ctx.fillStyle = count > 0 ? row.pillBg : "rgba(255, 255, 255, 0.045)";
       ctx.fill();
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = count > 0 ? row.pillFg : "#5e6573";
-      ctx.font = `700 18px ${FONT_DISPLAY}`;
-      ctx.fillText(row.label, rx + 58, rowY + 27);
+      ctx.fillStyle = count > 0 ? row.pillFg : "#68707f";
+      ctx.font = `700 36px ${FONT_DISPLAY}`;
+      ctx.fillText(row.label, rx + 98, rowY + 46);
 
       // Vibrant proportional bar
-      const barX = rx + 100;
-      const barMaxW = 212;
-      const barY = rowY + 19;
-      drawRoundedRect(ctx, barX, barY, barMaxW, 14, 7);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+      const barX = rx + 170;
+      const barMaxW = 310;
+      const barY = rowY + 32;
+      drawRoundedRect(ctx, barX, barY, barMaxW, 26, 13);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.075)";
       ctx.fill();
 
       if (count > 0) {
-        const bw = Math.max(16, (count / maxCount) * barMaxW);
-        drawRoundedRect(ctx, barX, barY, bw, 14, 7);
+        const bw = Math.max(26, (count / maxCount) * barMaxW);
+        drawRoundedRect(ctx, barX, barY, bw, 26, 13);
         const gr = ctx.createLinearGradient(barX, 0, barX + bw, 0);
         gr.addColorStop(0, row.barStart);
         gr.addColorStop(1, row.barEnd);
@@ -2717,22 +2707,22 @@ function createOledTvController(T, F, assetLoader, ownedResources) {
 
       // Count
       ctx.textAlign = "right";
-      ctx.fillStyle = count > 0 ? "#f4f5f7" : "#555c69";
-      ctx.font = `700 18px ${FONT_DISPLAY}`;
-      ctx.fillText(String(count), barX + barMaxW + 34, rowY + 27);
+      ctx.fillStyle = count > 0 ? "#f7f8fa" : "#626a78";
+      ctx.font = `700 36px ${FONT_DISPLAY}`;
+      ctx.fillText(String(count), barX + barMaxW + 64, rowY + 46);
 
-      // Top game titles
+      // Readable Top Game Titles
       ctx.textAlign = "left";
-      const titleX = barX + barMaxW + 52;
-      const titleMaxW = rx + rw - 36 - titleX;
+      const titleX = barX + barMaxW + 94;
+      const titleMaxW = rx + rw - 54 - titleX;
       if (topTitles) {
-        ctx.fillStyle = "#d5dae3";
-        ctx.font = `500 15.5px ${FONT_BODY}`;
-        ctx.fillText(truncateText(ctx, topTitles, titleMaxW), titleX, rowY + 27);
+        ctx.fillStyle = "#eef1f6";
+        ctx.font = `500 29px ${FONT_BODY}`;
+        ctx.fillText(truncateText(ctx, topTitles, titleMaxW), titleX, rowY + 46);
       } else {
-        ctx.fillStyle = "#4d5461";
-        ctx.font = `400 14px ${FONT_BODY}`;
-        ctx.fillText("Sin juegos todavía", titleX, rowY + 27);
+        ctx.fillStyle = "#596170";
+        ctx.font = `400 26px ${FONT_BODY}`;
+        ctx.fillText("Sin juegos todavía", titleX, rowY + 46);
       }
       ctx.textBaseline = "alphabetic";
     });
@@ -2776,97 +2766,97 @@ function createOledTvController(T, F, assetLoader, ownedResources) {
       ? ratedConsoleGames.reduce((a, g) => a + (Number(g.subjective_score) || 0), 0) / ratedConsoleGames.length
       : null;
 
-    // Clean Header Bar with Crisp Official Console SVG Mark
-    const logoX = 52;
-    const logoY = 38;
-    const logoW = 176;
-    const logoH = 68;
+    // Crisp Header Bar with Official Console SVG Mark (+40% larger text!)
+    const logoX = 72;
+    const logoY = 48;
+    const logoW = 280;
+    const logoH = 114;
     const svgImg = spec.logoPath ? assetLoader.request(spec.logoPath) : null;
 
     if (svgImg) {
       if (spec.logoPillBg) {
-        drawRoundedRect(ctx, logoX, logoY, logoW, logoH, 14);
-        ctx.fillStyle = "#edf0f5";
+        drawRoundedRect(ctx, logoX, logoY, logoW, logoH, 22);
+        ctx.fillStyle = "#eef1f6";
         ctx.fill();
-        drawImageContain(ctx, svgImg, logoX + 14, logoY + 10, logoW - 28, logoH - 20);
+        drawImageContain(ctx, svgImg, logoX + 20, logoY + 14, logoW - 40, logoH - 28);
       } else {
-        drawImageContain(ctx, svgImg, logoX, logoY + 4, logoW, logoH - 8);
+        drawImageContain(ctx, svgImg, logoX, logoY + 6, logoW, logoH - 12);
       }
     } else {
       drawModernFallbackEmblem(ctx, spec, logoX, logoY, logoW, logoH);
     }
 
-    // Console Name + Natural Case Subtitle
-    const hx = logoX + logoW + 28;
+    // Console Name + Crisp Subtitle
+    const hx = logoX + logoW + 44;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#f5f7fa";
-    ctx.font = `700 38px ${FONT_DISPLAY}`;
-    ctx.fillText(spec.name, hx, 74);
+    ctx.fillStyle = "#f7f9fc";
+    ctx.font = `700 76px ${FONT_DISPLAY}`;
+    ctx.fillText(truncateText(ctx, spec.name, W - hx - 490), hx, 110);
 
-    ctx.fillStyle = "#96a0b0";
-    ctx.font = `500 16px ${FONT_BODY}`;
+    ctx.fillStyle = "#b0b9c9";
+    ctx.font = `500 30px ${FONT_BODY}`;
     const ratedWord = ratedConsoleGames.length === 1 ? "juego valorado" : "juegos valorados";
-    ctx.fillText(`${spec.maker} · ${spec.year} (${spec.era}) · ${ratedConsoleGames.length} ${ratedWord}`, hx, 102);
+    ctx.fillText(`${spec.maker} · ${spec.year} (${spec.era}) · ${ratedConsoleGames.length} ${ratedWord}`, hx, 158);
 
-    // Top-Right Clean Channel Score Surface
-    const pillW = 248;
-    const pillX = W - 52 - pillW;
-    drawRoundedRect(ctx, pillX, 34, pillW, 76, 16);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+    // Top-Right Clean Channel Score Card
+    const pillW = 412;
+    const pillX = W - 72 - pillW;
+    drawRoundedRect(ctx, pillX, 46, pillW, 128, 24);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(pillX + 22, 56, 5, 0, Math.PI * 2);
+    ctx.arc(pillX + 36, 82, 9, 0, Math.PI * 2);
     ctx.fillStyle = spec.ledHex || "#e6be73";
     ctx.fill();
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#a5aebd";
-    ctx.font = `600 13px ${FONT_BODY}`;
-    ctx.fillText(`Canal ${spec.code}`, pillX + 35, 60);
+    ctx.fillStyle = "#b7c0d0";
+    ctx.font = `600 24px ${FONT_BODY}`;
+    ctx.fillText(`Canal ${spec.code}`, pillX + 58, 90);
 
-    ctx.fillStyle = "#f5d78e";
-    ctx.font = `700 32px ${FONT_DISPLAY}`;
-    ctx.fillText(consoleAvg != null ? consoleAvg.toFixed(1) : "—", pillX + 18, 96);
+    ctx.fillStyle = "#f6d88c";
+    ctx.font = `700 58px ${FONT_DISPLAY}`;
+    ctx.fillText(consoleAvg != null ? consoleAvg.toFixed(1) : "—", pillX + 30, 156);
 
     ctx.textAlign = "right";
-    ctx.fillStyle = "#96a0b0";
-    ctx.font = `500 13px ${FONT_MONO}`;
+    ctx.fillStyle = "#b0b9c9";
+    ctx.font = `600 24px ${FONT_MONO}`;
     if (consoleObj != null && consoleSub != null) {
-      ctx.fillText(`Obj ${consoleObj.toFixed(0)} · Sub ${consoleSub.toFixed(0)}`, pillX + pillW - 18, 92);
+      ctx.fillText(`Obj ${consoleObj.toFixed(0)} · Sub ${consoleSub.toFixed(0)}`, pillX + pillW - 28, 150);
     } else {
-      ctx.fillText("Media 50/50", pillX + pillW - 18, 92);
+      ctx.fillText("Media 50/50", pillX + pillW - 28, 150);
     }
 
     // Warm Empty State when user has 0 rated games on this console
     if (top5.length === 0) {
-      drawRoundedRect(ctx, 120, 176, W - 240, 408, 22);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.038)";
+      drawRoundedRect(ctx, 136, 252, W - 272, 680, 32);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
       ctx.fill();
 
       ctx.textAlign = "center";
-      ctx.fillStyle = "#ebc67c";
-      ctx.font = `600 16px ${FONT_BODY}`;
-      ctx.fillText(`Diario 50/50 · ${spec.name}`, W / 2, 260);
+      ctx.fillStyle = "#f2cd7e";
+      ctx.font = `600 32px ${FONT_BODY}`;
+      ctx.fillText(`Diario 50/50 · ${spec.name}`, W / 2, 386);
 
-      ctx.fillStyle = "#f4f5f7";
-      ctx.font = `700 38px ${FONT_DISPLAY}`;
-      ctx.fillText(`Aún no has valorado juegos de ${spec.name}`, W / 2, 326);
+      ctx.fillStyle = "#f7f8fa";
+      ctx.font = `700 68px ${FONT_DISPLAY}`;
+      ctx.fillText(`Aún no has valorado juegos de ${spec.name}`, W / 2, 496);
 
-      ctx.fillStyle = "#9ca5b5";
-      ctx.font = `400 21px ${FONT_BODY}`;
-      ctx.fillText("Explora sus recomendaciones o busca tus favoritos con Buscar (Ctrl+K).", W / 2, 384);
+      ctx.fillStyle = "#b5bece";
+      ctx.font = `400 36px ${FONT_BODY}`;
+      ctx.fillText("Explora sus recomendaciones o busca tus favoritos con Buscar (Ctrl+K).", W / 2, 594);
 
       if (consoleGames.length > 0) {
-        drawRoundedRect(ctx, W / 2 - 220, 434, 440, 48, 24);
-        ctx.fillStyle = "rgba(232, 190, 114, 0.14)";
+        drawRoundedRect(ctx, W / 2 - 420, 682, 840, 86, 43);
+        ctx.fillStyle = "rgba(232, 190, 114, 0.16)";
         ctx.fill();
-        ctx.fillStyle = "#f0cb7e";
-        ctx.font = `600 16px ${FONT_BODY}`;
+        ctx.fillStyle = "#f6d486";
+        ctx.font = `600 30px ${FONT_BODY}`;
         ctx.textBaseline = "middle";
         const wText = consoleGames.length === 1 ? "juego pendiente sin puntuar" : "juegos pendientes sin puntuar";
-        ctx.fillText(`Tienes ${consoleGames.length} ${wText} en ${spec.name}`, W / 2, 458);
+        ctx.fillText(`Tienes ${consoleGames.length} ${wText} en ${spec.name}`, W / 2, 726);
         ctx.textBaseline = "alphabetic";
       }
 
@@ -2876,77 +2866,76 @@ function createOledTvController(T, F, assetLoader, ownedResources) {
 
     // Section Label
     ctx.textAlign = "left";
-    ctx.fillStyle = "#a4adbd";
-    ctx.font = `600 16px ${FONT_BODY}`;
-    ctx.fillText(`Tus mejores ${top5.length} juegos en ${spec.name}`, 54, 154);
+    ctx.fillStyle = "#bcc5d4";
+    ctx.font = `600 32px ${FONT_BODY}`;
+    ctx.fillText(`Tus mejores ${top5.length} juegos en ${spec.name}`, 76, 232);
 
-    // LARGE CRISP GALLERY COVER-ART CARDS (Apple TV / PS5 library grid, up to 5 side-by-side!)
-    const cardW = 218;
-    const cardH = 472;
-    const gap = 21;
+    // LARGE CRISP GALLERY COVER-ART CARDS (Up to 5 side-by-side, legible from 3.9m!)
+    const cardW = 356;
+    const cardH = 796;
+    const gap = 31;
     const totalCardsW = top5.length * cardW + (top5.length - 1) * gap;
-    const startX = top5.length === 5 ? 52 : Math.max(52, Math.round((W - totalCardsW) / 2));
-    const cardY = 174;
+    const startX = top5.length === 5 ? 72 : Math.max(72, Math.round((W - totalCardsW) / 2));
+    const cardY = 264;
 
     top5.forEach((g, idx) => {
       const cx = startX + idx * (cardW + gap);
 
-      // Clean card surface
-      drawRoundedRect(ctx, cx, cardY, cardW, cardH, 16);
-      ctx.fillStyle = idx === 0 ? "rgba(232, 190, 114, 0.085)" : "rgba(255, 255, 255, 0.042)";
+      drawRoundedRect(ctx, cx, cardY, cardW, cardH, 24);
+      ctx.fillStyle = idx === 0 ? "rgba(232, 190, 114, 0.10)" : "rgba(255, 255, 255, 0.048)";
       ctx.fill();
 
-      // Large Portrait Cover Art (202 x 284)
-      const covX = cx + 8;
-      const covY = cardY + 8;
-      const covW = cardW - 16;
-      const covH = 286;
+      // Large Portrait Cover Art (332 x 448)
+      const covX = cx + 12;
+      const covY = cardY + 12;
+      const covW = cardW - 24;
+      const covH = 448;
       const cUrl = proxiedCoverUrl(g.cover_url);
       const covImg = cUrl ? assetLoader.request(cUrl) : null;
 
       if (covImg) {
-        drawImageCoverRounded(ctx, covImg, covX, covY, covW, covH, 12);
+        drawImageCoverRounded(ctx, covImg, covX, covY, covW, covH, 18);
       } else {
-        drawRoundedRect(ctx, covX, covY, covW, covH, 12);
+        drawRoundedRect(ctx, covX, covY, covW, covH, 18);
         const cg = ctx.createLinearGradient(covX, covY, covX + covW, covY + covH);
-        cg.addColorStop(0, "#222733");
-        cg.addColorStop(1, "#131720");
+        cg.addColorStop(0, "#242a38");
+        cg.addColorStop(1, "#141822");
         ctx.fillStyle = cg;
         ctx.fill();
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = "#7c8596";
-        ctx.font = `700 22px ${FONT_DISPLAY}`;
+        ctx.fillStyle = "#8a94a6";
+        ctx.font = `700 42px ${FONT_DISPLAY}`;
         ctx.fillText(spec.code, covX + covW / 2, covY + covH / 2);
         ctx.textBaseline = "alphabetic";
       }
 
       // Rank pill overlay top-left on cover
-      drawRoundedRect(ctx, covX + 10, covY + 10, 42, 30, 8);
-      ctx.fillStyle = "rgba(10, 12, 17, 0.78)";
+      drawRoundedRect(ctx, covX + 14, covY + 14, 74, 52, 14);
+      ctx.fillStyle = "rgba(10, 12, 17, 0.84)";
       ctx.fill();
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = idx === 0 ? "#ffe194" : "#e3e7ef";
-      ctx.font = `700 15px ${FONT_DISPLAY}`;
-      ctx.fillText(`#${idx + 1}`, covX + 31, covY + 26);
+      ctx.fillStyle = idx === 0 ? "#ffe296" : "#eef1f6";
+      ctx.font = `700 28px ${FONT_DISPLAY}`;
+      ctx.fillText(`#${idx + 1}`, covX + 51, covY + 41);
 
       // Tier pill overlay top-right on cover
       const tier = g.tier || scoreToExactTier(g._final, F) || "—";
-      drawRoundedRect(ctx, covX + covW - 56, covY + 10, 46, 30, 8);
-      ctx.fillStyle = idx === 0 ? "rgba(232, 190, 114, 0.92)" : "rgba(16, 20, 28, 0.84)";
+      drawRoundedRect(ctx, covX + covW - 96, covY + 14, 82, 52, 14);
+      ctx.fillStyle = idx === 0 ? "rgba(232, 190, 114, 0.94)" : "rgba(16, 20, 28, 0.88)";
       ctx.fill();
-      ctx.fillStyle = idx === 0 ? "#12151c" : "#f0cb7e";
-      ctx.font = `700 15px ${FONT_DISPLAY}`;
-      ctx.fillText(tier, covX + covW - 33, covY + 26);
+      ctx.fillStyle = idx === 0 ? "#12151c" : "#f5cf7a";
+      ctx.font = `700 28px ${FONT_DISPLAY}`;
+      ctx.fillText(tier, covX + covW - 55, covY + 41);
       ctx.textBaseline = "alphabetic";
 
-      // Title (up to 2 crisp lines)
-      const infoX = cx + 14;
-      const infoW = cardW - 28;
+      // Title (up to 2 crisp large lines!)
+      const infoX = cx + 22;
+      const infoW = cardW - 44;
       ctx.textAlign = "left";
-      ctx.fillStyle = "#f4f6fa";
-      ctx.font = `700 18px ${FONT_DISPLAY}`;
+      ctx.fillStyle = "#f7f9fc";
+      ctx.font = `700 34px ${FONT_DISPLAY}`;
       const rawTitle = String(g.name || `Juego #${g.game_id}`);
       const words = rawTitle.split(/\s+/);
       let line1 = "";
@@ -2959,30 +2948,30 @@ function createOledTvController(T, F, assetLoader, ownedResources) {
           line2 = line2 ? `${line2} ${word}` : word;
         }
       }
-      ctx.fillText(truncateText(ctx, line1 || rawTitle, infoW), infoX, cardY + 328);
+      ctx.fillText(truncateText(ctx, line1 || rawTitle, infoW), infoX, cardY + 516);
       if (line2) {
-        ctx.fillText(truncateText(ctx, line2, infoW), infoX, cardY + 352);
+        ctx.fillText(truncateText(ctx, line2, infoW), infoX, cardY + 558);
       }
 
       // Year & hours metadata
       const subParts = [];
       if (g.release_year) subParts.push(String(g.release_year));
       if (g.hours_played != null && Number(g.hours_played) > 0) subParts.push(`${Math.round(Number(g.hours_played))}h`);
-      ctx.fillStyle = "#8a93a4";
-      ctx.font = `500 13px ${FONT_BODY}`;
-      ctx.fillText(subParts.join(" · ") || g.status || spec.name, infoX, cardY + 382);
+      ctx.fillStyle = "#a2acc0";
+      ctx.font = `500 24px ${FONT_BODY}`;
+      ctx.fillText(subParts.join(" · ") || g.status || spec.name, infoX, cardY + 614);
 
-      // Bottom Score Footer on card: Final 50/50 + Obj/Sub split
-      ctx.fillStyle = "#f2cf80";
-      ctx.font = `700 32px ${FONT_DISPLAY}`;
-      ctx.fillText(g._final.toFixed(1), infoX, cardY + 448);
+      // Bottom Score Footer on card: Large Final 50/50 + Obj/Sub split
+      ctx.fillStyle = "#f6d482";
+      ctx.font = `700 60px ${FONT_DISPLAY}`;
+      ctx.fillText(g._final.toFixed(1), infoX, cardY + 752);
 
       const oTxt = g.objective_score != null ? Number(g.objective_score).toFixed(0) : "—";
       const sTxt = g.subjective_score != null ? Number(g.subjective_score).toFixed(0) : "—";
       ctx.textAlign = "right";
-      ctx.fillStyle = "#98a2b3";
-      ctx.font = `500 13px ${FONT_MONO}`;
-      ctx.fillText(`O ${oTxt} / S ${sTxt}`, cx + cardW - 14, cardY + 444);
+      ctx.fillStyle = "#b0bacb";
+      ctx.font = `600 24px ${FONT_MONO}`;
+      ctx.fillText(`O ${oTxt} / S ${sTxt}`, cx + cardW - 22, cardY + 746);
     });
 
     drawQuietFooter(ctx, "Haz clic en la pantalla para volver a la Tier List global · o elige otra consola");
@@ -3171,15 +3160,15 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
   const rightCX = (RIGHT_X0 + RIGHT_X1) / 2;
   for (let r = 0; r < 3; r++) {
     const sy = SHELF_LEVEL_Y[r];
-    // Left floating slab + brass lip + subtle recessed warm under-shelf LED bar
+    // Left floating slab + brass lip + bright warm indirect under-shelf LED cove strip
     cab.addBox(palette.walnut, sideW, SHELF_T, SIDE_SHELF_D, leftCX, sy - SHELF_T / 2, BACK_Z + SIDE_SHELF_D / 2);
     cab.addBox(palette.brassAged, sideW - 0.01, 0.004, 0.004, leftCX, sy - 0.005, BACK_Z + SIDE_SHELF_D + 0.001);
-    cab.addBox(palette.warmGlow, sideW - 0.14, 0.004, 0.008, leftCX, sy - SHELF_T - 0.002, BACK_Z + 0.055);
+    cab.addBox(palette.shelfCoveGlow, sideW - 0.12, 0.005, 0.012, leftCX, sy - SHELF_T - 0.0025, BACK_Z + 0.062);
 
-    // Right floating slab + brass lip + subtle recessed warm under-shelf LED bar
+    // Right floating slab + brass lip + bright warm indirect under-shelf LED cove strip
     cab.addBox(palette.walnut, sideW, SHELF_T, SIDE_SHELF_D, rightCX, sy - SHELF_T / 2, BACK_Z + SIDE_SHELF_D / 2);
     cab.addBox(palette.brassAged, sideW - 0.01, 0.004, 0.004, rightCX, sy - 0.005, BACK_Z + SIDE_SHELF_D + 0.001);
-    cab.addBox(palette.warmGlow, sideW - 0.14, 0.004, 0.008, rightCX, sy - SHELF_T - 0.002, BACK_Z + 0.055);
+    cab.addBox(palette.shelfCoveGlow, sideW - 0.12, 0.005, 0.012, rightCX, sy - SHELF_T - 0.0025, BACK_Z + 0.062);
   }
 
   // 6. Top Floating Handheld Gallery Ledge above TV (continuous open cantilevered shelf for 3DS, DS, GBA, GB)
@@ -3202,19 +3191,26 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
     SHELF_LEVEL_Y[0] - 0.005,
     BACK_Z + TOP_LEDGE_D + 0.001
   );
-  // Subtle warm down-wash strip underneath the handheld ledge illuminating the TV alcove
-  cab.addBox(palette.warmGlow, TV_SCREEN_W - 0.12, 0.004, 0.008, 0, SHELF_LEVEL_Y[0] - SHELF_T - 0.002, BACK_Z + 0.055);
+  // Warm down-wash strip underneath the handheld ledge illuminating the TV alcove
+  cab.addBox(palette.shelfCoveGlow, TV_SCREEN_W - 0.10, 0.005, 0.012, 0, SHELF_LEVEL_Y[0] - SHELF_T - 0.0025, BACK_Z + 0.062);
 
-  // 7. Architectural Top Canopy Valance (Y = 2.815..2.860) with subtle warm indirect cove wash
+  // 7. Architectural Top Canopy Valance (Y = 2.815..2.860) with warm indirect gallery cove wash
   cab.addBox(palette.walnut, WALL_W, 0.045, 0.360, 0, WALL_H - 0.0225, 0.180);
   cab.addBox(palette.brass, WALL_W - 0.04, 0.005, 0.005, 0, WALL_H - 0.042, 0.360);
-  cab.addBox(palette.warmGlow, WALL_W - 0.28, 0.005, 0.010, 0, WALL_H - 0.047, 0.085);
+  cab.addBox(palette.shelfCoveGlow, WALL_W - 0.22, 0.006, 0.014, 0, WALL_H - 0.048, 0.095);
 
   // 8. Frameless Wall-Mounted OLED TV Slim Chassis & Floating Bracket (X=0, Y=1.62m)
   cab.addBox(palette.darkMetal, 0.44, 0.22, 0.044, 0, TV_CENTER_Y, BACK_Z + 0.022);
   cab.addBox(palette.darkMetal, TV_BEZEL_W, TV_BEZEL_H, 0.024, 0, TV_CENTER_Y, TV_MOUNT_Z + 0.012);
 
   const cabinetTriangles = cab.flushInto(group, ownedResources.geos);
+
+  // 9. Dedicated Subtle Front-Wash Non-Shadow Light (illuminates ALL 26 shelves evenly; TV uses MeshBasicMaterial -> ZERO glare!)
+  const frontWashLight = new T.PointLight(0xfff1dc, 1.25, 8.5, 1.4);
+  frontWashLight.position.set(0, 1.85, 1.85);
+  frontWashLight.castShadow = false;
+  frontWashLight.name = "ConsoleWallFrontWashLight";
+  group.add(frontWashLight);
 
   /* -------------------------------------------------------------------------
    * B. OLED TV INTERACTIVE SCREEN MESH (1.80m x 1.02m @ X=0, Y=1.62m)
@@ -3292,12 +3288,13 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
     group.add(hitMesh);
     pickables.push(hitMesh);
 
-    // 2. Understated inlaid dark-brass micro-plate flush along the walnut front bevel
-    const plateW = Math.min(0.118, w * 0.44);
-    const plateH = 0.025;
+    // 2. Enlarged, razor-sharp gallery nameplate centered flush along the shelf/credenza front lip
+    const plateW = Math.min(0.24, Math.max(0.17, w * 0.62));
+    const plateH = 0.048;
     const plateGeo = labelAtlas.makePlateGeo(index, plateW, plateH);
     const plateMesh = new T.Mesh(plateGeo, labelAtlas.matEmpty);
-    plateMesh.position.set(cx, shelfTopY - 0.014, shelfFrontZ + 0.002);
+    plateMesh.name = `ConsoleNameplate_${spec.code}`;
+    plateMesh.position.set(cx, shelfTopY - 0.026, shelfFrontZ + 0.004);
     plateMesh.castShadow = false;
     plateMesh.receiveShadow = false;
     group.add(plateMesh);
@@ -3374,7 +3371,7 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
   let sharedGltfLoader = null;
   const loadedGlbCodes = new Set();
 
-  function trackGlbResources(root) {
+  function trackGlbResources(root, code) {
     root.traverse((obj) => {
       if (!obj.isMesh) return;
       obj.castShadow = false;
@@ -3389,6 +3386,18 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
         }
         if ("envMapIntensity" in m) {
           m.envMapIntensity = Math.min(0.25, Number.isFinite(m.envMapIntensity) ? m.envMapIntensity : 0.20);
+        }
+        // Gentle self-lit albedo calibration so white wings on ps5.glb pop crisply against dark walnut
+        if (code === "PS5") {
+          if (m.color && m.color.setHex) m.color.setHex(0xffffff);
+          if ("emissive" in m && m.emissive && m.emissive.setHex) {
+            m.emissive.setHex(0xfff8ee);
+            if (m.map && !m.emissiveMap) m.emissiveMap = m.map;
+            m.emissiveIntensity = 0.22;
+          }
+          if ("metalness" in m) {
+            m.metalness = Math.min(Number.isFinite(m.metalness) ? m.metalness : 0.1, 0.18);
+          }
         }
         ownedResources.mats.push(m);
         for (const texKey of ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "aoMap"]) {
@@ -3418,7 +3427,7 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
           if (disposed || !gltf || !gltf.scene) return;
 
           const root = gltf.scene;
-          trackGlbResources(root);
+          trackGlbResources(root, code);
 
           // Compute raw bounding box & auto-scale cleanly to fit exact shelf slot envelope
           root.updateMatrixWorld(true);
@@ -3431,7 +3440,7 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
           const shelfDepth = slot.shelfFrontZ - BACK_Z;
           const maxW = Math.min(slot.w * 0.72, 0.30);
           const maxH = Math.min(slot.h * 0.74, 0.365);
-          const maxD = Math.min(shelfDepth * 0.68, 0.23);
+          const maxD = Math.min(shelfDepth * 0.78, 0.265);
 
           const scale = Math.min(maxW / rawSize.x, maxH / rawSize.y, maxD / rawSize.z);
           root.scale.setScalar(scale);

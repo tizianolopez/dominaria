@@ -695,6 +695,17 @@ async function bootMuseum() {
     renderUI();
   }
 
+  function preloadGameCovers(games) {
+    if (!Tex || typeof Tex.preloadCovers !== "function" || !Array.isArray(games) || !games.length) return;
+    const urls = [];
+    for (const g of games) {
+      if (g && g.cover_url) urls.push(g.cover_url);
+    }
+    if (urls.length) {
+      Promise.resolve(Tex.preloadCovers(urls, 8)).catch(() => {});
+    }
+  }
+
   async function loadRecs() {
     const pv = recState.platform;
     const useMine = pv === "__mine__" && Boolean(profile && profile.owned_platforms && profile.owned_platforms.length);
@@ -708,6 +719,9 @@ async function bootMuseum() {
     }).catch(() => ({ recommendations: [] }));
     const recs = (resp.recommendations || []).slice(0, 12);
     const platOverride = pv !== "__mine__" && pv !== "__all__" ? pv : null;
+
+    // Warm cover cache silently off-main-thread while user is still at Entrada
+    preloadGameCovers(recs);
 
     recShelf.setGames(recs, {
       slots: recSlots,
@@ -734,6 +748,7 @@ async function bootMuseum() {
     ]);
     myGames = gResp.games || [];
     myStats = stResp;
+    preloadGameCovers(myGames.slice(0, 32));
     consoleWall.setUserData({ profile, stats: myStats, games: myGames });
     renderDiaryShelves();
   }
@@ -957,6 +972,8 @@ async function bootMuseum() {
   let doorCloseTimer = null;
   let mouseNX = 0;
   let mouseNY = 0;
+  let smoothPX = 0;
+  let smoothPY = 0;
   let hoveredTarget = null;
   let arrivalTriggered = true;
 
@@ -1008,7 +1025,7 @@ async function bootMuseum() {
       doorCloseTimer = setTimeout(() => {
         doorTarget = 0;
         doorCloseTimer = null;
-      }, 3400);
+      }, 2800);
     }
 
     if (prevZone === "counter" && zone !== "counter") counterDesk.hide();
@@ -1027,7 +1044,7 @@ async function bootMuseum() {
 
     const destPose = ZONE_META[zone];
     if (prevZone === zone) {
-      startSpline([camPos.clone(), v3(destPose.pos)], [camLook.clone(), v3(destPose.look)], 0.75, destPose.fov);
+      startSpline([camPos.clone(), v3(destPose.pos)], [camLook.clone(), v3(destPose.look)], 0.60, destPose.fov);
       arrivalTriggered = true;
       onZoneArrive(zone);
       return;
@@ -1036,8 +1053,8 @@ async function bootMuseum() {
     const { ptsP, ptsL } = buildSplinePath(prevZone, zone, camPos, camLook, destPose);
     let totalDist = 0;
     for (let i = 1; i < ptsP.length; i++) totalDist += ptsP[i].distanceTo(ptsP[i - 1]);
-    // Calm, readable human walking pace (~3.0 m/s; ~3.2-4.2s across rooms, ~0.75-0.9s adjacent)
-    const dur = Math.max(0.75, Math.min(4.2, totalDist / 3.0));
+    // Brisk, natural strolling pace (~4.8 m/s; ~2.4s shelf->salon_tv, ~0.6s adjacent turn)
+    const dur = Math.max(0.60, Math.min(2.65, totalDist / 4.8));
     startSpline(ptsP, ptsL, dur, destPose.fov);
   }
 
@@ -1410,13 +1427,19 @@ async function bootMuseum() {
       camera.updateProjectionMatrix();
     }
 
-    // Subtle human parallax while standing still (paused during inline 3D case inspection!)
+    // Smooth exponentially-damped parallax: frozen while holding a 3D case (zero drift),
+    // glides softly from the frozen offset back to live mouse on release (zero jump!)
     if (!caseBusy) {
       const steadyZone = currentZone === "counter" || currentZone === "welcome" || searchOpen;
-      const px = activeSpline || steadyZone ? 0 : mouseNX * 0.09;
-      const py = activeSpline || steadyZone ? 0 : -mouseNY * 0.05;
-      camera.position.set(camPos.x + px * 0.18, camPos.y + py * 0.10, camPos.z);
-      camera.lookAt(camLook.x + px, camLook.y + py, camLook.z);
+      const targetPX = activeSpline || steadyZone ? 0 : mouseNX * 0.085;
+      const targetPY = activeSpline || steadyZone ? 0 : -mouseNY * 0.048;
+      const damp = 1 - Math.exp(-5.2 * dt);
+      smoothPX += (targetPX - smoothPX) * damp;
+      smoothPY += (targetPY - smoothPY) * damp;
+      if (targetPX === 0 && Math.abs(smoothPX) < 0.0001) smoothPX = 0;
+      if (targetPY === 0 && Math.abs(smoothPY) < 0.0001) smoothPY = 0;
+      camera.position.set(camPos.x + smoothPX * 0.18, camPos.y + smoothPY * 0.10, camPos.z);
+      camera.lookAt(camLook.x + smoothPX, camLook.y + smoothPY, camLook.z);
     }
 
     // Update single-atlas beveled shelf sections, 10-Stamp Corner, 26-Console Wall & Same-Scene Case Flight

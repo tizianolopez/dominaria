@@ -124,6 +124,11 @@
       return _fontsPromise;
     }
     const specs = [
+      '600 24px "Outfit"',
+      '700 24px "Outfit"',
+      '400 20px "Inter"',
+      '500 20px "Inter"',
+      '600 20px "Inter"',
       '500 24px "Exo 2"',
       '700 24px "Exo 2"',
       '800 24px "Exo 2"',
@@ -157,19 +162,96 @@
     return url;
   }
 
-  function loadImage(url) {
-    if (!url) return Promise.resolve(null);
-    const resolved = proxiedUrl(url);
-    if (_imgCache.has(resolved)) return _imgCache.get(resolved);
-    const p = new Promise((resolve) => {
+  function loadHtmlImage(srcUrl) {
+    return new Promise((resolve) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
       img.onload = () => resolve(img);
       img.onerror = () => resolve(null);
-      img.src = resolved;
+      img.src = srcUrl;
     });
+  }
+
+  function isSvgUrl(url) {
+    return /\.svg(?:[?#]|$)/i.test(String(url || ""));
+  }
+
+  /**
+   * Loads and decodes a cover or logo image with full concurrent request deduplication.
+   * Raster images decode off the main thread via fetch + createImageBitmap (with automatic
+   * HTMLImageElement fallback); vector SVGs use HTMLImageElement directly.
+   */
+  function loadImage(url) {
+    if (!url) return Promise.resolve(null);
+    const resolved = proxiedUrl(url);
+    if (_imgCache.has(resolved)) return _imgCache.get(resolved);
+
+    const p = (async () => {
+      // SVGs decode most reliably via HTMLImageElement across all browsers
+      if (isSvgUrl(resolved) || typeof fetch !== "function") {
+        return loadHtmlImage(resolved);
+      }
+      try {
+        const res = await fetch(resolved, { credentials: "same-origin" });
+        if (!res.ok) return null;
+        const blob = await res.blob();
+        if (blob && !String(blob.type || "").includes("svg") && typeof createImageBitmap === "function") {
+          try {
+            return await createImageBitmap(blob);
+          } catch (_) {
+            // Fallback to Image() decoding below
+          }
+        }
+        if (typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+          const objUrl = URL.createObjectURL(blob);
+          try {
+            const img = await loadHtmlImage(objUrl);
+            if (img) return img;
+          } finally {
+            URL.revokeObjectURL(objUrl);
+          }
+        }
+      } catch (_) {
+        // Fallback to classic Image() loader if fetch fails
+      }
+      return loadHtmlImage(resolved);
+    })();
+
     _imgCache.set(resolved, p);
     return p;
+  }
+
+  /**
+   * Pre-warms cover images in parallel batches off the main thread so shelves reveal
+   * instantaneously with real cover artwork. Silently swallows individual failures.
+   */
+  async function preloadCovers(urls, concurrency = 8) {
+    if (!Array.isArray(urls) || !urls.length) return [];
+    const unique = [];
+    const seen = new Set();
+    for (const u of urls) {
+      if (!u || typeof u !== "string") continue;
+      const key = proxiedUrl(u);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      unique.push(u);
+    }
+    if (!unique.length) return [];
+
+    const limit = Math.max(1, Math.min(16, Number(concurrency) || 8));
+    let cursor = 0;
+    const workers = Array.from({ length: Math.min(limit, unique.length) }, async () => {
+      while (cursor < unique.length) {
+        const idx = cursor++;
+        try {
+          await loadImage(unique[idx]);
+        } catch (_) {
+          // Silently ignore preload errors
+        }
+      }
+    });
+    await Promise.all(workers);
+    return unique;
   }
 
   function drawCoverFit(ctx, img, x, y, w, h) {
@@ -1914,6 +1996,7 @@
     waitForFonts,
     proxiedUrl,
     loadImage,
+    preloadCovers,
     renderFrontCanvas,
     renderSpineCanvas,
     renderBackCanvas,
