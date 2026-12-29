@@ -44,7 +44,7 @@ export function makeCanvasTex(w, h, draw, repX = 1, repY = 1, srgb = true) {
 
 /**
  * Clean architectural brushed-brass & dark-walnut gallery plaque material.
- * Uses refined modern Space Grotesk / Inter lettering with understated restraint.
+ * Uses refined modern Outfit / Inter lettering with understated restraint.
  */
 export function makeBrassPlaqueMat(title, subtitle = "") {
   const tex = makeCanvasTex(512, 112, (ctx, w, h) => {
@@ -63,8 +63,8 @@ export function makeBrassPlaqueMat(title, subtitle = "") {
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#f2e8d4";
     ctx.font = subtitle
-      ? '700 28px "Space Grotesk", "Inter", "Plus Jakarta Sans", sans-serif'
-      : '700 32px "Space Grotesk", "Inter", "Plus Jakarta Sans", sans-serif';
+      ? '600 28px "Outfit", "Inter", "Plus Jakarta Sans", sans-serif'
+      : '600 32px "Outfit", "Inter", "Plus Jakarta Sans", sans-serif';
     ctx.fillText(title, w / 2, subtitle ? h * 0.40 : h * 0.52, w - 48);
 
     if (subtitle) {
@@ -116,7 +116,7 @@ export function makeFacadeSignMat() {
     ctx.fillRect(48, h - 19, w - 96, 3);
 
     ctx.textBaseline = "middle";
-    ctx.font = '700 118px "Space Grotesk", "Exo 2", "Inter", sans-serif';
+    ctx.font = '600 120px "Outfit", "Inter", sans-serif';
     ctx.fillStyle = "rgba(0,0,0,0.58)";
     drawTracked(ctx, "DOMINARIA", w / 2 + 4, h * 0.52 + 5, 34);
 
@@ -132,7 +132,7 @@ export function makeFacadeSignMat() {
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, w, h);
     ctx.textBaseline = "middle";
-    ctx.font = '700 118px "Space Grotesk", "Exo 2", "Inter", sans-serif';
+    ctx.font = '600 120px "Outfit", "Inter", sans-serif';
     ctx.fillStyle = "#cfa050";
     drawTracked(ctx, "DOMINARIA", w / 2, h * 0.52, 34);
   });

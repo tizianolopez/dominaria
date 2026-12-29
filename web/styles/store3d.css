@@ -1,10 +1,10 @@
 /* ==========================================================================
- * DOMINARIA · Minimal Modern 3D Boutique HUD (Space Grotesk + Inter)
+ * DOMINARIA · Minimal Modern 3D Boutique HUD (Outfit + Inter)
  * Matte dark-espresso gallery UI — zero hover bubbles, zero black drawers!
  * ========================================================================== */
 
 :root {
-  --s3d-display: "Space Grotesk", "Inter", "Plus Jakarta Sans", -apple-system, sans-serif;
+  --s3d-display: "Outfit", "Inter", "Plus Jakarta Sans", -apple-system, sans-serif;
   --s3d-sans: "Inter", "Plus Jakarta Sans", -apple-system, sans-serif;
   --s3d-surface: rgba(19, 16, 14, 0.84);
   --s3d-surface-elevated: rgba(24, 21, 18, 0.94);

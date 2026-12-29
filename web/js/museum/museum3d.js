@@ -1,22 +1,23 @@
 /*
- * DOMINARIA · 60 FPS Cozy 2-Room 3D Boutique Controller (Swarm 2)
+ * DOMINARIA · 60 FPS Cozy 2-Room 3D Boutique Controller (Swarm 3)
  *
  * Orchestrates:
  *   - 60 FPS WebGL renderer (pixelRatio <= 1.5, ZERO dynamic shadows, ACESFilmic exposure 0.90,
  *     visibilitychange pause/resume, full beforeunload disposal)
+ *   - Solution A Same-Scene Zero-Pop 3D Box Flight (inline-case.js): ZERO second <canvas>,
+ *     exact shelf world-pose pickup & resting 0-degree flat return!
  *   - Single-atlas beveled 3D shelf sections (shelf-atlas.js):
- *       * Window showcase (8 boxes)
+ *       * Window showcase (8 boxes — clickable in Escaparate, bay-window portal in Entrada)
  *       * 1-Screen Recommendations wall (2 rows x 6 boxes = 12, zero lateral scrolling!)
  *       * Private Salon Diary 50/50 (3 bays x 3 rows = 27 boxes)
  *   - Global Spotlight Quick Search (🔍 Buscar / Ctrl+K) across all 16,531 IGDB games ->
- *     clicking any result opens that exact physical 3D case straight into your hand!
+ *     opens exact physical 3D case straight into the live boutique scene!
  *   - 100% diegetic spaces with ZERO hover tooltips & ZERO black modal drawers:
  *       * Reception Counter: Discoloco top-down fanned physical cards & paper slips (counter-desk.js)
  *       * 10-Stamp Corner: 3D framed Stamp Board + 12 beveled tasting boxes (welcome-corner.js)
- *       * Private Collector Salon: Reimagined 26-Console Floating Media Wall + OLED TV (console-wall.js)
- *   - Centered symmetrical cameras with human walking pace (~3.0 m/s, blended smootherstep,
- *     Space fast-forward) & wall-safe CatmullRom splines through doors and semicircular arch
- *   - True Shelf-to-Hand 3D Case Flight via DominariaCaseModal
+ *       * Private Collector Salon: 26-Console Floating Media Wall + PS5 GLB + OLED TV (console-wall.js)
+ *   - Centered symmetrical cameras with calm human walking pace (~3.0 m/s, blended smootherstep,
+ *     Space fast-forward) & smooth zero-whip CatmullRom splines through doors & semicircular arch
  */
 import * as THREE from "../../vendor/three/three.module.min.js";
 import { createMuseumMaterials } from "./materials.js";
@@ -25,6 +26,7 @@ import { createShelfSection } from "./shelf-atlas.js";
 import { createConsoleWall } from "./console-wall.js";
 import { createCounterDesk } from "./counter-desk.js";
 import { createWelcomeCorner } from "./welcome-corner.js";
+import { createInlineCaseViewer } from "./inline-case.js";
 
 const F = window.DominariaFormats;
 const Tex = window.DominariaTextures;
@@ -43,7 +45,7 @@ function proxiedCoverUrl(url) {
 }
 
 /* ============================================================================
- * 1. CENTERED SYMMETRICAL CAMERA POSES (7 ZONES) & WALL-SAFE SPLINE ROUTING
+ * 1. CENTERED SYMMETRICAL CAMERA POSES (7 ZONES) & ZERO-WHIP SPLINE ROUTING
  * ============================================================================ */
 
 const ZONE_META = {
@@ -100,10 +102,11 @@ const ZONE_META = {
 };
 
 /**
- * Computes collision-free CatmullRom spline waypoints routed cleanly through:
+ * Computes collision-free, zero-whip CatmullRom spline waypoints routed cleanly through:
  *   - Double walnut+glass entrance doors at [0, 1.56, 0] when crossing Exterior <-> Shop
  *   - Semicircular right-back arch at [5.20, 1.54, -7.35] when crossing Shop <-> Private Salon
- *   - Open central shop floor (never clipping walls or reception counter)
+ *   - Wide smooth yaw arcs (keeping camPos.distanceTo(camLook) >= 2.0m & gentle monotonic yaw)
+ *     so transitions like Recomendados (shelf) <-> Mi Salón / Mi Diario NEVER spin 180° abruptly!
  */
 function buildSplinePath(fromZone, toZone, currentPos, currentLook, destPose) {
   const ptsP = [currentPos.clone()];
@@ -117,41 +120,133 @@ function buildSplinePath(fromZone, toZone, currentPos, currentLook, destPose) {
     ptsL.push(v3(l));
   };
 
-  if (rFrom !== rTo) {
-    // Step 1: Exit origin room smoothly toward portal
+  if (rFrom === rTo) {
+    // Same-room gentle arc adjustments (keep camPos.distanceTo(camLook) >= 2.06m everywhere!)
+    if (fromZone === "shelf" && toZone === "counter") {
+      push([-1.20, 2.05, -5.75], [-2.20, 1.28, -9.20]);
+    } else if (fromZone === "counter" && toZone === "shelf") {
+      push([-1.10, 2.15, -5.85], [-2.80, 1.32, -9.10]);
+    } else if (fromZone === "counter" && toZone === "welcome") {
+      push([-1.60, 2.35, -6.55], [-1.60, 1.25, -9.60]);
+    } else if (fromZone === "welcome" && toZone === "counter") {
+      push([-1.60, 2.35, -6.55], [-1.60, 1.25, -9.60]);
+    } else if (fromZone === "welcome" && toZone === "shelf") {
+      push([-2.68, 1.56, -5.68], [-5.25, 1.50, -8.25]);
+    } else if (fromZone === "shelf" && toZone === "welcome") {
+      push([-2.68, 1.56, -5.68], [-5.25, 1.50, -8.25]);
+    }
+  } else {
+    // =========================================================================
+    // STEP 1: EXIT ORIGIN ROOM CLEANLY WITH WIDE MONOTONIC LOOK ARC
+    // =========================================================================
     if (rFrom === "ext") {
       if (fromZone === "window") {
-        push([-0.35, 1.56, 2.05], [0.0, 1.54, -2.5]);
+        push([-0.35, 1.56, 2.05], [-0.40, 1.52, -2.60]);
       }
-      push([0.0, 1.56, 1.15], [0.0, 1.54, -3.5]);
-      push([0.0, 1.56, 0.0], [0.0, 1.52, -4.8]);
-      push([0.0, 1.56, -2.20], [0.0, 1.50, -6.4]);
+      push([0.0, 1.56, 1.15], [0.0, 1.54, -3.50]);
+      push([0.0, 1.56, 0.0], [0.0, 1.52, -4.80]);
+      push([0.0, 1.56, -2.20], [0.0, 1.50, -6.60]);
     } else if (rFrom === "salon") {
-      push([6.85, 1.54, -7.35], [3.2, 1.50, -7.35]);
-      push([5.20, 1.54, -7.35], [1.6, 1.50, -7.35]);
-      push([3.35, 1.54, -7.35], [0.0, 1.50, -6.2]);
+      // If starting at salon_diary (+X), pivot smoothly north (-Z) BEFORE turning -X through arch!
+      if (fromZone === "salon_diary") {
+        push([8.10, 1.54, -6.95], [10.40, 1.48, -9.75]);
+        push([7.65, 1.54, -6.90], [7.80, 1.48, -10.80]);
+        push([7.15, 1.54, -7.12], [4.90, 1.49, -10.10]);
+      } else {
+        // Starting at salon_tv (-Z): turn gently counter-clockwise -Z -> -X toward arch
+        push([7.55, 1.52, -6.90], [5.00, 1.48, -10.20]);
+      }
+      push([6.55, 1.54, -7.35], [2.40, 1.50, -7.80]);
+      push([5.20, 1.54, -7.35], [1.00, 1.50, -7.45]);
+      push([3.35, 1.54, -7.35], [-0.85, 1.50, -7.20]);
     } else if (rFrom === "shop") {
-      if (fromZone === "counter" && rTo === "ext") {
-        push([0.0, 1.72, -5.10], [0.0, 1.56, 0.5]);
-      } else if (fromZone === "welcome" && rTo === "salon") {
-        push([0.2, 1.56, -5.85], [5.20, 1.52, -7.35]);
+      if (rTo === "salon") {
+        // Smooth clockwise yaw pivot toward semicircular arch [5.20, 1.54, -7.35]!
+        if (fromZone === "shelf") {
+          // Turn clockwise: -X -> -Z -> +X (zero 180° whip, look stays > 3.2m ahead!)
+          push([-1.25, 1.54, -5.20], [-3.40, 1.52, -8.30]);
+          push([-0.35, 1.54, -5.55], [0.65, 1.52, -9.20]);
+          push([1.15, 1.54, -6.35], [4.55, 1.50, -8.90]);
+          push([2.55, 1.54, -7.10], [6.80, 1.50, -7.35]);
+        } else if (fromZone === "counter") {
+          // Descend softly from top-down desk facing -Z, then swing right toward arch
+          push([0.45, 2.20, -6.35], [1.60, 1.28, -9.70]);
+          push([1.95, 1.60, -7.05], [5.85, 1.48, -8.10]);
+        } else if (fromZone === "welcome") {
+          // Turn smoothly clockwise from -Z toward arch
+          push([-1.40, 1.56, -6.10], [-0.15, 1.50, -9.55]);
+          push([0.85, 1.55, -6.55], [4.40, 1.50, -8.70]);
+          push([2.55, 1.54, -7.15], [6.80, 1.50, -7.35]);
+        }
+      } else if (rTo === "ext") {
+        // Cinematic dolly-out keeping the boutique warmly framed (-Z) — ZERO 180° flip!
+        if (fromZone === "shelf") {
+          push([-1.15, 1.55, -4.10], [-3.10, 1.52, -7.35]);
+          push([-0.35, 1.56, -3.05], [-0.95, 1.52, -6.80]);
+        } else if (fromZone === "counter") {
+          push([0.0, 2.20, -5.20], [0.0, 1.28, -8.70]);
+          push([0.0, 1.65, -3.40], [0.0, 1.52, -7.40]);
+        } else if (fromZone === "welcome") {
+          push([-1.65, 1.57, -4.60], [-1.70, 1.50, -8.20]);
+          push([-0.45, 1.56, -3.00], [-0.50, 1.52, -7.00]);
+        }
       }
     }
 
-    // Step 2: Enter destination room through its exact doorway or semicircular arch
+    // =========================================================================
+    // STEP 2: ENTER DESTINATION ROOM THROUGH DOORWAY / SEMICIRCULAR ARCH
+    // =========================================================================
     if (rTo === "ext") {
-      push([0.0, 1.56, -2.0], [0.0, 1.56, 2.5]);
-      push([0.0, 1.56, 0.0], [0.0, 1.56, 4.2]);
-      push([0.0, 1.58, 1.65], [toZone === "window" ? -2.4 : 0.0, 1.48, -0.5]);
+      if (rFrom === "salon") {
+        // Smooth turn from -X (leaving arch) clockwise to -Z (facing boutique) before backing out!
+        push([1.65, 1.55, -5.85], [-1.45, 1.50, -8.10]);
+        push([0.35, 1.56, -3.80], [-0.30, 1.52, -7.50]);
+      }
+      push([0.0, 1.56, -1.85], [0.0, 1.52, -5.60]);
+      push([0.0, 1.56, 0.0], [0.0, 1.52, -4.40]);
+      if (toZone === "window") {
+        push([-0.35, 1.54, 1.80], [-0.65, 1.44, -2.00]);
+        push([-1.75, 1.50, 2.15], [-2.10, 1.36, -1.20]);
+      } else {
+        push([0.0, 1.60, 2.35], [0.0, 1.54, -4.45]);
+      }
     } else if (rTo === "salon") {
       if (rFrom === "ext") {
-        push([0.4, 1.56, -5.60], [5.20, 1.52, -7.35]);
+        push([0.45, 1.56, -5.15], [1.95, 1.52, -8.75]);
+        push([2.45, 1.54, -7.00], [6.60, 1.50, -7.65]);
       }
-      push([3.35, 1.54, -7.35], [7.2, 1.50, -7.35]);
-      push([5.20, 1.54, -7.35], [8.40, 1.48, -7.35]);
-      push([6.95, 1.54, -7.35], [destPose.look[0], destPose.look[1], destPose.look[2]]);
-    } else if (rTo === "shop" && rFrom === "salon" && toZone === "welcome") {
-      push([0.2, 1.56, -5.85], [-3.15, 1.50, -9.42]);
+      push([5.20, 1.54, -7.35], [9.40, 1.48, -7.35]);
+      if (toZone === "salon_tv") {
+        // Smooth gentle left turn +X -> -Z onto centered 26-console wall + OLED TV
+        push([7.05, 1.51, -7.25], [10.30, 1.46, -9.20]);
+        push([8.00, 1.49, -6.70], [9.45, 1.44, -10.35]);
+      } else {
+        // Arriving straight into salon_diary (+X)
+        push([6.95, 1.54, -7.30], [11.20, 1.51, -7.25]);
+      }
+    } else if (rTo === "shop") {
+      if (rFrom === "ext") {
+        if (toZone === "shelf") {
+          push([-0.85, 1.55, -3.95], [-2.85, 1.52, -7.00]);
+        } else if (toZone === "counter") {
+          push([0.0, 2.25, -5.30], [0.0, 1.24, -8.90]);
+          push([0.0, 2.75, -6.30], [0.0, 1.10, -8.25]);
+        } else if (toZone === "welcome") {
+          push([-1.55, 1.57, -4.65], [-2.15, 1.50, -8.35]);
+        }
+      } else if (rFrom === "salon") {
+        if (toZone === "shelf") {
+          // Stay smoothly facing -X all the way across the shop into Recomendados!
+          push([0.65, 1.54, -6.25], [-3.40, 1.52, -6.00]);
+          push([-0.95, 1.54, -5.35], [-4.55, 1.52, -5.20]);
+        } else if (toZone === "welcome") {
+          push([0.60, 1.56, -6.55], [-2.45, 1.50, -9.05]);
+          push([-1.55, 1.57, -6.45], [-3.15, 1.48, -9.42]);
+        } else if (toZone === "counter") {
+          push([1.45, 2.05, -6.90], [-1.35, 1.26, -9.35]);
+          push([0.45, 2.68, -6.92], [-0.30, 1.08, -8.60]);
+        }
+      }
     }
   }
 
@@ -171,7 +266,7 @@ function buildSplinePath(fromZone, toZone, currentPos, currentLook, destPose) {
 }
 
 /* ============================================================================
- * 2. EXACT SLOT LAYOUTS & SCREEN PROJECTION FOR 3D SHELF-TO-HAND FLIGHT
+ * 2. EXACT SLOT LAYOUTS (WINDOW, 1-SCREEN 2x6 RECOMMENDED, 3-BAY DIARY)
  * ============================================================================ */
 
 function buildWindowSlots() {
@@ -228,41 +323,6 @@ function buildDiarySlots() {
   return slots;
 }
 
-function projectBoxRect(mesh, camera, domEl) {
-  mesh.updateMatrixWorld(true);
-  const b = new THREE.Box3().setFromObject(mesh);
-  const corners = [
-    new THREE.Vector3(b.min.x, b.min.y, b.min.z),
-    new THREE.Vector3(b.min.x, b.min.y, b.max.z),
-    new THREE.Vector3(b.min.x, b.max.y, b.min.z),
-    new THREE.Vector3(b.min.x, b.max.y, b.max.z),
-    new THREE.Vector3(b.max.x, b.min.y, b.min.z),
-    new THREE.Vector3(b.max.x, b.min.y, b.max.z),
-    new THREE.Vector3(b.max.x, b.max.y, b.min.z),
-    new THREE.Vector3(b.max.x, b.max.y, b.max.z),
-  ];
-  const rect = domEl.getBoundingClientRect();
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const c of corners) {
-    c.project(camera);
-    const sx = rect.left + (c.x * 0.5 + 0.5) * rect.width;
-    const sy = rect.top + (-c.y * 0.5 + 0.5) * rect.height;
-    if (sx < minX) minX = sx;
-    if (sx > maxX) maxX = sx;
-    if (sy < minY) minY = sy;
-    if (sy > maxY) maxY = sy;
-  }
-  return {
-    left: minX,
-    top: minY,
-    width: Math.max(44, maxX - minX),
-    height: Math.max(58, maxY - minY),
-  };
-}
-
 /* ============================================================================
  * 3. BOOT THE 60 FPS 2-ROOM DOMINARIA BOUTIQUE
  * ============================================================================ */
@@ -304,7 +364,7 @@ async function bootMuseum() {
   camera.lookAt(camLook);
 
   /* ============================================================================
-   * 4. MOUNT SINGLE-ATLAS BEVELED SHELVES, 26-CONSOLE MEDIA WALL & DIEGETIC SPACES
+   * 4. MOUNT SINGLE-ATLAS BEVELED SHELVES, INLINE CASE FLIGHT & DIEGETIC SPACES
    * ============================================================================ */
   const winSlots = buildWindowSlots();
   const recSlots = buildRecSlots();
@@ -321,7 +381,20 @@ async function bootMuseum() {
 
   const allBoxShelves = [winShelf, recShelf, diaryShelf];
 
-  // Reimagined 26-Console Floating Walnut Media Wall + Interactive Wall-Mounted OLED TV
+  // Solution A: Same-Scene Zero-Pop 3D Box Flight & In-Hand Case Inspector (ZERO second <canvas>!)
+  const inlineCase = createInlineCaseViewer({
+    THREE,
+    scene,
+    camera,
+    domElement: renderer.domElement,
+    F,
+    Tex,
+    Store: S,
+    Music,
+    maxAniso,
+  });
+
+  // Reimagined 26-Console Floating Walnut Media Wall + PS5 GLB + Interactive Wall-Mounted OLED TV
   const consoleWall = createConsoleWall({ THREE, mats, F });
   museum.consoleWallAnchor.add(consoleWall.group);
 
@@ -336,6 +409,7 @@ async function bootMuseum() {
   let myGames = [];
   let myStats = null;
   let salonHint = "";
+  let pendingShelfRefresh = false;
 
   const recState = { platform: "__mine__", mood: "", mode: "discover", diverse: true };
   const colState = { view: "unified", platform: "" };
@@ -407,7 +481,7 @@ async function bootMuseum() {
   });
 
   /* ============================================================================
-   * 6. GLOBAL SPOTLIGHT QUICK SEARCH (🔍 Buscar / Ctrl+K -> 3D Case-in-Hand!)
+   * 6. GLOBAL SPOTLIGHT QUICK SEARCH (🔍 Buscar / Ctrl+K -> Same-Scene 3D Case!)
    * ============================================================================ */
   const searchOverlay = document.getElementById("s3d-search-overlay");
   const searchScrim = document.getElementById("s3d-search-scrim");
@@ -453,13 +527,12 @@ async function bootMuseum() {
     if (!game) return;
     const platform = pickSearchPlatform(game);
     closeQuickSearch();
+    clearAllHovers();
     if (Music) Music.playTick();
-    if (window.DominariaCaseModal) {
-      window.DominariaCaseModal.open(game, {
-        platform,
-        onSaved: () => refreshAll(),
-      });
-    }
+    inlineCase.open(game, {
+      platform,
+      onSaved: () => refreshAll(),
+    });
   }
 
   function renderSearchResults() {
@@ -551,7 +624,7 @@ async function bootMuseum() {
   }
 
   function openQuickSearch() {
-    if (document.querySelector(".dom-case-overlay")) return;
+    if (inlineCase.isActive()) return;
     searchOpen = true;
     clearAllHovers();
     searchOverlay.hidden = false;
@@ -922,6 +995,7 @@ async function bootMuseum() {
   function goTo(zone) {
     if (!ZONE_META[zone]) return;
     if (searchOpen) closeQuickSearch();
+    if (inlineCase.isActive()) inlineCase.close(true);
 
     const prevZone = currentZone;
     const prevOutside = ZONE_META[prevZone].room === "ext";
@@ -1007,7 +1081,7 @@ async function bootMuseum() {
       return;
     }
 
-    if (document.querySelector(".dom-case-overlay") || e.target.closest("input,textarea,select")) return;
+    if (inlineCase.isActive() || e.target.closest("input,textarea,select")) return;
 
     // Gentle fast-forward on Space during long walks
     if (e.code === "Space" && activeSpline) {
@@ -1033,18 +1107,30 @@ async function bootMuseum() {
 
   function getActivePickTargets() {
     const list = [];
-    const inRoom = ZONE_META[currentZone].room;
 
-    if (inRoom === "ext") {
-      list.push(...winShelf.getPickables());
+    // Entrada (street facade): bay window acts as portal to Escaparate (NO hover/click on window boxes!)
+    if (currentZone === "entrance") {
       for (const obj of museum.interactables) {
-        if (obj.userData.interact && obj.userData.interact.type === "entrance_door") {
-          list.push(obj);
-        }
+        const kind = obj.userData.interact && obj.userData.interact.type;
+        if (kind === "entrance_door" || kind === "window_portal") list.push(obj);
+      }
+      if (museum.windowPortalHit && !list.includes(museum.windowPortalHit)) {
+        list.push(museum.windowPortalHit);
       }
       return list;
     }
 
+    // Escaparate (left bay window): showcase boxes active; window portal excluded!
+    if (currentZone === "window") {
+      list.push(...winShelf.getPickables());
+      for (const obj of museum.interactables) {
+        const kind = obj.userData.interact && obj.userData.interact.type;
+        if (kind === "entrance_door") list.push(obj);
+      }
+      return list;
+    }
+
+    const inRoom = ZONE_META[currentZone].room;
     if (inRoom === "salon") {
       list.push(...consoleWall.pickables);
       list.push(...diaryShelf.getPickables());
@@ -1074,7 +1160,7 @@ async function bootMuseum() {
     list.push(...welcomeCorner.getPickables());
     for (const obj of museum.interactables) {
       const kind = obj.userData.interact && obj.userData.interact.type;
-      if (kind && kind !== "entrance_door") list.push(obj);
+      if (kind && kind !== "entrance_door" && kind !== "window_portal") list.push(obj);
     }
     return list;
   }
@@ -1093,7 +1179,7 @@ async function bootMuseum() {
 
     if (
       searchOpen ||
-      document.querySelector(".dom-case-overlay") ||
+      inlineCase.isActive() ||
       e.target !== renderer.domElement ||
       activeSpline
     ) {
@@ -1165,7 +1251,7 @@ async function bootMuseum() {
   }
 
   const onCanvasClick = () => {
-    if (!hoveredTarget || searchOpen || document.querySelector(".dom-case-overlay") || activeSpline) return;
+    if (!hoveredTarget || searchOpen || inlineCase.isActive() || activeSpline) return;
     const target = hoveredTarget;
 
     // 1. 10-Stamp Onboarding Tasting Box -> compact paper rating slip
@@ -1179,20 +1265,26 @@ async function bootMuseum() {
       return;
     }
 
-    // 2. TRUE SEAMLESS SHELF-TO-HAND 3D BOX FLIGHT (Window, Recommended, Diary)
+    // 2. SOLUTION A — SAME-SCENE ZERO-POP 3D BOX FLIGHT (Window, Recommended, Diary)
     if (target.userData.isGameBox && ownerShelf) {
       const { game, platform } = target.userData;
-      const fromRect = projectBoxRect(target, camera, renderer.domElement);
+      pendingShelfRefresh = false;
       clearAllHovers();
-      if (window.DominariaCaseModal) {
-        window.DominariaCaseModal.open(game, {
-          platform,
-          fromRect,
-          getReturnRect: () => projectBoxRect(target, camera, renderer.domElement),
-          onHideSlot: (hide) => ownerShelf.setHidden(target, hide),
-          onSaved: () => refreshAll(),
-        });
-      }
+      inlineCase.open(game, {
+        platform,
+        sourceMesh: target,
+        getSlotPose: () => ownerShelf.getBoxWorldPose(target),
+        onHideSlot: (hide) => ownerShelf.setHidden(target, hide),
+        onSaved: () => {
+          pendingShelfRefresh = true;
+        },
+        onClosed: () => {
+          if (pendingShelfRefresh) {
+            pendingShelfRefresh = false;
+            refreshAll();
+          }
+        },
+      });
       return;
     }
 
@@ -1214,9 +1306,13 @@ async function bootMuseum() {
       return;
     }
 
-    // 4. Architectural & Boutique Interactions (Doors, Reception Counter, Bell, Semicircular Arch)
+    // 4. Architectural & Boutique Interactions (Doors, Bay Window Portal, Counter, Bell, Arch)
     const info = target.userData.interact;
     if (!info) return;
+    if (info.type === "window_portal") {
+      goTo("window");
+      return;
+    }
     if (info.type === "entrance_door") {
       goTo(profile ? "shelf" : "counter");
       return;
@@ -1258,6 +1354,8 @@ async function bootMuseum() {
     rafId = requestAnimationFrame(animate);
 
     const dt = Math.min(0.05, clock.getDelta());
+    const elapsed = clock.elapsedTime;
+    const caseBusy = inlineCase.isActive();
 
     // Animate outdoor evening rain ONLY when exterior is visible
     if (ZONE_META[currentZone].room === "ext" || activeSpline) {
@@ -1312,17 +1410,20 @@ async function bootMuseum() {
       camera.updateProjectionMatrix();
     }
 
-    // Subtle human parallax while standing still (locked steady at Counter & 10-Stamp Wall!)
-    const steadyZone = currentZone === "counter" || currentZone === "welcome" || searchOpen;
-    const px = activeSpline || steadyZone ? 0 : mouseNX * 0.09;
-    const py = activeSpline || steadyZone ? 0 : -mouseNY * 0.05;
-    camera.position.set(camPos.x + px * 0.18, camPos.y + py * 0.10, camPos.z);
-    camera.lookAt(camLook.x + px, camLook.y + py, camLook.z);
+    // Subtle human parallax while standing still (paused during inline 3D case inspection!)
+    if (!caseBusy) {
+      const steadyZone = currentZone === "counter" || currentZone === "welcome" || searchOpen;
+      const px = activeSpline || steadyZone ? 0 : mouseNX * 0.09;
+      const py = activeSpline || steadyZone ? 0 : -mouseNY * 0.05;
+      camera.position.set(camPos.x + px * 0.18, camPos.y + py * 0.10, camPos.z);
+      camera.lookAt(camLook.x + px, camLook.y + py, camLook.z);
+    }
 
-    // Update single-atlas beveled shelf sections, 10-Stamp Corner & 26-Console Media Wall
+    // Update single-atlas beveled shelf sections, 10-Stamp Corner, 26-Console Wall & Same-Scene Case Flight
     for (const shelf of allBoxShelves) shelf.update(dt);
     welcomeCorner.update(dt);
     consoleWall.update(dt);
+    inlineCase.update(dt, elapsed);
 
     renderer.render(scene, camera);
   }
@@ -1361,6 +1462,7 @@ async function bootMuseum() {
     renderer.domElement.removeEventListener("pointermove", onPointerMove);
     renderer.domElement.removeEventListener("click", onCanvasClick);
 
+    inlineCase.dispose();
     for (const shelf of allBoxShelves) shelf.dispose();
     welcomeCorner.dispose();
     consoleWall.dispose();

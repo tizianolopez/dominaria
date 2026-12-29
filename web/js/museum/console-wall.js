@@ -17,10 +17,20 @@
  *   - Studio-craft curved/beveled ExtrudeGeometry & Lathe/Cylinder hardware models for ALL 26 consoles,
  *     paired with ONE shared 2048x2048 CanvasTexture hardware detail atlas stamped with real official
  *     Wikimedia SVG logos from `web/img/logos/` (zero 404s, silky 60 FPS!).
- *   - Modern Analogue OS / Apple TV inspired 1280x720 OLED TV UI (Space Grotesk / Inter, zero serif).
+ *   - Universal lazy GLTFLoader support (`GLB_CONSOLES` manifest -> `assets/models/consoles/<code>.glb`)
+ *     loaded on-demand ONLY when owned, auto-scaled via Box3, shadow-free, cozy matte clamped.
+ *   - Modern Analogue OS / Apple TV inspired 1280x720 OLED TV UI (Outfit / Inter, zero serif).
  */
 import * as THREE_DEFAULT from "../../vendor/three/three.module.min.js";
 import { mergeGeometries } from "../../vendor/three/BufferGeometryUtils.js";
+import { GLTFLoader } from "../../vendor/three/GLTFLoader.js";
+
+/**
+ * Manifest of canonical console codes that have verified lightweight `.glb` models on disk under
+ * `web/assets/models/consoles/<code.toLowerCase()>.glb`. Only codes in this set are requested
+ * lazily when owned, guaranteeing ZERO 404 console errors for the remaining systems.
+ */
+export const GLB_CONSOLES = new Set(["PS5"]);
 
 /* ============================================================================
  * 1. CANONICAL 26-CONSOLE REGISTRY (EXACT MATCH TO api/platforms)
@@ -450,7 +460,7 @@ const TV_BEZEL_W = 1.826;
 const TV_BEZEL_H = 1.046;
 const TV_MOUNT_Z = BACK_Z + 0.044;
 
-const FONT_DISPLAY = '"Space Grotesk", "Inter", "Plus Jakarta Sans", sans-serif';
+const FONT_DISPLAY = '"Outfit", "Inter", "Plus Jakarta Sans", sans-serif';
 const FONT_BODY = '"Inter", "Plus Jakarta Sans", sans-serif';
 const FONT_MONO = '"JetBrains Mono", "Inter", monospace';
 
@@ -3324,7 +3334,7 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
       group.add(contactMesh);
     }
 
-    // 5. Studio-craft 3D hardware console sculpt
+    // 5. Studio-craft 3D hardware console sculpt (immediate display + fallback; lazily upgraded by GLB if listed in GLB_CONSOLES)
     const sculpt = buildConsoleSculpt(T, spec.code, palette.hw, detailAtlas, ownedResources);
     totalConsoleTriangles += sculpt.triangleCount;
 
@@ -3344,6 +3354,10 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
       spotMat,
       contactMesh,
       consoleHolder,
+      proceduralGroup: sculpt.group,
+      glbGroup: null,
+      glbLoading: false,
+      glbLoaded: false,
       ledMat: sculpt.ledMat,
       triangleCount: sculpt.triangleCount,
       baseY: shelfTopY + 0.002,
@@ -3354,7 +3368,107 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
   });
 
   /* -------------------------------------------------------------------------
-   * D. INTERACTIVE STATE, OWNERSHIP, SELECTION, HOVER & ANIMATION LOOP
+   * D. UNIVERSAL LAZY `.glb` CONSOLE LOADER (OWNED-ONLY, ZERO 404s, SHADOW-FREE)
+   * ------------------------------------------------------------------------- */
+  let disposed = false;
+  let sharedGltfLoader = null;
+  const loadedGlbCodes = new Set();
+
+  function trackGlbResources(root) {
+    root.traverse((obj) => {
+      if (!obj.isMesh) return;
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+      if (obj.geometry) ownedResources.geos.push(obj.geometry);
+      const matsArr = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+      matsArr.forEach((m) => {
+        if (!m) return;
+        // Clamp overly glossy materials to match DOMINARIA's cozy warm matte lighting
+        if ("roughness" in m) {
+          m.roughness = Math.max(0.28, Number.isFinite(m.roughness) ? m.roughness : 0.55);
+        }
+        if ("envMapIntensity" in m) {
+          m.envMapIntensity = Math.min(0.25, Number.isFinite(m.envMapIntensity) ? m.envMapIntensity : 0.20);
+        }
+        ownedResources.mats.push(m);
+        for (const texKey of ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "aoMap"]) {
+          if (m[texKey]) ownedResources.texs.push(m[texKey]);
+        }
+      });
+    });
+  }
+
+  function ensureGlbLoaded(code) {
+    if (disposed || !GLB_CONSOLES.has(code)) return;
+    const entry = cubbyByCode.get(code);
+    if (!entry || entry.glbLoaded || entry.glbLoading) return;
+    if (typeof window === "undefined" || (typeof fetch !== "function" && typeof XMLHttpRequest === "undefined")) {
+      return;
+    }
+
+    entry.glbLoading = true;
+    if (!sharedGltfLoader) sharedGltfLoader = new GLTFLoader();
+    const url = `assets/models/consoles/${code.toLowerCase()}.glb`;
+
+    try {
+      sharedGltfLoader.load(
+        url,
+        (gltf) => {
+          entry.glbLoading = false;
+          if (disposed || !gltf || !gltf.scene) return;
+
+          const root = gltf.scene;
+          trackGlbResources(root);
+
+          // Compute raw bounding box & auto-scale cleanly to fit exact shelf slot envelope
+          root.updateMatrixWorld(true);
+          const rawBox = new T.Box3().setFromObject(root);
+          const rawSize = new T.Vector3();
+          rawBox.getSize(rawSize);
+          if (rawSize.x <= 1e-5 || rawSize.y <= 1e-5 || rawSize.z <= 1e-5) return;
+
+          const { slot, spec } = entry;
+          const shelfDepth = slot.shelfFrontZ - BACK_Z;
+          const maxW = Math.min(slot.w * 0.72, 0.30);
+          const maxH = Math.min(slot.h * 0.74, 0.365);
+          const maxD = Math.min(shelfDepth * 0.68, 0.23);
+
+          const scale = Math.min(maxW / rawSize.x, maxH / rawSize.y, maxD / rawSize.z);
+          root.scale.setScalar(scale);
+          root.updateMatrixWorld(true);
+
+          const scaledBox = new T.Box3().setFromObject(root);
+          const scaledCenter = new T.Vector3();
+          scaledBox.getCenter(scaledCenter);
+          root.position.x -= scaledCenter.x;
+          root.position.z -= scaledCenter.z;
+          root.position.y -= scaledBox.min.y;
+
+          const glbWrapper = new T.Group();
+          glbWrapper.name = `GLB_${code}`;
+          glbWrapper.rotation.y = spec.glbRotY ?? (code === "PS5" ? 0.18 : 0.0);
+          glbWrapper.add(root);
+
+          // Swap procedural placeholder cleanly for real 3D hardware model
+          entry.proceduralGroup.visible = false;
+          entry.consoleHolder.add(glbWrapper);
+          entry.glbGroup = glbWrapper;
+          entry.glbLoaded = true;
+          loadedGlbCodes.add(code);
+        },
+        undefined,
+        () => {
+          entry.glbLoading = false;
+          // Silently keep studio-craft procedural fallback visible if GLB is unavailable
+        }
+      );
+    } catch {
+      entry.glbLoading = false;
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+   * E. INTERACTIVE STATE, OWNERSHIP, SELECTION, HOVER & ANIMATION LOOP
    * ------------------------------------------------------------------------- */
   let ownedSet = new Set();
   let selectedCode = null;
@@ -3402,6 +3516,9 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
     cubbyByCode.forEach((entry, code) => {
       const isNowOwned = ownedSet.has(code);
       entry.owned = isNowOwned;
+      if (isNowOwned) {
+        ensureGlbLoaded(code);
+      }
       if (immediate) {
         entry.animT = isNowOwned ? 1 : 0;
         entry.consoleHolder.visible = isNowOwned;
@@ -3563,7 +3680,7 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
     });
   }
 
-  // Repaint typography once Space Grotesk / Inter finish loading
+  // Repaint typography once Outfit / Inter finish loading
   if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       labelAtlas.repaint();
@@ -3573,6 +3690,7 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
   }
 
   function dispose() {
+    disposed = true;
     assetLoader.dispose();
     tvCtrl.dispose();
     ownedResources.geos.forEach((g) => g && g.dispose && g.dispose());
@@ -3598,6 +3716,7 @@ export function createConsoleWall({ THREE, mats, F } = {}) {
     dispose,
     stats: {
       consoleCount: ALL_26_CONSOLES.length,
+      glbManifestCount: GLB_CONSOLES.size,
       cabinetTriangles,
       totalConsoleTriangles,
       avgConsoleTriangles: Math.round(totalConsoleTriangles / ALL_26_CONSOLES.length),

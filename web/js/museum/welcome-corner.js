@@ -313,7 +313,7 @@ export function createWelcomeCorner({
     c.textAlign = "center";
     c.textBaseline = "middle";
     if (tierLabel) {
-      c.font = `700 ${Math.round(size * 0.34)}px "Space Grotesk", "Inter", "Plus Jakarta Sans", sans-serif`;
+      c.font = `700 ${Math.round(size * 0.34)}px "Outfit", "Inter", "Plus Jakarta Sans", sans-serif`;
       c.fillText(tierLabel, 0, -2);
       c.font = `400 ${Math.round(size * 0.14)}px "Special Elite", Georgia, serif`;
       c.fillText("50/50", 0, size * 0.21);
@@ -353,7 +353,7 @@ export function createWelcomeCorner({
     c.lineWidth = 2;
     c.strokeRect(22, 22, w - 44, h - 44);
 
-    // Header text (clean modern Space Grotesk + Inter in natural case)
+    // Header text (clean modern Outfit + Inter in natural case)
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.fillStyle = "#6e5128";
@@ -361,7 +361,7 @@ export function createWelcomeCorner({
     c.fillText("Club Dominaria — Calibración 50/50", w / 2, 48);
 
     c.fillStyle = "#24190d";
-    c.font = '700 42px "Space Grotesk", "Inter", "Plus Jakarta Sans", sans-serif';
+    c.font = '700 42px "Outfit", "Inter", "Plus Jakarta Sans", sans-serif';
     c.fillText("Tarjeta de nuevo socio — 10 sellos", w / 2, 90);
 
     c.fillStyle = "#574326";

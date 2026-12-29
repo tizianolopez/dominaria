@@ -1255,3 +1255,126 @@ a { color: inherit; }
   font-size: 11px;
   color: var(--fg-muted);
 }
+
+/* ---------- Same-Scene 3D Boutique Inline Case HUD (Outfit + Inter, Zero Second Canvas!) ---------- */
+.dom-inline-case {
+  pointer-events: none;
+  font-family: "Inter", "Plus Jakarta Sans", -apple-system, sans-serif;
+}
+
+.dom-inline-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(10, 9, 8, 0) 34%,
+    rgba(10, 9, 8, 0.28) 70%,
+    rgba(10, 9, 8, 0.68) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.38s ease;
+}
+.dom-inline-case.is-mounted .dom-inline-scrim {
+  opacity: 1;
+}
+
+.dom-inline-stage {
+  pointer-events: none;
+}
+
+.dom-inline-case .dom-case-topbar,
+.dom-inline-case .dom-case-botbar,
+.dom-inline-case .dom-folio-layer {
+  pointer-events: auto;
+}
+
+.dom-inline-case .dom-case-spec {
+  font-family: "Outfit", "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #f3e4c3;
+  background: rgba(19, 16, 14, 0.84);
+  border: 1px solid rgba(255, 245, 228, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+.dom-inline-case .dom-case-close {
+  background: rgba(19, 16, 14, 0.84);
+  border: 1px solid rgba(255, 245, 228, 0.16);
+  backdrop-filter: blur(12px);
+  color: #f4efe6;
+}
+.dom-inline-case .dom-case-close:hover {
+  border-color: rgba(223, 183, 106, 0.55);
+  color: #dfb76a;
+}
+
+.dom-inline-case .dom-chip {
+  font-family: "Inter", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(19, 16, 14, 0.82);
+  border: 1px solid rgba(255, 245, 228, 0.14);
+  color: #d6cec0;
+  backdrop-filter: blur(10px);
+}
+.dom-inline-case .dom-chip:hover {
+  color: #fffaf0;
+  border-color: rgba(223, 183, 106, 0.45);
+}
+.dom-inline-case .dom-chip.is-active {
+  background: #dfb76a;
+  color: #17120a;
+  border-color: #dfb76a;
+}
+
+.dom-inline-case .dom-btn {
+  font-family: "Inter", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: rgba(19, 16, 14, 0.86);
+  border: 1px solid rgba(255, 245, 228, 0.14);
+  color: #f4efe6;
+  backdrop-filter: blur(12px);
+}
+.dom-inline-case .dom-btn:hover {
+  border-color: rgba(223, 183, 106, 0.48);
+  color: #fffaf0;
+}
+.dom-inline-case .dom-btn--gold {
+  background: #dfb76a;
+  color: #17120a;
+  border-color: #dfb76a;
+  font-family: "Outfit", "Inter", sans-serif;
+  font-weight: 700;
+}
+.dom-inline-case .dom-btn--gold:hover {
+  background: #e9c478;
+  color: #17120a;
+  border-color: #e9c478;
+}
+
+.dom-inline-case .dom-case-hint {
+  font-family: "Inter", sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(244, 239, 230, 0.88);
+  background: rgba(19, 16, 14, 0.76);
+  border: 1px solid rgba(255, 245, 228, 0.12);
+  backdrop-filter: blur(10px);
+}
+
+.dom-inline-case .dom-folio {
+  font-family: "Inter", var(--bk-body, "Plus Jakarta Sans"), sans-serif;
+}
+.dom-inline-case .bk-title {
+  font-family: "Outfit", var(--bk-display, "Inter"), sans-serif;
+}
+.dom-inline-case .bk-rule-head,
+.dom-inline-case .folio-return-x,
+.dom-inline-case .bk-stamp-btn {
+  font-family: "Outfit", "Inter", sans-serif;
+  letter-spacing: 0.04em;
+}

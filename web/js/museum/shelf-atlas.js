@@ -295,7 +295,7 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
     ctx.fillStyle = fmt.headerFg || "#f2e7d0";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = '700 20px "Space Grotesk", "Inter", sans-serif';
+    ctx.font = '600 20px "Outfit", "Inter", sans-serif';
     ctx.fillText(String(fmt.code || fmt.headerMark || "GAME"), x + w / 2, y + hdrH * 0.52, w - 24);
 
     // Subtle inset rule
@@ -306,7 +306,7 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
     // Wrapped clean modern title
     const title = String((game && (game.name || game.title)) || "DOMINARIA");
     ctx.fillStyle = "#efe5d4";
-    ctx.font = '700 22px "Space Grotesk", "Inter", "Plus Jakarta Sans", sans-serif';
+    ctx.font = '600 22px "Outfit", "Inter", "Plus Jakarta Sans", sans-serif';
     const words = title.split(/\s+/).filter(Boolean);
     const lines = [];
     let cur = "";
@@ -424,6 +424,7 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
         game,
         platform: fmt.code,
         fmt,
+        boxScale,
         baseX,
         baseY,
         baseZ,
@@ -501,6 +502,7 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
       game,
       platform: fmt.code,
       fmt,
+      boxScale,
       hoverT: 0,
       w,
       h,
@@ -540,8 +542,70 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
         ? boxes.find((b) => b.index === meshOrIndex)
         : boxes.find((b) => b.mesh === meshOrIndex);
     if (!entry) return;
-    entry.hidden = Boolean(hidden);
-    entry.mesh.visible = !entry.hidden;
+    const hide = Boolean(hidden);
+    entry.hidden = hide;
+    entry.mesh.visible = !hide;
+    // Reset transient hover tilt/pull cleanly so revealing on return has ZERO pop!
+    const ud = entry.mesh.userData;
+    if (hide) {
+      if (hoveredMesh === entry.mesh) hoveredMesh = null;
+      ud.hoverT = 0;
+      entry.mesh.position.set(ud.baseX || 0, ud.baseY || 0, ud.baseZ || 0);
+      entry.mesh.rotation.set(0, ud.baseRy || 0, 0);
+    }
+  }
+
+  /**
+   * Returns the exact world-space resting visual-center pose for zero-pop same-scene
+   * 3D flight (position = visual center at hoverT=0, quaternion = flat 0° resting orientation,
+   * scale = mm-to-m boxScale, plus exact w/h/d and current hovered pickup pose).
+   */
+  function getBoxWorldPose(meshOrIndex) {
+    const entry =
+      typeof meshOrIndex === "number"
+        ? boxes.find((b) => b.index === meshOrIndex)
+        : boxes.find((b) => b.mesh === meshOrIndex);
+    const mesh = entry ? entry.mesh : (meshOrIndex && meshOrIndex.isObject3D ? meshOrIndex : null);
+    if (!mesh) return null;
+
+    const ud = mesh.userData || {};
+    const w = ud.w || 0.28;
+    const h = ud.h || 0.36;
+    const d = ud.d || 0.035;
+    const baseX = ud.baseX != null ? ud.baseX : mesh.position.x;
+    const baseY = ud.baseY != null ? ud.baseY : mesh.position.y;
+    const baseZ = ud.baseZ != null ? ud.baseZ : mesh.position.z;
+    const baseRy = ud.baseRy != null ? ud.baseRy : 0;
+    const boxScale = (entry && entry.boxScale) || ud.boxScale || scale;
+
+    const parent = mesh.parent || group;
+    parent.updateWorldMatrix(true, false);
+
+    // Exact resting visual center in world space (hoverT = 0, bottom at baseY -> center at baseY + h/2)
+    const position = new THREE.Vector3(baseX, baseY + h * 0.5, baseZ).applyMatrix4(parent.matrixWorld);
+
+    // Exact resting world quaternion (parent world orientation * local resting Y rotation, flat 0° tilt)
+    const parentQuat = new THREE.Quaternion();
+    parent.getWorldQuaternion(parentQuat);
+    const localRestQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, baseRy, 0, "YXZ"));
+    const quaternion = parentQuat.multiply(localRestQuat);
+
+    // Live (potentially hovered) visual center & quaternion for seamless launch if desired
+    mesh.updateWorldMatrix(true, false);
+    const currentPosition = new THREE.Vector3(0, h * 0.5, 0).applyMatrix4(mesh.matrixWorld);
+    const currentQuaternion = new THREE.Quaternion();
+    mesh.getWorldQuaternion(currentQuaternion);
+
+    return {
+      position,
+      quaternion,
+      scale: boxScale,
+      w,
+      h,
+      d,
+      currentPosition,
+      currentQuaternion,
+    };
   }
 
   /**
@@ -600,6 +664,7 @@ export function createShelfSection({ THREE, F, Tex, maxAniso = 4, maxBoxes = 32,
     getPickables,
     setHover,
     setHidden,
+    getBoxWorldPose,
     update,
     dispose,
   };

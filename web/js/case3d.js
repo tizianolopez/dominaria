@@ -117,14 +117,21 @@ function buildManualClip(material, width = 0.125, height = 0.068, depth = 0.022)
   return g;
 }
 
-function buildBookletMesh(w, h, thickness, frontTex, paperColor = 0xe8e4d9) {
+function buildBookletMesh(w, h, thickness, frontTex, paperColor = 0xe8e4d9, inline = false) {
   const edgeMat = new THREE.MeshStandardMaterial({ color: paperColor, roughness: 0.92, envMapIntensity: 0.15 });
-  // Matte low-glare printed manual stock so text stays razor-sharp and never washes out under studio lights!
+  // Matte low-glare printed manual stock so text stays razor-sharp and never washes out!
   const frontMat = new THREE.MeshStandardMaterial({
     map: frontTex,
-    roughness: 0.9,
+    roughness: inline ? 0.92 : 0.9,
     metalness: 0.0,
-    envMapIntensity: 0.12,
+    envMapIntensity: inline ? 0.1 : 0.12,
+    ...(inline
+      ? {
+          emissive: new THREE.Color(0xffffff),
+          emissiveMap: frontTex,
+          emissiveIntensity: 0.14,
+        }
+      : {}),
   });
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, thickness), [
     edgeMat,
@@ -134,35 +141,54 @@ function buildBookletMesh(w, h, thickness, frontTex, paperColor = 0xe8e4d9) {
     frontMat,
     edgeMat,
   ]);
+  mesh.userData.isCaseBooklet = true;
   return { mesh, frontMat };
 }
 
-function createShellMaterial(fmt) {
+function buildClipContrastStrip(w, h) {
+  return new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({
+      color: 0x0a0d14,
+      transparent: true,
+      opacity: 0.2,
+      depthWrite: false,
+    })
+  );
+}
+
+function createShellMaterial(fmt, inline = false) {
   const isClear = fmt.material === "plastic_clear" || fmt.material === "jewel_clear";
   const isTranslucent = fmt.material === "plastic_translucent";
   const shellHex = new THREE.Color(fmt.shellColor || "#0046b8");
   return new THREE.MeshPhysicalMaterial({
     color: shellHex,
-    roughness: isClear ? 0.12 : isTranslucent ? 0.22 : 0.30,
+    roughness: inline ? (isClear ? 0.2 : isTranslucent ? 0.34 : 0.44) : isClear ? 0.12 : isTranslucent ? 0.22 : 0.30,
     metalness: 0.02,
-    clearcoat: isClear ? 0.85 : 0.62,
-    clearcoatRoughness: isClear ? 0.08 : 0.16,
-    envMapIntensity: 0.72,
+    clearcoat: inline ? (isClear ? 0.52 : 0.32) : isClear ? 0.85 : 0.62,
+    clearcoatRoughness: inline ? 0.22 : isClear ? 0.08 : 0.16,
+    envMapIntensity: inline ? 0.2 : 0.72,
     transparent: isClear || isTranslucent,
     opacity: isClear ? (fmt.shellAlpha || 0.42) : isTranslucent ? (fmt.shellAlpha || 0.88) : 1.0,
+    ...(inline && !isClear
+      ? {
+          emissive: shellHex.clone(),
+          emissiveIntensity: 0.16,
+        }
+      : {}),
   });
 }
 
-function createClipMaterial(fmt) {
+function createClipMaterial(fmt, inline = false) {
   const isClear = fmt.material === "plastic_clear" || fmt.material === "jewel_clear";
   const c = new THREE.Color(fmt.shellEdge || fmt.shellColor || "#0b58d4");
   return new THREE.MeshPhysicalMaterial({
     color: c,
-    roughness: 0.22,
+    roughness: inline ? 0.32 : 0.22,
     metalness: 0.02,
-    clearcoat: 0.55,
-    clearcoatRoughness: 0.16,
-    envMapIntensity: 0.65,
+    clearcoat: inline ? 0.36 : 0.55,
+    clearcoatRoughness: inline ? 0.2 : 0.16,
+    envMapIntensity: inline ? 0.2 : 0.65,
     transparent: isClear || fmt.material === "plastic_translucent",
     opacity: isClear ? 0.72 : 0.94,
   });
@@ -172,7 +198,14 @@ function createClipMaterial(fmt) {
  * 1. OPTICAL DISC CASES (PS5, PS4, PSVR, PS3, PS2 PAL, PS1 PAL Jewel, PSP, Wii, Wii U,
  *    GameCube 80mm Mini-DVD + Memory Card bay, Xbox Series/One/360/OG, Dreamcast, PC DVD)
  */
-async function buildOpticalDiscCase(game, fmt, entry, maxAniso) {
+async function buildOpticalDiscCase(game, fmt, entry, maxAniso, opts = {}) {
+  const inline = Boolean(opts && opts.inline);
+  const ownedTextures = new Set();
+  const trackTex = (tex) => {
+    if (tex) ownedTextures.add(tex);
+    return tex;
+  };
+  const shelfMatchMats = [];
   const W = fmt.wMm / 100;
   const H = fmt.hMm / 100;
   const D = fmt.dMm / 100;
@@ -204,23 +237,26 @@ async function buildOpticalDiscCase(game, fmt, entry, maxAniso) {
     leftTex.offset.x = 1;
   }
 
-  const frontTex = makeCanvasTexture(frontC, maxAniso);
-  const spineTex = makeCanvasTexture(spineC, maxAniso);
-  const backTex = makeCanvasTexture(backC, maxAniso);
-  const discTex = makeCanvasTexture(discC, maxAniso);
-  let bookletTex = makeCanvasTexture(bookletC, maxAniso);
-  const finalTrayTex = trayTex || makeCanvasTexture(Tex.renderMoldedTrayCanvas(fmt, "right"), maxAniso);
-  const finalLeftTex = leftTex || makeCanvasTexture(Tex.renderMoldedTrayCanvas(fmt, "left"), maxAniso);
+  const frontTex = trackTex(makeCanvasTexture(frontC, maxAniso));
+  const spineTex = trackTex(makeCanvasTexture(spineC, maxAniso));
+  const backTex = trackTex(makeCanvasTexture(backC, maxAniso));
+  const discTex = trackTex(makeCanvasTexture(discC, maxAniso));
+  let bookletTex = trackTex(makeCanvasTexture(bookletC, maxAniso));
+  const finalTrayTex = trayTex || trackTex(makeCanvasTexture(Tex.renderMoldedTrayCanvas(fmt, "right"), maxAniso));
+  const finalLeftTex = leftTex || trackTex(makeCanvasTexture(Tex.renderMoldedTrayCanvas(fmt, "left"), maxAniso));
 
   const root = new THREE.Group();
-  const shellMat = createShellMaterial(fmt);
-  const clipMat = createClipMaterial(fmt);
+  const shellMat = createShellMaterial(fmt, inline);
+  if (inline && shellMat.emissiveIntensity > 0) {
+    shelfMatchMats.push({ mat: shellMat, shelfEmissive: 0.16, handEmissive: 0.04 });
+  }
+  const clipMat = createClipMaterial(fmt, inline);
   const trayBaseMat = new THREE.MeshPhysicalMaterial({
     map: finalTrayTex,
     color: 0xffffff,
-    roughness: 0.34,
-    clearcoat: 0.35,
-    envMapIntensity: 0.48,
+    roughness: inline ? 0.42 : 0.34,
+    clearcoat: inline ? 0.22 : 0.35,
+    envMapIntensity: inline ? 0.2 : 0.48,
   });
 
   // --- RIGHT HALF ---
@@ -237,18 +273,30 @@ async function buildOpticalDiscCase(game, fmt, entry, maxAniso) {
   backExtrude.translate(0, 0, -D * 0.5);
   rightHalf.add(new THREE.Mesh(backExtrude, shellMat));
 
-  const backPaper = new THREE.Mesh(
-    new THREE.PlaneGeometry(W - 0.048, H - 0.068),
-    new THREE.MeshPhysicalMaterial({ map: backTex, roughness: 0.36, clearcoat: 0.38, clearcoatRoughness: 0.18, envMapIntensity: 0.38 })
-  );
+  const backPaperMat = new THREE.MeshPhysicalMaterial({
+    map: backTex,
+    roughness: inline ? 0.52 : 0.36,
+    clearcoat: inline ? 0.22 : 0.38,
+    clearcoatRoughness: inline ? 0.24 : 0.18,
+    envMapIntensity: inline ? 0.18 : 0.38,
+    ...(inline ? { emissive: new THREE.Color(0xffffff), emissiveMap: backTex, emissiveIntensity: 0.12 } : {}),
+  });
+  if (inline) shelfMatchMats.push({ mat: backPaperMat, shelfEmissive: 0.12, handEmissive: 0.06 });
+  const backPaper = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.048, H - 0.068), backPaperMat);
   backPaper.position.set(0, -0.008, -D * 0.5 - 0.008);
   backPaper.rotation.y = Math.PI;
   rightHalf.add(backPaper);
 
-  const spineMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(D - 0.012, H - 0.056),
-    new THREE.MeshPhysicalMaterial({ map: spineTex, roughness: 0.34, clearcoat: 0.42, clearcoatRoughness: 0.16, envMapIntensity: 0.42 })
-  );
+  const spineMat = new THREE.MeshPhysicalMaterial({
+    map: spineTex,
+    roughness: inline ? 0.52 : 0.34,
+    clearcoat: inline ? 0.22 : 0.42,
+    clearcoatRoughness: inline ? 0.22 : 0.16,
+    envMapIntensity: inline ? 0.18 : 0.42,
+    ...(inline ? { emissive: new THREE.Color(0xffffff), emissiveMap: spineTex, emissiveIntensity: 0.14 } : {}),
+  });
+  if (inline) shelfMatchMats.push({ mat: spineMat, shelfEmissive: 0.14, handEmissive: 0.06 });
+  const spineMesh = new THREE.Mesh(new THREE.PlaneGeometry(D - 0.012, H - 0.056), spineMat);
   spineMesh.position.set(-W / 2 - 0.008, -0.008, 0);
   spineMesh.rotation.y = -Math.PI / 2;
   rightHalf.add(spineMesh);
@@ -370,10 +418,16 @@ async function buildOpticalDiscCase(game, fmt, entry, maxAniso) {
   const frontPadY = hasBlurayLip ? 0.092 : isJewel ? 0.048 : 0.064;
   const frontShiftY = hasBlurayLip ? -0.022 : 0;
 
-  const frontPaper = new THREE.Mesh(
-    new THREE.PlaneGeometry(W - 0.05, H - frontPadY),
-    new THREE.MeshPhysicalMaterial({ map: frontTex, roughness: 0.34, clearcoat: 0.45, clearcoatRoughness: 0.16, envMapIntensity: 0.4 })
-  );
+  const frontPaperMat = new THREE.MeshPhysicalMaterial({
+    map: frontTex,
+    roughness: inline ? 0.54 : 0.34,
+    clearcoat: inline ? 0.24 : 0.45,
+    clearcoatRoughness: inline ? 0.24 : 0.16,
+    envMapIntensity: inline ? 0.18 : 0.4,
+    ...(inline ? { emissive: new THREE.Color(0xffffff), emissiveMap: frontTex, emissiveIntensity: 0.16 } : {}),
+  });
+  if (inline) shelfMatchMats.push({ mat: frontPaperMat, shelfEmissive: 0.16, handEmissive: 0.05 });
+  const frontPaper = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.05, H - frontPadY), frontPaperMat);
   frontPaper.position.set(0.004, frontShiftY, D * 0.44 + 0.008);
   lidHalf.add(frontPaper);
 
@@ -382,9 +436,9 @@ async function buildOpticalDiscCase(game, fmt, entry, maxAniso) {
     new THREE.MeshPhysicalMaterial({
       map: finalLeftTex,
       color: 0xffffff,
-      roughness: 0.34,
-      clearcoat: 0.32,
-      envMapIntensity: 0.45,
+      roughness: inline ? 0.42 : 0.34,
+      clearcoat: inline ? 0.22 : 0.32,
+      envMapIntensity: inline ? 0.18 : 0.45,
     })
   );
   leftMoldPlane.position.set(0, 0, -0.002);
@@ -393,22 +447,35 @@ async function buildOpticalDiscCase(game, fmt, entry, maxAniso) {
 
   const bkW = W - 0.16;
   const bkH = H - 0.19;
-  const { mesh: bookletMesh, frontMat: bookletMat } = buildBookletMesh(bkW, bkH, 0.014, bookletTex, 0xe8edf7);
+  const { mesh: bookletMesh, frontMat: bookletMat } = buildBookletMesh(bkW, bkH, 0.014, bookletTex, 0xe8edf7, inline);
   bookletMesh.position.set(0.016, 0, -0.011);
   bookletMesh.rotation.y = Math.PI;
   lidHalf.add(bookletMesh);
 
-  // Two real 3D molded manual retaining clips gripping the booklet (casting gentle shadow onto the paper)!
+  // Two real 3D molded manual retaining clips gripping the booklet!
   const topClip = buildManualClip(clipMat, 0.125, 0.068, 0.022);
   topClip.position.set(W / 2 - 0.046, H * 0.24, -0.004);
-  topClip.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  if (!inline) topClip.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   lidHalf.add(topClip);
 
   const botClip = buildManualClip(clipMat, 0.125, 0.068, 0.022);
   botClip.position.set(W / 2 - 0.046, -H * 0.24, -0.004);
-  botClip.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  if (!inline) botClip.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   lidHalf.add(botClip);
-  bookletMesh.receiveShadow = true;
+
+  if (inline) {
+    // Non-shadow subtle clip contrast strips over the matte 2048px manual (0 shadow-map cost!)
+    for (const cy of [H * 0.24, -H * 0.24]) {
+      const strip = buildClipContrastStrip(0.132, 0.076);
+      strip.position.set(W / 2 - 0.102, cy - 0.006, -0.0195);
+      strip.rotation.y = Math.PI;
+      lidHalf.add(strip);
+    }
+  } else {
+    bookletMesh.receiveShadow = true;
+  }
+
+  discGroup.traverse((o) => { o.userData.isCaseMedia = true; });
 
   const bookletBasePos = bookletMesh.position.clone();
 
@@ -416,14 +483,23 @@ async function buildOpticalDiscCase(game, fmt, entry, maxAniso) {
     group: root,
     bookletInfo: { mesh: bookletMesh, basePos: bookletBasePos, pullAxis: "lid" },
     mediaTarget: discGroup,
+    outerW: W + 0.014,
+    outerH: H + 0.014,
+    outerD: D + 0.014,
+    shelfMatchMats,
+    ownedTextures,
     async updateBooklet(newEntry) {
       const c = await Tex.renderBookletCanvas(game, fmt, newEntry);
-      const nextTex = makeCanvasTexture(c, maxAniso);
+      const nextTex = trackTex(makeCanvasTexture(c, maxAniso));
       const old = bookletTex;
       bookletTex = nextTex;
       bookletMat.map = nextTex;
+      if (bookletMat.emissiveMap) bookletMat.emissiveMap = nextTex;
       bookletMat.needsUpdate = true;
-      if (old) old.dispose();
+      if (old) {
+        ownedTextures.delete(old);
+        old.dispose();
+      }
     },
     animate(openT, dt, elapsed, bkHover = 0, bkPull = 0) {
       // Open flat to -180deg (-Math.PI) so the printed left manual lies completely flush face-forward!
@@ -445,7 +521,14 @@ async function buildOpticalDiscCase(game, fmt, entry, maxAniso) {
 /**
  * 2. HINGED CARTRIDGE CASES (Nintendo Switch, PS Vita, Nintendo DS PAL w/ upper GBA bay, Nintendo 3DS)
  */
-async function buildHingedCartCase(game, fmt, entry, maxAniso) {
+async function buildHingedCartCase(game, fmt, entry, maxAniso, opts = {}) {
+  const inline = Boolean(opts && opts.inline);
+  const ownedTextures = new Set();
+  const trackTex = (tex) => {
+    if (tex) ownedTextures.add(tex);
+    return tex;
+  };
+  const shelfMatchMats = [];
   const W = fmt.wMm / 100;
   const H = fmt.hMm / 100;
   const D = fmt.dMm / 100;
@@ -470,15 +553,18 @@ async function buildHingedCartCase(game, fmt, entry, maxAniso) {
     leftTex.offset.x = 1;
   }
 
-  const frontTex = makeCanvasTexture(frontC, maxAniso);
-  const spineTex = makeCanvasTexture(spineC, maxAniso);
-  const backTex = makeCanvasTexture(backC, maxAniso);
-  const trayTex = innerTrayC ? makeCanvasTexture(innerTrayC, maxAniso) : null;
-  let bookletTex = makeCanvasTexture(bookletC, maxAniso);
+  const frontTex = trackTex(makeCanvasTexture(frontC, maxAniso));
+  const spineTex = trackTex(makeCanvasTexture(spineC, maxAniso));
+  const backTex = trackTex(makeCanvasTexture(backC, maxAniso));
+  const trayTex = innerTrayC ? trackTex(makeCanvasTexture(innerTrayC, maxAniso)) : null;
+  let bookletTex = trackTex(makeCanvasTexture(bookletC, maxAniso));
 
   const root = new THREE.Group();
-  const shellMat = createShellMaterial(fmt);
-  const clipMat = createClipMaterial(fmt);
+  const shellMat = createShellMaterial(fmt, inline);
+  if (inline && shellMat.emissiveIntensity > 0) {
+    shelfMatchMats.push({ mat: shellMat, shelfEmissive: 0.16, handEmissive: 0.04 });
+  }
+  const clipMat = createClipMaterial(fmt, inline);
 
   const rightHalf = new THREE.Group();
   root.add(rightHalf);
@@ -493,18 +579,28 @@ async function buildHingedCartCase(game, fmt, entry, maxAniso) {
   backExtrude.translate(0, 0, -D * 0.5);
   rightHalf.add(new THREE.Mesh(backExtrude, shellMat));
 
-  const backPaper = new THREE.Mesh(
-    new THREE.PlaneGeometry(W - 0.04, H - 0.05),
-    new THREE.MeshPhysicalMaterial({ map: backTex, roughness: 0.24, clearcoat: 0.72 })
-  );
+  const backPaperMat = new THREE.MeshPhysicalMaterial({
+    map: backTex,
+    roughness: inline ? 0.52 : 0.24,
+    clearcoat: inline ? 0.22 : 0.72,
+    envMapIntensity: inline ? 0.18 : 0.45,
+    ...(inline ? { emissive: new THREE.Color(0xffffff), emissiveMap: backTex, emissiveIntensity: 0.12 } : {}),
+  });
+  if (inline) shelfMatchMats.push({ mat: backPaperMat, shelfEmissive: 0.12, handEmissive: 0.06 });
+  const backPaper = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.04, H - 0.05), backPaperMat);
   backPaper.position.set(0, 0, -D * 0.5 - 0.007);
   backPaper.rotation.y = Math.PI;
   rightHalf.add(backPaper);
 
-  const spineMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(D - 0.008, H - 0.04),
-    new THREE.MeshPhysicalMaterial({ map: spineTex, roughness: 0.22, clearcoat: 0.78 })
-  );
+  const spineMat = new THREE.MeshPhysicalMaterial({
+    map: spineTex,
+    roughness: inline ? 0.52 : 0.22,
+    clearcoat: inline ? 0.22 : 0.78,
+    envMapIntensity: inline ? 0.18 : 0.45,
+    ...(inline ? { emissive: new THREE.Color(0xffffff), emissiveMap: spineTex, emissiveIntensity: 0.14 } : {}),
+  });
+  if (inline) shelfMatchMats.push({ mat: spineMat, shelfEmissive: 0.14, handEmissive: 0.06 });
+  const spineMesh = new THREE.Mesh(new THREE.PlaneGeometry(D - 0.008, H - 0.04), spineMat);
   spineMesh.position.set(-W / 2 - 0.007, 0, 0);
   spineMesh.rotation.y = -Math.PI / 2;
   rightHalf.add(spineMesh);
@@ -621,10 +717,16 @@ async function buildHingedCartCase(game, fmt, entry, maxAniso) {
   });
   lidHalf.add(new THREE.Mesh(lidExtrude, shellMat));
 
-  const frontPaper = new THREE.Mesh(
-    new THREE.PlaneGeometry(W - 0.042, H - 0.056),
-    new THREE.MeshPhysicalMaterial({ map: frontTex, roughness: 0.22, clearcoat: 0.88, clearcoatRoughness: 0.06 })
-  );
+  const frontPaperMat = new THREE.MeshPhysicalMaterial({
+    map: frontTex,
+    roughness: inline ? 0.54 : 0.22,
+    clearcoat: inline ? 0.24 : 0.88,
+    clearcoatRoughness: inline ? 0.22 : 0.06,
+    envMapIntensity: inline ? 0.18 : 0.5,
+    ...(inline ? { emissive: new THREE.Color(0xffffff), emissiveMap: frontTex, emissiveIntensity: 0.16 } : {}),
+  });
+  if (inline) shelfMatchMats.push({ mat: frontPaperMat, shelfEmissive: 0.16, handEmissive: 0.05 });
+  const frontPaper = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.042, H - 0.056), frontPaperMat);
   frontPaper.position.set(0.004, 0, D * 0.44 + 0.007);
   lidHalf.add(frontPaper);
 
@@ -633,8 +735,9 @@ async function buildHingedCartCase(game, fmt, entry, maxAniso) {
     new THREE.MeshPhysicalMaterial({
       map: leftTex || null,
       color: leftTex ? 0xffffff : new THREE.Color(fmt.trayColor || "#e4eaf2"),
-      roughness: 0.18,
-      clearcoat: 0.56,
+      roughness: inline ? 0.34 : 0.18,
+      clearcoat: inline ? 0.24 : 0.56,
+      envMapIntensity: inline ? 0.18 : 0.45,
     })
   );
   leftMoldPlane.position.set(0, 0, -0.002);
@@ -643,34 +746,55 @@ async function buildHingedCartCase(game, fmt, entry, maxAniso) {
 
   const bkW = W - 0.145;
   const bkH = H - 0.185;
-  const { mesh: bookletMesh, frontMat: bookletMat } = buildBookletMesh(bkW, bkH, 0.011, bookletTex, 0xf4f5f8);
+  const { mesh: bookletMesh, frontMat: bookletMat } = buildBookletMesh(bkW, bkH, 0.011, bookletTex, 0xf4f5f8, inline);
   bookletMesh.position.set(0.012, 0, -0.009);
   bookletMesh.rotation.y = Math.PI;
   lidHalf.add(bookletMesh);
 
   const topClip = buildManualClip(clipMat, 0.115, 0.065, 0.018);
   topClip.position.set(W / 2 - 0.04, H * 0.23, -0.003);
-  topClip.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  if (!inline) topClip.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   lidHalf.add(topClip);
   const botClip = buildManualClip(clipMat, 0.115, 0.065, 0.018);
   botClip.position.set(W / 2 - 0.04, -H * 0.23, -0.003);
-  botClip.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  if (!inline) botClip.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   lidHalf.add(botClip);
-  bookletMesh.receiveShadow = true;
+
+  if (inline) {
+    for (const cy of [H * 0.23, -H * 0.23]) {
+      const strip = buildClipContrastStrip(0.122, 0.072);
+      strip.position.set(W / 2 - 0.092, cy - 0.005, -0.0155);
+      strip.rotation.y = Math.PI;
+      lidHalf.add(strip);
+    }
+  } else {
+    bookletMesh.receiveShadow = true;
+  }
+
+  cartGroup.traverse((o) => { o.userData.isCaseMedia = true; });
   const bookletBasePos = bookletMesh.position.clone();
 
   return {
     group: root,
     bookletInfo: { mesh: bookletMesh, basePos: bookletBasePos, pullAxis: "lid" },
     mediaTarget: cartGroup,
+    outerW: W + 0.012,
+    outerH: H + 0.012,
+    outerD: D + 0.012,
+    shelfMatchMats,
+    ownedTextures,
     async updateBooklet(newEntry) {
       const c = await Tex.renderBookletCanvas(game, fmt, newEntry);
-      const nextTex = makeCanvasTexture(c, maxAniso);
+      const nextTex = trackTex(makeCanvasTexture(c, maxAniso));
       const old = bookletTex;
       bookletTex = nextTex;
       bookletMat.map = nextTex;
+      if (bookletMat.emissiveMap) bookletMat.emissiveMap = nextTex;
       bookletMat.needsUpdate = true;
-      if (old) old.dispose();
+      if (old) {
+        ownedTextures.delete(old);
+        old.dispose();
+      }
     },
     animate(openT, dt, elapsed, bkHover = 0, bkPull = 0) {
       lidPivot.rotation.y = -openT * Math.PI;
@@ -690,7 +814,14 @@ async function buildHingedCartCase(game, fmt, entry, maxAniso) {
 /**
  * 3. VINTAGE CARDBOARD SLIDE-TRAY BOXES (N64, SNES PAL, NES, GBA, GB, Mega Drive)
  */
-async function buildCardboardBox(game, fmt, entry, maxAniso) {
+async function buildCardboardBox(game, fmt, entry, maxAniso, opts = {}) {
+  const inline = Boolean(opts && opts.inline);
+  const ownedTextures = new Set();
+  const trackTex = (tex) => {
+    if (tex) ownedTextures.add(tex);
+    return tex;
+  };
+  const shelfMatchMats = [];
   const W = fmt.wMm / 100;
   const H = fmt.hMm / 100;
   const D = fmt.dMm / 100;
@@ -704,28 +835,49 @@ async function buildCardboardBox(game, fmt, entry, maxAniso) {
     loadUrlTexture("img/cases/n64_cardboard_tex.jpg?v=3", maxAniso),
   ]);
 
-  const frontTex = makeCanvasTexture(frontC, maxAniso);
-  const spineTex = makeCanvasTexture(spineC, maxAniso);
-  const backTex = makeCanvasTexture(backC, maxAniso);
-  const cartLabelTex = makeCanvasTexture(cartLabelC, maxAniso);
-  let bookletTex = makeCanvasTexture(bookletC, maxAniso);
+  const frontTex = trackTex(makeCanvasTexture(frontC, maxAniso));
+  const spineTex = trackTex(makeCanvasTexture(spineC, maxAniso));
+  const backTex = trackTex(makeCanvasTexture(backC, maxAniso));
+  const cartLabelTex = trackTex(makeCanvasTexture(cartLabelC, maxAniso));
+  let bookletTex = trackTex(makeCanvasTexture(bookletC, maxAniso));
 
   const root = new THREE.Group();
-  const matte = (map, color = 0xffffff) =>
-    new THREE.MeshStandardMaterial({ map: map || null, color, roughness: 0.88, metalness: 0.0 });
-  const darkCard = matte(null, new THREE.Color(fmt.shellColor || "#181513"));
+  const matte = (map, color = 0xffffff, shelfEmissive = 0, handEmissive = 0) => {
+    const m = new THREE.MeshStandardMaterial({
+      map: map || null,
+      color,
+      roughness: 0.88,
+      metalness: 0.0,
+      envMapIntensity: inline ? 0.16 : 0.25,
+      ...(inline && shelfEmissive > 0
+        ? {
+            emissive: map ? new THREE.Color(0xffffff) : new THREE.Color(color),
+            emissiveMap: map || null,
+            emissiveIntensity: shelfEmissive,
+          }
+        : {}),
+    });
+    if (inline && shelfEmissive > 0) {
+      shelfMatchMats.push({ mat: m, shelfEmissive, handEmissive });
+    }
+    return m;
+  };
+  const darkCard = matte(null, new THREE.Color(fmt.shellColor || "#181513"), inline ? 0.14 : 0, 0.04);
   const innerKraft = matte(cardTex, 0xd8cdb8);
+  const frontMat = matte(frontTex, 0xffffff, inline ? 0.16 : 0, 0.05);
+  const backMat = matte(backTex, 0xffffff, inline ? 0.12 : 0, 0.06);
+  const spineMat = matte(spineTex, 0xffffff, inline ? 0.14 : 0, 0.06);
 
   const t = 0.012;
-  const frontWall = new THREE.Mesh(new THREE.BoxGeometry(W, H, t), [darkCard, darkCard, darkCard, darkCard, matte(frontTex), innerKraft]);
+  const frontWall = new THREE.Mesh(new THREE.BoxGeometry(W, H, t), [darkCard, darkCard, darkCard, darkCard, frontMat, innerKraft]);
   frontWall.position.z = D / 2 - t / 2;
   root.add(frontWall);
 
-  const backWall = new THREE.Mesh(new THREE.BoxGeometry(W, H, t), [darkCard, darkCard, darkCard, darkCard, innerKraft, matte(backTex)]);
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(W, H, t), [darkCard, darkCard, darkCard, darkCard, innerKraft, backMat]);
   backWall.position.z = -D / 2 + t / 2;
   root.add(backWall);
 
-  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(t, H, D), [innerKraft, matte(spineTex), darkCard, darkCard, darkCard, darkCard]);
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(t, H, D), [innerKraft, spineMat, darkCard, darkCard, darkCard, darkCard]);
   leftWall.position.x = -W / 2 + t / 2;
   root.add(leftWall);
 
@@ -741,7 +893,7 @@ async function buildCardboardBox(game, fmt, entry, maxAniso) {
   const flapPivot = new THREE.Group();
   flapPivot.position.set(W / 2, 0, -D / 2);
   root.add(flapPivot);
-  const flapMesh = new THREE.Mesh(new THREE.BoxGeometry(t, H - 0.012, D), [matte(spineTex), innerKraft, darkCard, darkCard, darkCard, darkCard]);
+  const flapMesh = new THREE.Mesh(new THREE.BoxGeometry(t, H - 0.012, D), [spineMat, innerKraft, darkCard, darkCard, darkCard, darkCard]);
   flapMesh.position.set(0, 0, D / 2);
   flapPivot.add(flapMesh);
   const tuckTongue = new THREE.Mesh(new THREE.BoxGeometry(0.11, H - 0.06, 0.008), innerKraft);
@@ -877,23 +1029,34 @@ async function buildCardboardBox(game, fmt, entry, maxAniso) {
   // Sliding vintage printed Instruction Booklet!
   const bkW = W - 0.14;
   const bkH = H - 0.14;
-  const { mesh: bookletMesh, frontMat: bookletMat } = buildBookletMesh(bkW, bkH, 0.018, bookletTex, 0xeee5ce);
+  const { mesh: bookletMesh, frontMat: bookletMat } = buildBookletMesh(bkW, bkH, 0.018, bookletTex, 0xeee5ce, inline);
   bookletMesh.position.set(0, 0, D / 2 - 0.025);
   bookletMesh.visible = false;
   root.add(bookletMesh);
+
+  cartGroup.traverse((o) => { o.userData.isCaseMedia = true; });
 
   return {
     group: root,
     bookletInfo: { mesh: bookletMesh, pullAxis: "box" },
     mediaTarget: cartGroup,
+    outerW: W,
+    outerH: H,
+    outerD: D,
+    shelfMatchMats,
+    ownedTextures,
     async updateBooklet(newEntry) {
       const c = await Tex.renderBookletCanvas(game, fmt, newEntry);
-      const nextTex = makeCanvasTexture(c, maxAniso);
+      const nextTex = trackTex(makeCanvasTexture(c, maxAniso));
       const old = bookletTex;
       bookletTex = nextTex;
       bookletMat.map = nextTex;
+      if (bookletMat.emissiveMap) bookletMat.emissiveMap = nextTex;
       bookletMat.needsUpdate = true;
-      if (old) old.dispose();
+      if (old) {
+        ownedTextures.delete(old);
+        old.dispose();
+      }
     },
     animate(openT, dt, elapsed, bkHover = 0, bkPull = 0) {
       const flapT = Math.min(1, openT / 0.32);
@@ -915,16 +1078,133 @@ async function buildCardboardBox(game, fmt, entry, maxAniso) {
 }
 
 /** Universal factory: build ANY of DOMINARIA's 26 physical console cases in Three.js! */
-export async function buildCase3D(game, formatOrCode, entry = {}, maxAniso = 8) {
+export async function buildCase3D(game, formatOrCode, entry = {}, maxAniso = 8, opts = {}) {
   await Tex.waitForFonts();
   const fmt = F.getFormat(formatOrCode || game.case_format || (game.platforms && game.platforms[0]) || "pc_dvd");
   if (fmt.opening === "slide_tray") {
-    return buildCardboardBox(game, fmt, entry, maxAniso);
+    return buildCardboardBox(game, fmt, entry, maxAniso, opts);
   }
   if (["switch_card", "ds_cart", "n3ds_cart"].includes(fmt.mediaType)) {
-    return buildHingedCartCase(game, fmt, entry, maxAniso);
+    return buildHingedCartCase(game, fmt, entry, maxAniso, opts);
   }
-  return buildOpticalDiscCase(game, fmt, entry, maxAniso);
+  return buildOpticalDiscCase(game, fmt, entry, maxAniso, opts);
+}
+
+/**
+ * Reusable Same-Scene Inline 3D Case Rig for DOMINARIA's 3D Boutique (Zero Second Canvas, Zero Pop!).
+ *
+ * Constructs ONLY the exact physical 3D case Group scaled to real world meters matching shelf-atlas.js
+ * (`fmt.wMm * scale` × `fmt.hMm * scale` × `fmt.dMm * scale`, centered at (0,0,0), closed front facing +Z),
+ * with ZERO dynamic shadow casting and 2 subtle local non-shadow fill lights that fade from 0 at the shelf
+ * (`flightProgress = 0`, matching boutique shelf lighting 100%) to gentle hand-held illumination in front of camera.
+ */
+export async function createInlineCaseRig({ game, format, entry = {}, scale = 0.00215, targetHeight = null, maxAniso = 8 } = {}) {
+  const fmt = F.getFormat(format || (game && game.case_format) || (game && game.platforms && game.platforms[0]) || "pc_dvd");
+  const built = await buildCase3D(game, fmt, entry, maxAniso, { inline: true });
+
+  const desiredH = targetHeight != null ? targetHeight : Math.max(0.18, fmt.hMm * scale);
+  const unitScale = desiredH / (built.outerH || fmt.hMm / 100);
+  const worldW = (built.outerW || fmt.wMm / 100) * unitScale;
+  const worldH = (built.outerH || fmt.hMm / 100) * unitScale;
+  const worldD = (built.outerD || fmt.dMm / 100) * unitScale;
+
+  const rigGroup = new THREE.Group();
+  const spinGroup = new THREE.Group();
+  const scaleGroup = new THREE.Group();
+  scaleGroup.scale.setScalar(unitScale);
+  scaleGroup.add(built.group);
+  spinGroup.add(scaleGroup);
+  rigGroup.add(spinGroup);
+
+  // 2 subtle local non-shadow fill lights attached directly to the viewer-facing rig (intensity = 0 at shelf!)
+  const lightRig = new THREE.Group();
+  const keyFill = new THREE.PointLight(0xfff4e2, 0, 2.6, 1.55);
+  keyFill.position.set(-0.48, 0.52, 0.84);
+  keyFill.castShadow = false;
+  lightRig.add(keyFill);
+
+  const rimFill = new THREE.PointLight(0xeaf2ff, 0, 2.6, 1.55);
+  rimFill.position.set(0.56, -0.16, 0.72);
+  rimFill.castShadow = false;
+  lightRig.add(rimFill);
+  rigGroup.add(lightRig);
+
+  // Enforce 60 FPS shadow discipline: ZERO dynamic shadow casters/receivers inside boutique scene
+  rigGroup.traverse((obj) => {
+    if (obj.isMesh || obj.isLight) {
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+    }
+  });
+
+  let disposed = false;
+
+  function setFlightProgress(progress) {
+    const f = Math.max(0, Math.min(1, Number(progress) || 0));
+    keyFill.intensity = f * 0.65;
+    rimFill.intensity = f * 0.42;
+    if (built.shelfMatchMats) {
+      for (const item of built.shelfMatchMats) {
+        item.mat.emissiveIntensity = item.shelfEmissive + (item.handEmissive - item.shelfEmissive) * f;
+      }
+    }
+  }
+
+  // Start at exact shelf lighting parity (flightProgress = 0)
+  setFlightProgress(0);
+
+  return {
+    group: rigGroup,
+    spinGroup,
+    scaleGroup,
+    fmt,
+    dimensions: { w: worldW, h: worldH, d: worldD, scale, unitScale },
+    lights: [keyFill, rimFill],
+    setFlightProgress,
+    animate(openProgress, dt, elapsed, bookletHoverT = 0, bookletPullT = 0) {
+      if (disposed) return;
+      built.animate(openProgress, dt, elapsed, bookletHoverT, bookletPullT);
+    },
+    async updateBooklet(newEntry) {
+      if (disposed || !built.updateBooklet) return;
+      await built.updateBooklet(newEntry);
+    },
+    getBookletMesh() {
+      return built.bookletInfo ? built.bookletInfo.mesh : null;
+    },
+    getMediaMesh() {
+      return built.mediaTarget || null;
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      keyFill.intensity = 0;
+      rimFill.intensity = 0;
+      const disposedMats = new Set();
+      const disposedGeos = new Set();
+      rigGroup.traverse((obj) => {
+        if (obj.geometry && !disposedGeos.has(obj.geometry)) {
+          disposedGeos.add(obj.geometry);
+          obj.geometry.dispose();
+        }
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          for (const m of mats) {
+            if (m && !disposedMats.has(m)) {
+              disposedMats.add(m);
+              m.dispose();
+            }
+          }
+        }
+      });
+      if (built.ownedTextures) {
+        built.ownedTextures.forEach((t) => {
+          if (t && typeof t.dispose === "function") t.dispose();
+        });
+        built.ownedTextures.clear();
+      }
+    },
+  };
 }
 
 /**

@@ -292,7 +292,7 @@ function makeBoutiqueGalleryPrintMat() {
     ctx.fillStyle = "#2b251f";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = '700 22px "Space Grotesk", "Inter", sans-serif';
+    ctx.font = '600 22px "Outfit", "Inter", sans-serif';
     ctx.fillText("DOMINARIA", w / 2, h - 66);
     ctx.fillStyle = "#6b5d4b";
     ctx.font = '500 13px "Inter", "Plus Jakarta Sans", sans-serif';
@@ -421,9 +421,23 @@ export function buildMuseumArchitecture(scene, mats) {
     new THREE.MeshBasicMaterial({ visible: false })
   );
   entranceDoorHit.position.set(0, 1.32, 0.18);
+  entranceDoorHit.castShadow = false;
+  entranceDoorHit.receiveShadow = false;
   entranceDoorHit.userData.interact = { type: "entrance_door", targetZone: "counter" };
   archGroup.add(entranceDoorHit);
   interactables.push(entranceDoorHit);
+
+  // Clickable Left Bay Window Portal (active in Entrada -> walks smoothly to Escaparate!)
+  const windowPortalHit = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.90, 2.30),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  windowPortalHit.position.set(-3.0, 1.54, 0.14);
+  windowPortalHit.castShadow = false;
+  windowPortalHit.receiveShadow = false;
+  windowPortalHit.userData.interact = { type: "window_portal", targetZone: "window" };
+  archGroup.add(windowPortalHit);
+  interactables.push(windowPortalHit);
 
   // Left Bay Window Stepped Walnut Showcase Plinth + winHolder at (-3.0, 0, -0.68)
   batch.box(2.60, 0.72, 0.68, mats.walnutDark, -3.0, 0.36, -0.68);
@@ -752,6 +766,7 @@ export function buildMuseumArchitecture(scene, mats) {
   return {
     leftDoorPivot,
     rightDoorPivot,
+    windowPortalHit,
     winHolder,
     recHolder,
     diaryHolder,
